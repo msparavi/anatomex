@@ -502,13 +502,13 @@ export class AnatomyMaterialLibrary {
         const clone = baseMaterial.clone();
         clone.clippingPlanes = this.clippingPlanes;
         if (mode === 'selected') {
-            clone.color = clone.color.clone().lerp(new THREE.Color(0x2fd1c4), 0.42);
-            clone.emissive = new THREE.Color(0x167a72);
-            clone.emissiveIntensity = 0.30;
+            clone.color = clone.color.clone().lerp(new THREE.Color(0xF0A98C), 0.36);
+            clone.emissive = new THREE.Color(0x8C341E);
+            clone.emissiveIntensity = 0.28;
         } else if (mode === 'hover') {
-            clone.color = clone.color.clone().lerp(new THREE.Color(0x2fd1c4), 0.18);
-            clone.emissive = new THREE.Color(0x1a827a);
-            clone.emissiveIntensity = 0.15;
+            clone.color = clone.color.clone().lerp(new THREE.Color(0xF0A98C), 0.16);
+            clone.emissive = new THREE.Color(0x7A2E1B);
+            clone.emissiveIntensity = 0.14;
         } else if (mode === 'quiz_correct') {
             clone.emissive = new THREE.Color(0x2fa866);
             clone.emissiveIntensity = 0.48;

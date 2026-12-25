@@ -1,0 +1,236 @@
+{
+  "models": [
+    {
+      "id": "human_body",
+      "name": "Human Body",
+      "subtitle": "Bones, muscles, heart, lungs, brain, and organs",
+      "description": "Explore how bones, muscles, blood vessels, nerves, and organs fit together inside a real human body.",
+      "render": "./assets/models/renders/human_body.png",
+      "outline": "body",
+      "scaleNote": "",
+      "hasDepthSlider": true,
+      "depthStops": ["Skin", "Muscles", "Organs", "Bones"],
+      "tours": [
+        { "id": "blood_flow", "name": "How blood travels" },
+        { "id": "digestion", "name": "How food is digested" },
+        { "id": "breathing", "name": "How breathing works" }
+      ],
+      "layers": [
+        { "slug": "skeleton", "name": "Bones", "colorToken": "--sys-skeleton", "defaultOn": true, "mode": "glb" },
+        { "slug": "muscles", "name": "Muscles", "colorToken": "--sys-muscles", "defaultOn": false, "mode": "glb" },
+        { "slug": "cardiovascular", "name": "Heart and blood", "colorToken": "--sys-cardiovascular", "defaultOn": false, "mode": "glb" },
+        { "slug": "nervous", "name": "Nerves and brain", "colorToken": "--sys-nervous", "defaultOn": false, "mode": "glb" },
+        { "slug": "respiratory", "name": "Breathing", "colorToken": "--sys-respiratory", "defaultOn": false, "mode": "glb" },
+        { "slug": "digestive", "name": "Digestion", "colorToken": "--sys-digestive", "defaultOn": false, "mode": "glb" },
+        { "slug": "urinary", "name": "Urinary", "colorToken": "--sys-urinary", "defaultOn": false, "mode": "glb" },
+        { "slug": "lymphatic", "name": "Lymph", "colorToken": "--sys-lymphatic", "defaultOn": false, "mode": "glb" },
+        { "slug": "skin", "name": "Skin", "colorToken": "--sys-skin", "defaultOn": false, "mode": "glb" }
+      ],
+      "parts": {}
+    },
+    {
+      "id": "mitochondrion",
+      "name": "Mitochondrion",
+      "subtitle": "The cell's energy maker, cut open to look inside",
+      "description": "See the folded inner walls, tiny ATP energy makers, and ring-shaped DNA inside a mitochondrion.",
+      "render": "./assets/models/renders/mitochondrion.png",
+      "outline": "cell",
+      "scaleNote": "Illustrative model, not to scale",
+      "hasDepthSlider": false,
+      "singleGlb": "mitochondrion",
+      "cameraAngle": [1.35, 1.35, 2.25],
+      "tours": [],
+      "layers": [
+        { "slug": "Outer_membrane", "name": "Outer membrane", "colorToken": "--sys-membrane", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Intermembrane_space", "name": "Intermembrane space", "colorToken": "--sys-skin", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Inner_membrane", "name": "Inner membrane", "colorToken": "--sys-digestive", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Cristae", "name": "Cristae", "colorToken": "--sys-digestive", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Matrix", "name": "Matrix", "colorToken": "--sys-matrix", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Mitochondrial_DNA", "name": "DNA", "colorToken": "--sys-genetic", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Ribosomes", "name": "Ribosomes", "colorToken": "--sys-nervous", "defaultOn": true, "mode": "mesh" },
+        { "slug": "ATP_synthase", "name": "ATP synthase", "colorToken": "--sys-skeleton", "defaultOn": true, "mode": "mesh" }
+      ],
+      "parts": {
+        "Outer_membrane": {
+          "display_name": "Outer membrane",
+          "system_name": "Mitochondrion",
+          "location_text": "Forms the smooth outer skin wrapping all the way around the mitochondrion.",
+          "function_text": "Protects the organelle and has tiny protein doorways (porins) that let small molecules pass in and out.",
+          "related_parts": "Intermembrane space, Inner membrane",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Intermembrane_space": {
+          "display_name": "Intermembrane space",
+          "system_name": "Mitochondrion",
+          "location_text": "Narrow gap sandwiched between the outer membrane and the inner membrane.",
+          "function_text": "Holds protons pumped across the inner membrane so they can flow back through ATP synthase to power the cell.",
+          "related_parts": "Outer membrane, Inner membrane, ATP synthase",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Inner_membrane": {
+          "display_name": "Inner membrane",
+          "system_name": "Mitochondrion",
+          "location_text": "Lines the inside just beneath the intermembrane space and folds inward.",
+          "function_text": "Acts as a tight barrier that holds the electron transport proteins needed to generate cellular energy.",
+          "related_parts": "Cristae, Intermembrane space, ATP synthase",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Cristae": {
+          "display_name": "Cristae",
+          "system_name": "Mitochondrion",
+          "location_text": "Deep, rounded folds of the inner membrane reaching into the center.",
+          "function_text": "Greatly increase the inner surface area so the mitochondrion can pack in many more energy-making proteins.",
+          "related_parts": "Inner membrane, ATP synthase, Matrix",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Matrix": {
+          "display_name": "Matrix",
+          "system_name": "Mitochondrion",
+          "location_text": "Fills the deepest inner chamber surrounded by the inner membrane and cristae.",
+          "function_text": "Contains enzymes for the citric acid cycle along with the mitochondrion's own DNA and ribosomes.",
+          "related_parts": "Cristae, Mitochondrial DNA, Ribosomes",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Mitochondrial_DNA": {
+          "display_name": "Mitochondrial DNA",
+          "system_name": "Mitochondrion",
+          "location_text": "Small circular loops floating inside pockets of the inner matrix.",
+          "function_text": "Stores genetic instructions so the mitochondrion can build several of its own key energy proteins.",
+          "related_parts": "Matrix, Ribosomes",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Ribosomes": {
+          "display_name": "Ribosomes",
+          "system_name": "Mitochondrion",
+          "location_text": "Tiny two-part granules scattered through the mitochondrial matrix.",
+          "function_text": "Read genetic messages from mitochondrial DNA to assemble protein chains right inside the organelle.",
+          "related_parts": "Mitochondrial DNA, Matrix",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "ATP_synthase": {
+          "display_name": "ATP synthase",
+          "system_name": "Mitochondrion",
+          "location_text": "Stalked molecular machines embedded along the ridges of the cristae folds.",
+          "function_text": "Spin like tiny turbines as protons flow through them, building ATP — the main energy fuel of living cells.",
+          "related_parts": "Cristae, Inner membrane, Intermembrane space",
+          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        }
+      }
+    },
+    {
+      "id": "plastid",
+      "name": "Plastid",
+      "subtitle": "A plant chloroplast that turns sunlight into food",
+      "description": "Look inside a green chloroplast to see stacked thylakoid discs, connecting bridges, and stored starch.",
+      "render": "./assets/models/renders/plastid.png",
+      "outline": "cell",
+      "scaleNote": "Illustrative model, not to scale",
+      "hasDepthSlider": false,
+      "singleGlb": "plastid",
+      "cameraAngle": [1.15, 1.55, 2.20],
+      "tours": [],
+      "layers": [
+        { "slug": "Outer_membrane", "name": "Outer membrane", "colorToken": "--sys-thylakoid", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Inner_membrane", "name": "Inner membrane", "colorToken": "--sys-lymphatic", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Stroma", "name": "Stroma", "colorToken": "--sys-lymphatic", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Grana", "name": "Grana", "colorToken": "--sys-thylakoid", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Thylakoids", "name": "Thylakoids", "colorToken": "--sys-thylakoid", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Stromal_lamellae", "name": "Lamellae", "colorToken": "--sys-lymphatic", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Starch_grain", "name": "Starch grain", "colorToken": "--sys-skeleton", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Plastid_DNA", "name": "DNA", "colorToken": "--sys-genetic", "defaultOn": true, "mode": "mesh" },
+        { "slug": "Ribosomes", "name": "Ribosomes", "colorToken": "--sys-nervous", "defaultOn": true, "mode": "mesh" }
+      ],
+      "parts": {
+        "Outer_membrane": {
+          "display_name": "Outer membrane",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Smooth outer boundary enclosing the entire lens-shaped plastid.",
+          "function_text": "Protects the chloroplast and lets small water, gas, and nutrient molecules move freely across.",
+          "related_parts": "Inner membrane, Stroma",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Inner_membrane": {
+          "display_name": "Inner membrane",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Second envelope layer lying just inside the outer membrane.",
+          "function_text": "Carefully controls which proteins and sugars enter or leave the inner stroma.",
+          "related_parts": "Outer membrane, Stroma",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Stroma": {
+          "display_name": "Stroma",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Thick fluid space filling the inside of the plastid around the green stacks.",
+          "function_text": "Uses carbon dioxide and energy from the thylakoids to build sugars in the Calvin cycle.",
+          "related_parts": "Grana, Starch grain, Plastid DNA",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Thylakoids": {
+          "display_name": "Thylakoids",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Flattened green membrane sacs stacked inside the stroma.",
+          "function_text": "Hold green chlorophyll molecules that catch sunlight to split water, release oxygen, and capture energy.",
+          "related_parts": "Grana, Stromal lamellae",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Grana": {
+          "display_name": "Grana",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Neat coin-like towers made of many thylakoid discs stacked together.",
+          "function_text": "Organize light-catching chlorophyll systems tightly together to harvest sunlight efficiently.",
+          "related_parts": "Thylakoids, Stromal lamellae, Stroma",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Stromal_lamellae": {
+          "display_name": "Stromal lamellae",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Flat membrane bridges running through the stroma from one granum stack to the next.",
+          "function_text": "Keep all the grana stacks spaced apart and connect their inner chambers into one shared network.",
+          "related_parts": "Grana, Thylakoids, Stroma",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Starch_grain": {
+          "display_name": "Starch grain",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Smooth pale oval granules resting between grana stacks inside the stroma.",
+          "function_text": "Temporarily store extra sugar made during sunny hours so the plant can use it at night.",
+          "related_parts": "Stroma, Grana",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Plastid_DNA": {
+          "display_name": "Plastid DNA",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Circular DNA rings floating in clear pockets of the stroma.",
+          "function_text": "Carries genes needed to build key photosynthesis proteins right inside the chloroplast.",
+          "related_parts": "Stroma, Ribosomes",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        },
+        "Ribosomes": {
+          "display_name": "Ribosomes",
+          "system_name": "Plastid (Chloroplast)",
+          "location_text": "Small round protein-making particles dotted throughout the stroma.",
+          "function_text": "Translate instructions from plastid DNA into working enzymes for photosynthesis.",
+          "related_parts": "Plastid DNA, Stroma",
+          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+          "review_status": "needs_review"
+        }
+      }
+    }
+  ]
+}

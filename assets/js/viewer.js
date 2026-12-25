@@ -1,6 +1,12 @@
 /**
- * AnatomeX Core 3D WebGL Atlas Viewer
- * Built exclusively on local Three.js + official OrbitControls, GLTFLoader, DRACOLoader, RoomEnvironment.
+ * AnatomeX Museum 3D WebGL Exhibit Viewer
+ * Supports any biology model defined in models.json (multi-GLB human_body AND single-GLB cell models).
+ * Rules 9, 22, 31, 40, 43, 44, 46:
+ * - Free-space optical centering via camera.setViewOffset so open panels or phone bottom sheets
+ *   never hide the model or selected part.
+ * - Soft highlight on selected part while gently fading unselected parts (Rule 43).
+ * - 800ms smooth camera flight immediately interrupted by user drag, pinch, or scroll (Rules 40 & 44).
+ * - Progressive Low -> Detailed GLB swap without camera jump (Rule 46).
  */
 
 import * as THREE from 'three';
@@ -8,21 +14,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { AnatomyMaterialLibrary } from './materials.js?v=20261225f';
+import { AnatomyMaterialLibrary } from './materials.js?v=20261225r2';
 
-const ASSET_BUILD = '20261225f';
-
-export const SYSTEM_DEFINITIONS = [
-    { slug: 'skeleton', name: 'Skeleton', layerGroup: 4, defaultLoaded: true, colorVar: '--color-sys-skeleton' },
-    { slug: 'muscles', name: 'Muscles', layerGroup: 1, defaultLoaded: false, colorVar: '--color-sys-muscles' },
-    { slug: 'cardiovascular', name: 'Heart and Vessels', layerGroup: 2, defaultLoaded: false, colorVar: '--color-sys-cardiovascular' },
-    { slug: 'nervous', name: 'Nervous System', layerGroup: 2, defaultLoaded: false, colorVar: '--color-sys-nervous' },
-    { slug: 'respiratory', name: 'Breathing', layerGroup: 3, defaultLoaded: false, colorVar: '--color-sys-respiratory' },
-    { slug: 'digestive', name: 'Digestion', layerGroup: 3, defaultLoaded: false, colorVar: '--color-sys-digestive' },
-    { slug: 'urinary', name: 'Urinary', layerGroup: 3, defaultLoaded: false, colorVar: '--color-sys-urinary' },
-    { slug: 'lymphatic', name: 'Lymphatic', layerGroup: 2, defaultLoaded: false, colorVar: '--color-sys-lymphatic' },
-    { slug: 'skin', name: 'Skin Surface', layerGroup: 0, defaultLoaded: false, colorVar: '--color-sys-skin' }
-];
+const ASSET_BUILD = '20261225r2';
 
 function computeAnatomicalUVs(geometry) {
     if (geometry.attributes.uv) return;
@@ -35,7 +29,6 @@ function computeAnatomicalUVs(geometry) {
     const sy = Math.max(0.001, bb.max.y - bb.min.y);
     const sz = Math.max(0.001, bb.max.z - bb.min.z);
 
-    // Align procedural U/V so V runs along the structure's longest anatomical axis (muscle fiber / bone grain direction)
     let axisV = 'y';
     let axisU = 'x';
     if (sx >= sy && sx >= sz) {
@@ -44,15 +37,11 @@ function computeAnatomicalUVs(geometry) {
     } else if (sz >= sx && sz >= sy) {
         axisV = 'z';
         axisU = sx >= sy ? 'x' : 'y';
-    } else {
-        axisV = 'y';
-        axisU = sx >= sz ? 'x' : 'z';
     }
 
     const count = pos.count;
     const uvs = new Float32Array(count * 2);
-    const scaleMeters = 14.0; // World-consistent grain density
-
+    const scaleMeters = 14.0;
     for (let i = 0; i < count; i++) {
         const px = pos.getX(i);
         const py = pos.getY(i);
@@ -62,11 +51,10 @@ function computeAnatomicalUVs(geometry) {
         uvs[i * 2] = uCoord * scaleMeters;
         uvs[i * 2 + 1] = vCoord * scaleMeters;
     }
-
     geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
-function formatReadableMeshName(meshName) {
+export function formatReadableMeshName(meshName) {
     let s = String(meshName || '').trim();
     s = s.replace(/\.\d{3}$/, '');
     if (!s || s === 'x' || s.startsWith('?')) return 'Minor vascular branch';
@@ -84,39 +72,36 @@ function formatReadableMeshName(meshName) {
 }
 
 export class AnatomyViewer {
-    constructor({ canvas, onProgress, onSelect, onHover, onQuizPick, onFpsUpdate }) {
+    constructor({ canvas, onProgress, onSelect, onHover, onQuizPick }) {
         this.canvas = canvas;
         this.onProgress = onProgress || (() => {});
         this.onSelect = onSelect || (() => {});
         this.onHover = onHover || (() => {});
         this.onQuizPick = onQuizPick || null;
-        this.onFpsUpdate = onFpsUpdate || (() => {});
 
         this.quality = 'medium';
         this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.currentModelConfig = null;
+        this.currentModelId = 'human_body';
 
         this.materials = new AnatomyMaterialLibrary();
+        this.dimmedMaterialCache = new Map();
         this.systemGroups = new Map();
-        this.systemStates = new Map(); // slug -> { loadedQuality, loading, visible, xray }
-        this.meshRegistry = new Map(); // meshKey -> entry
+        this.systemStates = new Map();
+        this.meshRegistry = new Map();
         this.pickableMeshes = [];
 
         this.selectedMeshKey = null;
         this.hoveredMeshKey = null;
-        this.isolatedSystem = null;
+        this.isolatedLayer = null;
         this._preIsolateVisibility = null;
 
         this.quizActive = false;
         this.explodeAmount = 0;
         this.explodeRegion = 'all';
-        this.layerPeel = 0;
+        this.depthStopIndex = 3; // 0: Skin, 1: Muscles, 2: Organs, 3: Bones
 
-        this.scalpelState = {
-            enabled: false,
-            axis: 'y',
-            offset: 0.0,
-            inverted: false
-        };
+        this.scalpelState = { enabled: false, axis: 'y', offset: 0.0, inverted: false };
         this.scalpelPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.0);
         this.activeClippingPlanes = [];
 
@@ -126,15 +111,15 @@ export class AnatomyViewer {
         );
         this.boundsInitialized = false;
 
+        // Free-space viewport insets (animated smoothly so model stays centered in visible area)
+        this.insets = { top: 64, bottom: 76, left: 0, right: 0 };
+        this._currentOffset = { x: 0, y: 0 };
+        this._targetOffset = { x: 0, y: 0 };
+
         this._cameraFlight = null;
         this._raycaster = new THREE.Raycaster();
         this._pointer = new THREE.Vector2();
         this._pointerDownPos = { x: 0, y: 0 };
-
-        this.currentFps = 60;
-        this._fpsFrames = 0;
-        this._fpsLastTime = performance.now();
-        this.initialLoadBytes = 0;
 
         this._initEngine();
         this._initLoaders();
@@ -147,24 +132,25 @@ export class AnatomyViewer {
             canvas: this.canvas,
             antialias: true,
             powerPreference: 'high-performance',
-            alpha: true
+            alpha: false
         });
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+        this.renderer.setClearColor(0x101416, 1);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.4));
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.06;
+        this.renderer.toneMappingExposure = 1.08;
         this.renderer.shadowMap.enabled = false;
         this.renderer.localClippingEnabled = true;
 
         this.scene = new THREE.Scene();
+        this.scene.background = new THREE.Color(0x101416);
 
-        // Subtle clinical studio IBL for wet organ & bone clearcoat reflections (100% local procedural)
         const pmrem = new THREE.PMREMGenerator(this.renderer);
         const roomEnv = new RoomEnvironment();
         this.envRT = pmrem.fromScene(roomEnv, 0.04);
         this.scene.environment = this.envRT.texture;
         if ('environmentIntensity' in this.scene) {
-            this.scene.environmentIntensity = 0.32;
+            this.scene.environmentIntensity = 0.34;
         }
         roomEnv.dispose();
         pmrem.dispose();
@@ -174,50 +160,32 @@ export class AnatomyViewer {
 
         this.controls = new OrbitControls(this.camera, this.canvas);
         this.controls.enableDamping = true;
-        this.controls.dampingFactor = 0.085;
+        this.controls.dampingFactor = 0.09;
         this.controls.screenSpacePanning = true;
         this.controls.zoomToCursor = true;
         this.controls.minDistance = 0.015;
-        this.controls.maxDistance = 6.2;
+        this.controls.maxDistance = 8.0;
         this.controls.rotateSpeed = 0.85;
-        this.controls.zoomSpeed = 1.15;
+        this.controls.zoomSpeed = 1.12;
         this.controls.panSpeed = 0.85;
-        this.controls.target.set(0, 0.92, 0);
 
-        // Rule 20: Studio 3-point lighting (Key, Fill, Rim) + Hemisphere fill + Soft Contact Shadow
-        const hemi = new THREE.HemisphereLight(0xdce6f2, 0x161c24, 0.52);
+        const hemi = new THREE.HemisphereLight(0xe6ecf2, 0x161c20, 0.58);
         this.scene.add(hemi);
 
-        this.keyLight = new THREE.DirectionalLight(0xfff7ec, 2.15);
+        this.keyLight = new THREE.DirectionalLight(0xfff6eb, 2.15);
         this.keyLight.position.set(2.2, 3.1, 2.7);
         this.scene.add(this.keyLight);
 
-        const fillLight = new THREE.DirectionalLight(0xd4e5f7, 1.05);
+        const fillLight = new THREE.DirectionalLight(0xd8e6f5, 1.05);
         fillLight.position.set(-2.5, 1.3, 2.0);
         this.scene.add(fillLight);
 
-        const rimLight = new THREE.DirectionalLight(0xc4e0ff, 1.30);
+        const rimLight = new THREE.DirectionalLight(0xcbe2fa, 1.22);
         rimLight.position.set(-0.6, 2.5, -2.9);
         this.scene.add(rimLight);
 
         this.rootGroup = new THREE.Group();
-        this.rootGroup.name = 'AnatomeX_BodyRoot';
         this.scene.add(this.rootGroup);
-
-        for (const sys of SYSTEM_DEFINITIONS) {
-            const g = new THREE.Group();
-            g.name = `system_${sys.slug}`;
-            g.visible = false;
-            this.rootGroup.add(g);
-            this.systemGroups.set(sys.slug, g);
-            this.systemStates.set(sys.slug, {
-                loadedQuality: null,
-                loading: false,
-                visible: false,
-                xray: false,
-                layerOpacity: 1.0
-            });
-        }
 
         this._createContactShadow();
         this._createScalpelGizmo();
@@ -230,42 +198,42 @@ export class AnatomyViewer {
         c.width = size;
         c.height = size;
         const ctx = c.getContext('2d');
-        const grad = ctx.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2);
-        grad.addColorStop(0, 'rgba(0, 0, 0, 0.58)');
-        grad.addColorStop(0.45, 'rgba(0, 0, 0, 0.24)');
+        const grad = ctx.createRadialGradient(size / 2, size / 2, 10, size / 2, size / 2, size / 2);
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0.68)');
+        grad.addColorStop(0.48, 'rgba(0, 0, 0, 0.28)');
         grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
 
         const tex = new THREE.CanvasTexture(c);
-        const geo = new THREE.PlaneGeometry(0.95, 0.72);
+        const geo = new THREE.PlaneGeometry(1.1, 0.85);
         const mat = new THREE.MeshBasicMaterial({
             map: tex,
             transparent: true,
             depthWrite: false,
-            opacity: 0.85
+            opacity: 0.9
         });
         this.contactShadowMesh = new THREE.Mesh(geo, mat);
         this.contactShadowMesh.rotation.x = -Math.PI / 2;
-        this.contactShadowMesh.position.set(0, -0.004, 0);
+        this.contactShadowMesh.position.set(0, -0.005, 0);
         this.scene.add(this.contactShadowMesh);
     }
 
     _createScalpelGizmo() {
-        const ringGeo = new THREE.RingGeometry(0.48, 0.492, 64);
+        const ringGeo = new THREE.RingGeometry(0.52, 0.534, 64);
         const ringMat = new THREE.MeshBasicMaterial({
-            color: 0x28b5aa,
+            color: 0xB4462B,
             side: THREE.DoubleSide,
             transparent: true,
-            opacity: 0.65,
+            opacity: 0.72,
             depthWrite: false
         });
-        const fillGeo = new THREE.CircleGeometry(0.48, 64);
+        const fillGeo = new THREE.CircleGeometry(0.52, 64);
         const fillMat = new THREE.MeshBasicMaterial({
-            color: 0x28b5aa,
+            color: 0xB4462B,
             side: THREE.DoubleSide,
             transparent: true,
-            opacity: 0.05,
+            opacity: 0.06,
             depthWrite: false
         });
         this.scalpelGizmo = new THREE.Group();
@@ -287,12 +255,19 @@ export class AnatomyViewer {
     _initEvents() {
         window.addEventListener('resize', () => this.resize());
 
-        this.canvas.addEventListener('pointerdown', (e) => {
-            this._pointerDownPos.x = e.clientX;
-            this._pointerDownPos.y = e.clientY;
+        // Rule 44: User input always interrupts camera animation immediately
+        const cancelFlight = () => {
             if (this._cameraFlight) {
                 this._cameraFlight = null;
             }
+        };
+        this.canvas.addEventListener('wheel', cancelFlight, { passive: true });
+        this.canvas.addEventListener('touchstart', cancelFlight, { passive: true });
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+            this._pointerDownPos.x = e.clientX;
+            this._pointerDownPos.y = e.clientY;
+            cancelFlight();
         });
 
         this.canvas.addEventListener('pointermove', (e) => {
@@ -302,7 +277,7 @@ export class AnatomyViewer {
 
         this.canvas.addEventListener('pointerleave', () => {
             if (this.hoveredMeshKey && this.hoveredMeshKey !== this.selectedMeshKey) {
-                this._clearHighlight(this.hoveredMeshKey);
+                this._refreshAllMeshMaterials();
             }
             this.hoveredMeshKey = null;
             this.canvas.style.cursor = 'grab';
@@ -311,72 +286,161 @@ export class AnatomyViewer {
 
         this.canvas.addEventListener('pointerup', (e) => {
             if (e.button !== 0) return;
-            const moved = Math.hypot(
-                e.clientX - this._pointerDownPos.x,
-                e.clientY - this._pointerDownPos.y
-            );
-            if (moved > 5) return;
+            const moved = Math.hypot(e.clientX - this._pointerDownPos.x, e.clientY - this._pointerDownPos.y);
+            if (moved > 6) return;
             this._handleClick(e);
         });
+    }
+
+    /**
+     * Rules 22 & 31: Center the 3D exhibit in the free visible viewport space
+     * so open side panels or phone bottom sheets never obscure the model.
+     */
+    setFreeSpaceInsets({ top = 64, bottom = 76, left = 0, right = 0 } = {}) {
+        const prevBottom = this.insets.bottom;
+        this.insets = { top, bottom, left, right };
+        const parent = this.canvas.parentElement;
+        const h = parent ? Math.max(1, parent.clientHeight) : window.innerHeight;
+
+        // Optical shift: positive X shifts rendered object LEFT; positive Y shifts rendered object UP
+        this._targetOffset.x = (right - left) * 0.5;
+        this._targetOffset.y = Math.max(0, bottom - top) * 0.44;
+
+        // Rule 31: When a phone bottom sheet opens/closes, zoom camera back proportionally so the entire model stays visible above the sheet
+        if (this._defaultView && !this.selectedMeshKey && Math.abs(bottom - prevBottom) > 40) {
+            const fullFreeH = Math.max(200, h - top - 72);
+            const currFreeH = Math.max(150, h - top - bottom);
+            const scaleDist = Math.min(2.35, Math.max(1.0, (fullFreeH / currFreeH) * 1.04));
+            const baseVec = new THREE.Vector3().subVectors(this._defaultView.position, this._defaultView.target);
+            const scaledPos = this._defaultView.target.clone().addScaledVector(baseVec, scaleDist);
+            this.flyToPosition(scaledPos, this._defaultView.target, 300);
+        }
+    }
+
+    _applyCameraViewOffset() {
+        const parent = this.canvas.parentElement;
+        if (!parent) return;
+        const w = Math.max(1, parent.clientWidth);
+        const h = Math.max(1, parent.clientHeight);
+        if (Math.abs(this._currentOffset.x) < 0.5 && Math.abs(this._currentOffset.y) < 0.5) {
+            this.camera.clearViewOffset();
+        } else {
+            this.camera.setViewOffset(w, h, this._currentOffset.x, this._currentOffset.y, w, h);
+        }
     }
 
     resize() {
         const parent = this.canvas.parentElement;
         if (!parent) return;
-        const w = Math.max(1, parent.clientWidth);
-        const h = Math.max(1, parent.clientHeight);
+        const w = Math.max(1, Math.min(window.innerWidth, parent.clientWidth || window.innerWidth));
+        const h = Math.max(1, parent.clientHeight || (window.innerHeight - 64));
         this.camera.aspect = w / h;
+        this._applyCameraViewOffset();
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(w, h, false);
     }
 
     /**
-     * Rule 47 & 49: Load low-detail model first with byte progress, then swap in higher detail smoothly.
+     * Unload existing model and mount a model configuration from models.json (Rule 21).
      */
-    async loadSystem(systemSlug, requestedQuality = this.quality, { progressive = true, trackInitial = false } = {}) {
+    async openModel(modelConfig) {
+        this.currentModelConfig = modelConfig;
+        this.currentModelId = modelConfig.id;
+        this.selectedMeshKey = null;
+        this.hoveredMeshKey = null;
+        this.isolatedLayer = null;
+        this._preIsolateVisibility = null;
+        this.explodeAmount = 0;
+        this.setScalpel({ enabled: false });
+        this.boundsInitialized = false;
+
+        if (this.labelManager) {
+            this.labelManager.resetMemory();
+        }
+
+        // Clear scene groups
+        this.meshRegistry.clear();
+        this.systemStates.clear();
+        for (const grp of this.systemGroups.values()) {
+            this.rootGroup.remove(grp);
+        }
+        this.systemGroups.clear();
+
+        if (modelConfig.singleGlb) {
+            // Single-GLB multi-part biology model (e.g. Mitochondrion, Plastid)
+            const grp = new THREE.Group();
+            grp.name = `model_${modelConfig.singleGlb}`;
+            this.rootGroup.add(grp);
+            this.systemGroups.set(modelConfig.singleGlb, grp);
+            this.systemStates.set(modelConfig.singleGlb, {
+                loadedQuality: null,
+                loading: false,
+                visible: true,
+                xray: false
+            });
+
+            // Track individual mesh-layer switches
+            this.meshLayerStates = new Map();
+            for (const layer of modelConfig.layers) {
+                this.meshLayerStates.set(layer.slug, {
+                    visible: layer.defaultOn !== false,
+                    xray: false
+                });
+            }
+
+            await this.loadSystem(modelConfig.singleGlb, this.quality, { progressive: true, preserveGlbMaterials: true });
+        } else {
+            // Multi-GLB anatomical model (e.g. Human Body)
+            this.meshLayerStates = null;
+            for (const layer of modelConfig.layers) {
+                const g = new THREE.Group();
+                g.name = `system_${layer.slug}`;
+                g.visible = Boolean(layer.defaultOn);
+                this.rootGroup.add(g);
+                this.systemGroups.set(layer.slug, g);
+                this.systemStates.set(layer.slug, {
+                    loadedQuality: null,
+                    loading: false,
+                    visible: Boolean(layer.defaultOn),
+                    xray: false
+                });
+            }
+
+            const defaultLayers = modelConfig.layers.filter((l) => l.defaultOn);
+            for (const layer of defaultLayers) {
+                await this.loadSystem(layer.slug, this.quality, { progressive: true });
+            }
+        }
+    }
+
+    async loadSystem(systemSlug, requestedQuality = this.quality, { progressive = true, preserveGlbMaterials = false } = {}) {
         const state = this.systemStates.get(systemSlug);
         if (!state) return;
 
         state.visible = true;
         const sysGroup = this.systemGroups.get(systemSlug);
-        sysGroup.visible = true;
+        if (sysGroup) sysGroup.visible = true;
 
-        if (state.loadedQuality === requestedQuality) {
-            return;
-        }
+        if (state.loadedQuality === requestedQuality) return;
 
-        // Rule 49: Stream 'low' first if target is medium/high and system has nothing mounted yet
+        // Rule 46: Show light model first, then replace with detailed one without a jump
         if (progressive && !state.loadedQuality && requestedQuality !== 'low') {
-            await this._fetchAndMountGLB(systemSlug, 'low', { isPreview: true, trackInitial });
-            // Background upgrade to requested quality without blocking interaction
-            this._fetchAndMountGLB(systemSlug, requestedQuality, { isPreview: false, trackInitial: false }).catch((err) => {
-                console.warn(`Background LOD upgrade failed for ${systemSlug}:`, err);
-            });
+            await this._fetchAndMountGLB(systemSlug, 'low', { isPreview: true, preserveGlbMaterials });
+            this._fetchAndMountGLB(systemSlug, requestedQuality, { isPreview: false, preserveGlbMaterials }).catch(() => {});
             return;
         }
 
-        await this._fetchAndMountGLB(systemSlug, requestedQuality, { isPreview: false, trackInitial });
+        await this._fetchAndMountGLB(systemSlug, requestedQuality, { isPreview: false, preserveGlbMaterials });
     }
 
-    async _fetchAndMountGLB(systemSlug, qualityTier, { isPreview = false, trackInitial = false } = {}) {
+    async _fetchAndMountGLB(systemSlug, qualityTier, { isPreview = false, preserveGlbMaterials = false } = {}) {
         const state = this.systemStates.get(systemSlug);
         if (!state) return;
 
         state.loading = true;
-        const sysDef = SYSTEM_DEFINITIONS.find((s) => s.slug === systemSlug);
-        const sysLabel = sysDef ? sysDef.name : systemSlug;
         const url = `./assets/models/${qualityTier}/${systemSlug}.glb?v=${ASSET_BUILD}`;
 
-        this.onProgress({
-            active: true,
-            systemSlug,
-            systemName: sysLabel,
-            quality: qualityTier,
-            isPreview,
-            loadedBytes: 0,
-            totalBytes: 0,
-            percent: 4
-        });
+        this.onProgress({ active: true, isPreview, percent: 12 });
 
         try {
             const gltf = await new Promise((resolve, reject) => {
@@ -384,72 +448,35 @@ export class AnatomyViewer {
                     url,
                     (res) => resolve(res),
                     (evt) => {
-                        const loaded = evt.loaded || 0;
-                        const total = evt.total || 0;
-                        const pct = total > 0 ? Math.min(98, Math.round((loaded / total) * 100)) : 55;
-                        this.onProgress({
-                            active: true,
-                            systemSlug,
-                            systemName: sysLabel,
-                            quality: qualityTier,
-                            isPreview,
-                            loadedBytes: loaded,
-                            totalBytes: total,
-                            percent: pct
-                        });
+                        const pct = evt.total > 0 ? Math.min(96, Math.round((evt.loaded / evt.total) * 100)) : 55;
+                        this.onProgress({ active: true, isPreview, percent: pct });
                     },
                     (err) => reject(err)
                 );
             });
 
-            // Measure transferred byte count from PerformanceResourceTiming if available
-            const entries = performance.getEntriesByName(new URL(url, window.location.href).href);
-            const lastPerf = entries[entries.length - 1];
-            const byteSize = lastPerf ? (lastPerf.encodedBodySize || lastPerf.transferSize || 0) : 0;
-            if (trackInitial && byteSize > 0) {
-                this.initialLoadBytes += byteSize;
-            }
-
-            this._mountSystemScene(systemSlug, qualityTier, gltf.scene);
-
-            this.onProgress({
-                active: false,
-                systemSlug,
-                systemName: sysLabel,
-                quality: qualityTier,
-                isPreview,
-                loadedBytes: byteSize,
-                totalBytes: byteSize,
-                percent: 100
-            });
+            this._mountSystemScene(systemSlug, qualityTier, gltf.scene, preserveGlbMaterials);
+            this.onProgress({ active: false, isPreview, percent: 100 });
         } catch (err) {
             state.loading = false;
-            this.onProgress({
-                active: false,
-                error: `Failed to load ${sysLabel} (${qualityTier}).`,
-                systemSlug,
-                systemName: sysLabel
-            });
+            this.onProgress({ active: false, error: true });
             throw err;
         }
     }
 
-    _mountSystemScene(systemSlug, qualityTier, loadedRoot) {
+    _mountSystemScene(systemSlug, qualityTier, loadedRoot, preserveGlbMaterials = false) {
         const sysGroup = this.systemGroups.get(systemSlug);
         const state = this.systemStates.get(systemSlug);
 
-        // Remove previous LOD meshes for this system from registry
         for (const [key, entry] of this.meshRegistry.entries()) {
             if (entry.systemSlug === systemSlug) {
                 this.meshRegistry.delete(key);
             }
         }
         while (sysGroup.children.length > 0) {
-            const child = sysGroup.children[0];
-            sysGroup.remove(child);
+            sysGroup.remove(sysGroup.children[0]);
         }
 
-        // Extract every individual named anatomical mesh preserving exact world transform
         loadedRoot.updateMatrixWorld(true);
         const meshesToMount = [];
         loadedRoot.traverse((node) => {
@@ -461,9 +488,7 @@ export class AnatomyViewer {
         const sysBounds = new THREE.Box3();
         for (const mesh of meshesToMount) {
             const worldMat = mesh.matrixWorld.clone();
-            if (mesh.parent) {
-                mesh.parent.remove(mesh);
-            }
+            if (mesh.parent) mesh.parent.remove(mesh);
             worldMat.decompose(mesh.position, mesh.quaternion, mesh.scale);
             mesh.updateMatrixWorld(true);
 
@@ -471,15 +496,25 @@ export class AnatomyViewer {
             mesh.geometry.computeBoundingBox();
             mesh.geometry.computeBoundingSphere();
 
-            // Strip Blender curve-conversion duplicate suffix (.001 / 001) so meshKey matches structures_meta & MySQL 1:1
             const rawName = (mesh.name || 'Structure').replace(/\.?00[1-9]$/, '');
             const meshKey = rawName;
-            const tissueType = this.materials.classifyTissue(systemSlug, rawName);
-            const baseMat = this.materials.getBaseMaterial(tissueType);
 
-            mesh.material = state.xray ? this.materials.getXRayMaterial(systemSlug) : baseMat;
-            mesh.castShadow = false;
-            mesh.receiveShadow = false;
+            let baseMat;
+            if (preserveGlbMaterials && mesh.material) {
+                baseMat = mesh.material.clone();
+                baseMat.clippingPlanes = this.activeClippingPlanes;
+                baseMat.side = this.activeClippingPlanes.length > 0 ? THREE.DoubleSide : THREE.FrontSide;
+            } else {
+                const tissueType = this.materials.classifyTissue(systemSlug, rawName);
+                baseMat = this.materials.getBaseMaterial(tissueType);
+            }
+
+            const meshLayerSt = this.meshLayerStates ? this.meshLayerStates.get(meshKey) : null;
+            const isVis = meshLayerSt ? meshLayerSt.visible : state.visible;
+            const isXRay = meshLayerSt ? meshLayerSt.xray : state.xray;
+
+            mesh.visible = isVis;
+            mesh.material = baseMat;
 
             const worldBox = new THREE.Box3().setFromObject(mesh);
             sysBounds.union(worldBox);
@@ -493,14 +528,13 @@ export class AnatomyViewer {
                 meshKey,
                 mesh,
                 systemSlug,
-                tissueType,
                 baseMaterial: baseMat,
                 displayName: this._lookupDisplayName ? this._lookupDisplayName(meshKey, rawName) : formatReadableMeshName(rawName),
                 restPosition,
                 restCenter,
                 worldRadius: Math.max(0.003, worldSphere.radius),
-                systemVisible: state.visible,
-                isXRay: state.xray,
+                systemVisible: isVis,
+                isXRay,
                 getWorldCenter: () => {
                     if (this.explodeAmount === 0) return restCenter;
                     return restCenter.clone().add(mesh.position).sub(restPosition);
@@ -518,30 +552,28 @@ export class AnatomyViewer {
             if (!this.boundsInitialized) {
                 this.bodyBounds.copy(sysBounds);
                 this.boundsInitialized = true;
-                this._frameInitialBody();
+                this._frameInitialModel();
             } else {
                 this.bodyBounds.union(sysBounds);
             }
             const center = new THREE.Vector3();
+            const size = new THREE.Vector3();
             this.bodyBounds.getCenter(center);
-            this.contactShadowMesh.position.set(center.x, this.bodyBounds.min.y - 0.006, center.z);
+            this.bodyBounds.getSize(size);
+            const shadowScale = Math.max(0.85, Math.max(size.x, size.z) * 1.45);
+            this.contactShadowMesh.scale.set(shadowScale, shadowScale, 1);
+            this.contactShadowMesh.position.set(center.x, this.bodyBounds.min.y - size.y * 0.02, center.z);
         }
 
         state.loadedQuality = qualityTier;
         state.loading = false;
         sysGroup.visible = state.visible;
 
+        this._refreshAllMeshMaterials();
         this._rebuildPickableList();
 
-        // Re-apply active selection highlight, explode offsets, and layer peel if active
-        if (this.selectedMeshKey && this.meshRegistry.has(this.selectedMeshKey)) {
-            this._applyHighlight(this.selectedMeshKey, 'selected');
-        }
         if (this.explodeAmount > 0) {
             this.setExplode(this.explodeAmount, this.explodeRegion);
-        }
-        if (this.layerPeel > 0) {
-            this._applyLayerPeelVisibility();
         }
     }
 
@@ -552,7 +584,7 @@ export class AnatomyViewer {
         }
     }
 
-    _frameInitialBody() {
+    _frameInitialModel() {
         const center = new THREE.Vector3();
         const size = new THREE.Vector3();
         this.bodyBounds.getCenter(center);
@@ -560,15 +592,20 @@ export class AnatomyViewer {
 
         const maxDim = Math.max(size.x, size.y, size.z, 0.5);
         const fovRad = THREE.MathUtils.degToRad(this.camera.fov);
-        const dist = (maxDim * 0.635) / Math.tan(fovRad * 0.5);
+        const dist = (maxDim * 0.65) / Math.tan(fovRad * 0.5);
 
-        this.controls.minDistance = Math.max(0.01, maxDim * 0.008);
+        this.controls.minDistance = Math.max(0.01, maxDim * 0.01);
         this.controls.maxDistance = Math.max(8.0, dist * 3.0);
 
-        // Shift target slightly downward so standing feet stay comfortably clear of the bottom floating tool dock
-        this.controls.target.set(center.x, center.y - size.y * 0.045, center.z);
-        // In glTF Y-up from Z-Anatomy, +Z is Anterior (Sternum / Face) and -Z is Posterior (Spine / Coccyx)
-        this.camera.position.set(center.x, center.y + size.y * 0.015, center.z + dist * 1.06);
+        if (this.currentModelConfig && Array.isArray(this.currentModelConfig.cameraAngle)) {
+            const [ax, ay, az] = this.currentModelConfig.cameraAngle;
+            const dir = new THREE.Vector3(ax, ay, az).normalize();
+            this.controls.target.copy(center);
+            this.camera.position.copy(center).addScaledVector(dir, dist * 1.05);
+        } else {
+            this.controls.target.set(center.x, center.y - size.y * 0.03, center.z);
+            this.camera.position.set(center.x, center.y + size.y * 0.02, center.z + dist * 1.06);
+        }
         this.controls.update();
         this._defaultView = {
             position: this.camera.position.clone(),
@@ -581,206 +618,211 @@ export class AnatomyViewer {
         this.flyToPosition(this._defaultView.position, this._defaultView.target);
     }
 
+    _getDimmedMaterial(baseMat) {
+        if (this.dimmedMaterialCache.has(baseMat.uuid)) {
+            return this.dimmedMaterialCache.get(baseMat.uuid);
+        }
+        const dim = baseMat.clone();
+        dim.color = baseMat.color.clone().multiplyScalar(0.56);
+        dim.transparent = true;
+        dim.opacity = 0.36;
+        dim.depthWrite = true;
+        dim.clippingPlanes = this.activeClippingPlanes;
+        this.dimmedMaterialCache.set(baseMat.uuid, dim);
+        return dim;
+    }
+
+    /**
+     * Rule 43: The selected part highlights softly; other parts fade gently.
+     */
+    _refreshAllMeshMaterials() {
+        const hasSelection = Boolean(this.selectedMeshKey);
+
+        for (const entry of this.meshRegistry.values()) {
+            let isVis = true;
+            let isXRay = false;
+
+            if (this.meshLayerStates) {
+                const mst = this.meshLayerStates.get(entry.meshKey);
+                isVis = mst ? mst.visible : true;
+                isXRay = mst ? mst.xray : false;
+                entry.mesh.visible = isVis;
+            } else {
+                const st = this.systemStates.get(entry.systemSlug);
+                isVis = Boolean(st && st.visible);
+                isXRay = Boolean(st && st.xray);
+            }
+
+            entry.systemVisible = isVis;
+            entry.isXRay = isXRay;
+
+            if (entry.meshKey === this.selectedMeshKey) {
+                entry.mesh.material = this.materials.createHighlightMaterial(entry.baseMaterial, 'selected');
+            } else if (entry.meshKey === this.hoveredMeshKey) {
+                entry.mesh.material = this.materials.createHighlightMaterial(entry.baseMaterial, 'hover');
+            } else if (isXRay) {
+                entry.mesh.material = this.materials.getXRayMaterial(entry.systemSlug);
+            } else if (hasSelection) {
+                entry.mesh.material = this._getDimmedMaterial(entry.baseMaterial);
+            } else {
+                entry.mesh.material = entry.baseMaterial;
+            }
+            entry.mesh.material.clippingPlanes = this.activeClippingPlanes;
+        }
+    }
+
     _rebuildPickableList() {
         this.pickableMeshes = [];
         for (const entry of this.meshRegistry.values()) {
-            const st = this.systemStates.get(entry.systemSlug);
-            entry.systemVisible = Boolean(st && st.visible);
-            entry.isXRay = Boolean(st && st.xray);
             if (entry.systemVisible && entry.mesh.visible) {
                 this.pickableMeshes.push(entry.mesh);
             }
         }
     }
 
-    async setSystemVisibility(systemSlug, visible) {
-        const state = this.systemStates.get(systemSlug);
-        if (!state) return;
+    isLayerVisible(layerSlug) {
+        if (this.meshLayerStates) {
+            const st = this.meshLayerStates.get(layerSlug);
+            return Boolean(st && st.visible);
+        }
+        const st = this.systemStates.get(layerSlug);
+        return Boolean(st && st.visible);
+    }
 
-        if (this.isolatedSystem && this.isolatedSystem !== systemSlug && visible) {
-            this.isolatedSystem = null;
+    isLayerSeeThrough(layerSlug) {
+        if (this.meshLayerStates) {
+            const st = this.meshLayerStates.get(layerSlug);
+            return Boolean(st && st.xray);
+        }
+        const st = this.systemStates.get(layerSlug);
+        return Boolean(st && st.xray);
+    }
+
+    async setLayerVisibility(layerSlug, visible) {
+        if (this.isolatedLayer && this.isolatedLayer !== layerSlug && visible) {
+            this.isolatedLayer = null;
             this._preIsolateVisibility = null;
         }
 
+        if (this.meshLayerStates) {
+            const st = this.meshLayerStates.get(layerSlug);
+            if (st) st.visible = Boolean(visible);
+            this._refreshAllMeshMaterials();
+            this._rebuildPickableList();
+            return;
+        }
+
+        const state = this.systemStates.get(layerSlug);
+        if (!state) return;
         state.visible = Boolean(visible);
-        const group = this.systemGroups.get(systemSlug);
+        const group = this.systemGroups.get(layerSlug);
         if (group) group.visible = state.visible;
 
         if (state.visible && !state.loadedQuality && !state.loading) {
-            await this.loadSystem(systemSlug, this.quality);
+            await this.loadSystem(layerSlug, this.quality);
         }
+        this._refreshAllMeshMaterials();
         this._rebuildPickableList();
     }
 
-    async toggleIsolateSystem(systemSlug) {
-        if (this.isolatedSystem === systemSlug) {
-            // Restore prior visibility state
-            this.isolatedSystem = null;
+    async toggleShowOnlyLayer(layerSlug) {
+        const mapRef = this.meshLayerStates || this.systemStates;
+        if (this.isolatedLayer === layerSlug) {
+            this.isolatedLayer = null;
             if (this._preIsolateVisibility) {
                 for (const [slug, wasVis] of this._preIsolateVisibility.entries()) {
-                    const st = this.systemStates.get(slug);
-                    const grp = this.systemGroups.get(slug);
-                    if (st && grp) {
-                        st.visible = wasVis;
-                        grp.visible = wasVis;
+                    const st = mapRef.get(slug);
+                    if (st) st.visible = wasVis;
+                    if (!this.meshLayerStates && this.systemGroups.get(slug)) {
+                        this.systemGroups.get(slug).visible = wasVis;
                     }
                 }
             }
             this._preIsolateVisibility = null;
+            this._refreshAllMeshMaterials();
             this._rebuildPickableList();
             return null;
         }
 
         if (!this._preIsolateVisibility) {
             this._preIsolateVisibility = new Map();
-            for (const [slug, st] of this.systemStates.entries()) {
+            for (const [slug, st] of mapRef.entries()) {
                 this._preIsolateVisibility.set(slug, st.visible);
             }
         }
 
-        this.isolatedSystem = systemSlug;
-        for (const [slug, st] of this.systemStates.entries()) {
-            const isTarget = slug === systemSlug;
+        this.isolatedLayer = layerSlug;
+        for (const [slug, st] of mapRef.entries()) {
+            const isTarget = slug === layerSlug;
             st.visible = isTarget;
             if (isTarget) st.xray = false;
-            const grp = this.systemGroups.get(slug);
-            if (grp) grp.visible = isTarget;
-            this._refreshSystemMaterials(slug);
-        }
-
-        const targetState = this.systemStates.get(systemSlug);
-        if (targetState && !targetState.loadedQuality && !targetState.loading) {
-            await this.loadSystem(systemSlug, this.quality);
-        }
-        this._rebuildPickableList();
-        return systemSlug;
-    }
-
-    async toggleSystemXRay(systemSlug) {
-        const state = this.systemStates.get(systemSlug);
-        if (!state) return false;
-        if (!state.visible) {
-            await this.setSystemVisibility(systemSlug, true);
-        }
-        state.xray = !state.xray;
-        this._refreshSystemMaterials(systemSlug);
-        this._rebuildPickableList();
-        return state.xray;
-    }
-
-    _refreshSystemMaterials(systemSlug) {
-        const state = this.systemStates.get(systemSlug);
-        if (!state) return;
-        for (const entry of this.meshRegistry.values()) {
-            if (entry.systemSlug !== systemSlug) continue;
-            entry.isXRay = state.xray;
-            if (entry.meshKey === this.selectedMeshKey) {
-                entry.mesh.material = this.materials.createHighlightMaterial(entry.baseMaterial, 'selected');
-            } else if (state.xray) {
-                entry.mesh.material = this.materials.getXRayMaterial(systemSlug);
-            } else {
-                entry.mesh.material = entry.baseMaterial;
+            if (!this.meshLayerStates && this.systemGroups.get(slug)) {
+                this.systemGroups.get(slug).visible = isTarget;
             }
         }
-    }
 
-    async setQuality(newQuality) {
-        if (!['low', 'medium', 'high'].includes(newQuality) || newQuality === this.quality) return;
-        this.quality = newQuality;
-        const visibleLoaded = [];
-        for (const [slug, st] of this.systemStates.entries()) {
-            if (st.visible && st.loadedQuality && st.loadedQuality !== newQuality) {
-                visibleLoaded.push(slug);
+        if (!this.meshLayerStates) {
+            const targetState = this.systemStates.get(layerSlug);
+            if (targetState && !targetState.loadedQuality && !targetState.loading) {
+                await this.loadSystem(layerSlug, this.quality);
             }
         }
-        for (const slug of visibleLoaded) {
-            await this._fetchAndMountGLB(slug, newQuality, { isPreview: false });
+
+        this._refreshAllMeshMaterials();
+        this._rebuildPickableList();
+        return layerSlug;
+    }
+
+    async toggleLayerSeeThrough(layerSlug) {
+        if (!this.isLayerVisible(layerSlug)) {
+            await this.setLayerVisibility(layerSlug, true);
         }
+        const mapRef = this.meshLayerStates || this.systemStates;
+        const st = mapRef.get(layerSlug);
+        if (!st) return false;
+        st.xray = !st.xray;
+        this._refreshAllMeshMaterials();
+        this._rebuildPickableList();
+        return st.xray;
     }
 
     /**
-     * Rule 23: Layer depth slider — peel smoothly from Skin (0) -> Muscles (33) -> Organs/Vessels (66) -> Skeleton (100).
+     * Rule 27: Body depth slider with four clear stops: 0=Skin, 1=Muscles, 2=Organs, 3=Bones
      */
-    async setLayerDepth(percent0to100, autoLoadLayers = false) {
-        this.layerPeel = Math.max(0, Math.min(100, Number(percent0to100) || 0));
+    async setDepthStop(stopIndex) {
+        if (this.meshLayerStates) return;
+        this.depthStopIndex = Math.max(0, Math.min(3, Number(stopIndex)));
+        this.isolatedLayer = null;
+        this._preIsolateVisibility = null;
 
-        if (autoLoadLayers) {
-            const needed = ['skeleton'];
-            if (this.layerPeel < 28) needed.push('skin', 'muscles');
-            else if (this.layerPeel < 58) needed.push('muscles', 'cardiovascular', 'respiratory', 'digestive');
-            else if (this.layerPeel < 86) needed.push('cardiovascular', 'respiratory', 'digestive', 'urinary');
-
-            for (const slug of needed) {
-                const st = this.systemStates.get(slug);
-                if (st && !st.loadedQuality && !st.loading) {
-                    await this.loadSystem(slug, this.quality);
-                } else if (st && !st.visible) {
-                    st.visible = true;
-                    this.systemGroups.get(slug).visible = true;
-                }
-            }
-        }
-
-        this._applyLayerPeelVisibility();
-    }
-
-    _applyLayerPeelVisibility() {
-        const p = this.layerPeel;
-        // Layer bands:
-        // 0: skin (peels out between 5 and 25)
-        // 1: muscles (peels out between 25 and 55)
-        // 2: vessels, nerves, lymphatic (peels out between 58 and 82)
-        // 3: respiratory, digestive, urinary organs (peels out between 65 and 90)
-        // 4: skeleton (always visible through 100)
-        const thresholds = {
-            skin: 22,
-            muscles: 52,
-            lymphatic: 76,
-            nervous: 80,
-            cardiovascular: 84,
-            respiratory: 88,
-            digestive: 90,
-            urinary: 92,
-            skeleton: 105
-        };
+        const presets = [
+            // 0: Skin
+            { on: ['skin', 'skeleton'], xray: [] },
+            // 1: Muscles
+            { on: ['muscles', 'skeleton'], xray: [] },
+            // 2: Organs
+            { on: ['skeleton', 'cardiovascular', 'respiratory', 'digestive', 'urinary'], xray: ['skeleton'] },
+            // 3: Bones
+            { on: ['skeleton'], xray: [] }
+        ];
+        const chosen = presets[this.depthStopIndex];
 
         for (const [slug, st] of this.systemStates.entries()) {
-            if (!st.loadedQuality) continue;
+            const wantOn = chosen.on.includes(slug);
+            const wantXRay = chosen.xray.includes(slug);
+            st.visible = wantOn;
+            st.xray = wantXRay;
             const grp = this.systemGroups.get(slug);
-            if (!grp) continue;
-
-            if (p === 0) {
-                grp.visible = st.visible;
-                if (!st.xray) this._refreshSystemMaterials(slug);
-                continue;
-            }
-
-            const cutoff = thresholds[slug] ?? 85;
-            const xrayBandStart = cutoff - 14;
-
-            if (!st.visible) {
-                grp.visible = false;
-            } else if (p >= cutoff) {
-                grp.visible = false;
-            } else if (p >= xrayBandStart && slug !== 'skeleton') {
-                grp.visible = true;
-                for (const entry of this.meshRegistry.values()) {
-                    if (entry.systemSlug === slug && entry.meshKey !== this.selectedMeshKey) {
-                        entry.mesh.material = this.materials.getXRayMaterial(slug);
-                        entry.isXRay = true;
-                    }
-                }
-            } else {
-                grp.visible = true;
-                this._refreshSystemMaterials(slug);
+            if (grp) grp.visible = wantOn;
+            if (wantOn && !st.loadedQuality && !st.loading) {
+                await this.loadSystem(slug, this.quality);
             }
         }
+
+        this._refreshAllMeshMaterials();
         this._rebuildPickableList();
     }
 
-    /**
-     * Rule 28: Movable Scalpel Cross-Section Plane
-     */
     setScalpel({ enabled, axis, offset, inverted }) {
         if (typeof enabled === 'boolean') this.scalpelState.enabled = enabled;
         if (axis) this.scalpelState.axis = axis;
@@ -791,15 +833,21 @@ export class AnatomyViewer {
             this.activeClippingPlanes = [];
             this.materials.setClippingPlanes([]);
             this.scalpelGizmo.visible = false;
+            this._refreshAllMeshMaterials();
             return;
         }
 
         const min = this.bodyBounds.min;
         const max = this.bodyBounds.max;
         const center = new THREE.Vector3();
+        const size = new THREE.Vector3();
         this.bodyBounds.getCenter(center);
+        this.bodyBounds.getSize(size);
 
-        const t = (this.scalpelState.offset + 1) * 0.5; // 0..1
+        const gizmoScale = Math.max(0.6, Math.max(size.x, size.z) * 1.15);
+        this.scalpelGizmo.scale.setScalar(gizmoScale);
+
+        const t = (this.scalpelState.offset + 1) * 0.5;
         const sign = this.scalpelState.inverted ? 1 : -1;
         const normal = new THREE.Vector3();
         let planePos = 0;
@@ -825,11 +873,9 @@ export class AnatomyViewer {
         this.activeClippingPlanes = [this.scalpelPlane];
         this.materials.setClippingPlanes(this.activeClippingPlanes);
         this.scalpelGizmo.visible = true;
+        this._refreshAllMeshMaterials();
     }
 
-    /**
-     * Rule 29: Regional Explode View that separates and reassembles anatomical regions.
-     */
     setExplode(amount0to1, region = this.explodeRegion) {
         this.explodeAmount = Math.max(0, Math.min(1, Number(amount0to1) || 0));
         this.explodeRegion = region || 'all';
@@ -841,19 +887,19 @@ export class AnatomyViewer {
             return;
         }
 
-        // Compute centroid of matching visible structures
         const matching = [];
         const centroid = new THREE.Vector3();
         for (const entry of this.meshRegistry.values()) {
             if (!entry.systemVisible) continue;
             const c = entry.restCenter;
             let inRegion = true;
-            if (this.explodeRegion === 'head') inRegion = c.y >= 1.42;
-            else if (this.explodeRegion === 'thorax') inRegion = c.y >= 1.08 && c.y < 1.42 && Math.abs(c.x) < 0.22;
-            else if (this.explodeRegion === 'abdomen') inRegion = c.y >= 0.78 && c.y < 1.12 && Math.abs(c.x) < 0.22;
-            else if (this.explodeRegion === 'upper_limb') inRegion = Math.abs(c.x) >= 0.20 && c.y >= 0.72;
-            else if (this.explodeRegion === 'lower_limb') inRegion = c.y < 0.80;
-
+            if (this.currentModelId === 'human_body') {
+                if (this.explodeRegion === 'head') inRegion = c.y >= 1.42;
+                else if (this.explodeRegion === 'thorax') inRegion = c.y >= 1.08 && c.y < 1.42 && Math.abs(c.x) < 0.22;
+                else if (this.explodeRegion === 'abdomen') inRegion = c.y >= 0.78 && c.y < 1.12 && Math.abs(c.x) < 0.22;
+                else if (this.explodeRegion === 'upper_limb') inRegion = Math.abs(c.x) >= 0.20 && c.y >= 0.72;
+                else if (this.explodeRegion === 'lower_limb') inRegion = c.y < 0.80;
+            }
             if (inRegion) {
                 matching.push(entry);
                 centroid.add(c);
@@ -865,19 +911,17 @@ export class AnatomyViewer {
         if (matching.length === 0) return;
         centroid.divideScalar(matching.length);
 
-        const maxDisp = this.explodeRegion === 'head' ? 0.24 : 0.42;
+        const size = new THREE.Vector3();
+        this.bodyBounds.getSize(size);
+        const maxDisp = Math.max(size.x, size.y, size.z) * 0.28;
         const dir = new THREE.Vector3();
 
         for (const entry of matching) {
             dir.subVectors(entry.restCenter, centroid);
             const dist = dir.length();
-            if (dist < 0.0005) {
-                dir.set(0, 0.05, -0.05);
-            } else {
-                dir.normalize();
-            }
-            // Scale radial displacement smoothly by normalized distance from regional core
-            const factor = this.explodeAmount * maxDisp * (0.35 + Math.min(1.1, dist * 3.2));
+            if (dist < 0.001) dir.set(0, 0.2, 0.2).normalize();
+            else dir.normalize();
+            const factor = this.explodeAmount * maxDisp * (0.4 + Math.min(1.1, dist * 2.2));
             entry.mesh.position.copy(entry.restPosition).addScaledVector(dir, factor);
         }
     }
@@ -891,25 +935,17 @@ export class AnatomyViewer {
         const hits = this._raycaster.intersectObjects(this.pickableMeshes, false);
         if (hits.length === 0) return null;
 
-        // Filter out intersections clipped away by scalpel plane, prioritizing non-X-ray meshes
-        let fallbackXRayHit = null;
+        let fallbackXRay = null;
         for (const hit of hits) {
-            if (this.activeClippingPlanes.length > 0) {
-                if (this.activeClippingPlanes[0].distanceToPoint(hit.point) < 0) {
-                    continue;
-                }
+            if (this.activeClippingPlanes.length > 0 && this.activeClippingPlanes[0].distanceToPoint(hit.point) < 0) {
+                continue;
             }
-            const mk = hit.object.userData.meshKey;
-            const entry = this.meshRegistry.get(mk);
+            const entry = this.meshRegistry.get(hit.object.userData.meshKey);
             if (!entry) continue;
-            if (!entry.isXRay) {
-                return entry;
-            }
-            if (!fallbackXRayHit) {
-                fallbackXRayHit = entry;
-            }
+            if (!entry.isXRay) return entry;
+            if (!fallbackXRay) fallbackXRay = entry;
         }
-        return fallbackXRayHit;
+        return fallbackXRay;
     }
 
     _handleHover(e) {
@@ -917,76 +953,58 @@ export class AnatomyViewer {
         const nextKey = entry ? entry.meshKey : null;
         if (nextKey === this.hoveredMeshKey) return;
 
-        if (this.hoveredMeshKey && this.hoveredMeshKey !== this.selectedMeshKey) {
-            this._clearHighlight(this.hoveredMeshKey);
-        }
         this.hoveredMeshKey = nextKey;
         this.canvas.style.cursor = nextKey ? 'pointer' : 'grab';
-
-        if (nextKey && nextKey !== this.selectedMeshKey) {
-            this._applyHighlight(nextKey, 'hover');
-        }
+        this._refreshAllMeshMaterials();
         this.onHover(entry ? { meshKey: entry.meshKey, displayName: entry.displayName, systemSlug: entry.systemSlug } : null, e);
     }
 
     _handleClick(e) {
         const entry = this._raycastVisible(e.clientX, e.clientY);
         if (this.quizActive && this.onQuizPick) {
-            if (entry) {
-                this.onQuizPick(entry);
-            }
+            if (entry) this.onQuizPick(entry);
             return;
         }
-
         if (!entry) {
-            this.clearSelection();
+            this.clearSelection(true);
             return;
         }
         this.selectStructure(entry.meshKey, { fly: true, notify: true });
     }
 
-    _applyHighlight(meshKey, mode = 'selected') {
-        const entry = this.meshRegistry.get(meshKey);
-        if (!entry) return;
-        entry.mesh.material = this.materials.createHighlightMaterial(entry.baseMaterial, mode);
-    }
-
-    _clearHighlight(meshKey) {
-        const entry = this.meshRegistry.get(meshKey);
-        if (!entry) return;
-        const st = this.systemStates.get(entry.systemSlug);
-        entry.mesh.material = st && st.xray
-            ? this.materials.getXRayMaterial(entry.systemSlug)
-            : entry.baseMaterial;
-    }
-
     flashQuizFeedback(meshKey, isCorrect) {
-        this._applyHighlight(meshKey, isCorrect ? 'quiz_correct' : 'quiz_wrong');
-        setTimeout(() => {
-            if (this.selectedMeshKey !== meshKey) {
-                this._clearHighlight(meshKey);
-            }
-        }, 700);
+        const entry = this.meshRegistry.get(meshKey);
+        if (!entry) return;
+        entry.mesh.material = this.materials.createHighlightMaterial(
+            entry.baseMaterial,
+            isCorrect ? 'quiz_correct' : 'quiz_wrong'
+        );
+        setTimeout(() => this._refreshAllMeshMaterials(), 750);
     }
 
     clearSelection(notify = true) {
         if (this.selectedMeshKey) {
-            this._clearHighlight(this.selectedMeshKey);
             this.selectedMeshKey = null;
+            this._refreshAllMeshMaterials();
         }
-        if (notify) {
-            this.onSelect(null);
-        }
+        if (notify) this.onSelect(null);
+    }
+
+    async setSystemVisibility(slug, visible) {
+        return this.setLayerVisibility(slug, visible);
+    }
+
+    async toggleSystemXRay(slug) {
+        return this.toggleLayerSeeThrough(slug);
     }
 
     async selectStructure(meshKey, { fly = true, notify = true, systemHint = null } = {}) {
-        if (!this.meshRegistry.has(meshKey) && systemHint) {
-            await this.setSystemVisibility(systemHint, true);
+        if (!this.meshRegistry.has(meshKey) && systemHint && !this.meshLayerStates) {
+            await this.setLayerVisibility(systemHint, true);
         }
 
         let entry = this.meshRegistry.get(meshKey);
         if (!entry) {
-            // Try case-insensitive or base-name match (e.g. from search or journey stop)
             const targetLower = String(meshKey).toLowerCase();
             for (const cand of this.meshRegistry.values()) {
                 if (
@@ -1001,48 +1019,39 @@ export class AnatomyViewer {
         }
         if (!entry) return false;
 
-        // Ensure its system is visible
-        const st = this.systemStates.get(entry.systemSlug);
-        if (st && !st.visible) {
-            await this.setSystemVisibility(entry.systemSlug, true);
+        if (!entry.systemVisible) {
+            await this.setLayerVisibility(this.meshLayerStates ? entry.meshKey : entry.systemSlug, true);
         }
-        entry.mesh.visible = true;
 
-        if (this.selectedMeshKey && this.selectedMeshKey !== entry.meshKey) {
-            this._clearHighlight(this.selectedMeshKey);
-        }
         this.selectedMeshKey = entry.meshKey;
-        this._applyHighlight(entry.meshKey, 'selected');
+        this._refreshAllMeshMaterials();
 
-        if (fly) {
-            this.flyToEntry(entry);
-        }
-        if (notify) {
-            this.onSelect(entry);
-        }
+        if (fly) this.flyToEntry(entry);
+        if (notify) this.onSelect(entry);
         return true;
     }
 
     flyToEntry(entry) {
         const target = entry.getWorldCenter().clone();
-        const radius = Math.max(0.025, entry.worldRadius);
-        const viewDist = Math.max(0.11, Math.min(2.3, radius * 3.4));
+        const size = new THREE.Vector3();
+        this.bodyBounds.getSize(size);
+        const maxDim = Math.max(0.5, size.x, size.y, size.z);
+        const radius = Math.max(maxDim * 0.025, entry.worldRadius);
+        const viewDist = Math.max(maxDim * 0.14, Math.min(maxDim * 1.6, radius * 3.4));
 
-        // Maintain user's general azimuth while elevating slightly for unobstructed clinical framing
         const currentDir = new THREE.Vector3().subVectors(this.camera.position, this.controls.target);
-        if (currentDir.lengthSq() < 0.0001) {
-            currentDir.set(0, 0.15, 1);
-        }
+        if (currentDir.lengthSq() < 0.0001) currentDir.set(0, 0.18, 1);
         currentDir.normalize();
-        currentDir.y = THREE.MathUtils.clamp(currentDir.y, -0.25, 0.42);
+        currentDir.y = THREE.MathUtils.clamp(currentDir.y, -0.22, 0.48);
         currentDir.normalize();
 
         const destPos = target.clone().addScaledVector(currentDir, viewDist);
-        this.flyToPosition(destPos, target);
+        // Rule 40: Camera flight 800 ms
+        this.flyToPosition(destPos, target, 800);
     }
 
-    flyToPosition(destPosition, destTarget, durationMs = 380) {
-        if (this.reducedMotion || durationMs <= 10) {
+    flyToPosition(destPosition, destTarget, durationMs = 800) {
+        if (this.reducedMotion || durationMs <= 20) {
             this.camera.position.copy(destPosition);
             this.controls.target.copy(destTarget);
             this.controls.update();
@@ -1069,17 +1078,6 @@ export class AnatomyViewer {
         };
     }
 
-    restoreCameraSnapshot(snap) {
-        if (!snap || !Array.isArray(snap.pos) || !Array.isArray(snap.target)) return;
-        const pos = new THREE.Vector3().fromArray(snap.pos);
-        const target = new THREE.Vector3().fromArray(snap.target);
-        this.flyToPosition(pos, target);
-    }
-
-    /**
-     * Rule 22: Dynamically adapt camera near/far planes to target distance so zooming down
-     * to millimeter structures never clips through the model or causes z-fighting.
-     */
     _updateAdaptiveFrustum() {
         const dist = this.camera.position.distanceTo(this.controls.target);
         const idealNear = Math.max(0.0007, Math.min(0.04, dist * 0.015));
@@ -1096,16 +1094,22 @@ export class AnatomyViewer {
     }
 
     _startLoop() {
-        let lastCamSig = '';
-        let lastLabelTime = 0;
-
         const tick = (now) => {
             requestAnimationFrame(tick);
 
+            // Smoothly interpolate free-space optical centering offset
+            const lerpFactor = this.reducedMotion ? 1.0 : 0.18;
+            const dx = this._targetOffset.x - this._currentOffset.x;
+            const dy = this._targetOffset.y - this._currentOffset.y;
+            if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+                this._currentOffset.x += dx * lerpFactor;
+                this._currentOffset.y += dy * lerpFactor;
+                this._applyCameraViewOffset();
+            }
+
             if (this._cameraFlight) {
                 const f = this._cameraFlight;
-                const elapsed = now - f.startTime;
-                const t = Math.min(1, elapsed / f.duration);
+                const t = Math.min(1, (now - f.startTime) / f.duration);
                 const ease = 1 - Math.pow(1 - t, 3);
                 this.camera.position.lerpVectors(f.startPos, f.endPos, ease);
                 this.controls.target.lerpVectors(f.startTarget, f.endTarget, ease);
@@ -1120,25 +1124,10 @@ export class AnatomyViewer {
             this._updateAdaptiveFrustum();
 
             if (this.labelManager) {
-                const p = this.camera.position;
-                const t = this.controls.target;
-                const camSig = `${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)}|${t.x.toFixed(3)},${t.y.toFixed(3)}|${this.selectedMeshKey}|${this.pickableMeshes.length}|${this.explodeAmount}`;
-                if (camSig !== lastCamSig && now - lastLabelTime >= 42) {
-                    lastCamSig = camSig;
-                    lastLabelTime = now;
-                    this.labelManager.update();
-                }
+                this.labelManager.update();
             }
 
             this.renderer.render(this.scene, this.camera);
-
-            this._fpsFrames++;
-            if (now - this._fpsLastTime >= 1000) {
-                this.currentFps = Math.round((this._fpsFrames * 1000) / (now - this._fpsLastTime));
-                this._fpsFrames = 0;
-                this._fpsLastTime = now;
-                this.onFpsUpdate(this.currentFps);
-            }
         };
         requestAnimationFrame(tick);
     }

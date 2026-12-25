@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AnatomeX — 3D Human Anatomy Atlas</title>
-    <meta name="description" content="Interactive 3D human anatomy atlas with real anatomical structures, layered dissection, cross-sections, guided physiological tours, and study tools.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328b5aa' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='12' cy='8' r='2.5'/%3E%3Cpath d='M12 10.5v7M8.5 13h7'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261225f">
-    <link rel="stylesheet" href="./assets/css/app.css?v=20261225f">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AnatomeX — Explore Living Things in 3D</title>
+    <meta name="description" content="Explore the Human Body, Mitochondrion, and Plastid in interactive 3D with clear, plain-English explanations.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23B4462B' stroke-width='1.75'%3E%3Ccircle cx='10' cy='5.5' r='2.25'/%3E%3Cpath d='M10 7.75v5.75M6.25 9.75h7.5M10 13.5l-2.5 3.5M10 13.5l2.5 3.5'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261225r3">
+    <link rel="stylesheet" href="./assets/css/components.css?v=20261225r3">
+    <link rel="stylesheet" href="./assets/css/app.css?v=20261225r3">
     <script type="importmap">
     {
         "imports": {
@@ -18,366 +19,311 @@
     </script>
 </head>
 <body>
-    <div id="route-bar" class="route-bar" aria-hidden="true"></div>
-
-    <!-- Rule 46: Intro loader — SVG human body outline that fills upward with real download progress -->
-    <div id="intro-loader" class="intro-loader" role="status" aria-live="polite">
-        <svg class="intro-body-svg" viewBox="0 0 100 220" fill="none" aria-hidden="true">
-            <defs>
-                <clipPath id="intro-body-clip">
-                    <path d="M50 8 C57 8 62 13.5 62 21 C62 27.5 57.5 32.5 53 34 L53 39 C64 40.5 73 45 76 55 L82 94 C83 99 79.5 102 76 101 L71 99 L66 64 L63 64 L65 106 L69 162 L68 205 C68 210 62 211 60 206 L54 156 L51.5 118 L48.5 118 L46 156 L40 206 C38 211 32 210 32 205 L31 162 L35 106 L37 64 L34 64 L29 99 L24 101 C20.5 102 17 99 18 94 L24 55 C27 45 36 40.5 47 39 L47 34 C42.5 32.5 38 27.5 38 21 C38 13.5 43 8 50 8 Z"/>
-                </clipPath>
-            </defs>
-            <rect x="0" y="0" width="100" height="220" fill="var(--color-bg-elevated)" clip-path="url(#intro-body-clip)"/>
-            <rect id="intro-fill-rect" x="0" y="212" width="100" height="220" fill="var(--color-accent)" clip-path="url(#intro-body-clip)"/>
-            <path d="M50 8 C57 8 62 13.5 62 21 C62 27.5 57.5 32.5 53 34 L53 39 C64 40.5 73 45 76 55 L82 94 C83 99 79.5 102 76 101 L71 99 L66 64 L63 64 L65 106 L69 162 L68 205 C68 210 62 211 60 206 L54 156 L51.5 118 L48.5 118 L46 156 L40 206 C38 211 32 210 32 205 L31 162 L35 106 L37 64 L34 64 L29 99 L24 101 C20.5 102 17 99 18 94 L24 55 C27 45 36 40.5 47 39 L47 34 C42.5 32.5 38 27.5 38 21 C38 13.5 43 8 50 8 Z" stroke="var(--color-border-strong)" stroke-width="1.6"/>
-        </svg>
-        <div class="intro-meta">
-            <div class="intro-title">AnatomeX 3D Atlas</div>
-            <div id="intro-readout" class="intro-readout">Initializing WebGL studio &amp; skeletal meshes (0%)</div>
-        </div>
-    </div>
-
-    <!-- Top Clinical Workstation Bar -->
-    <header class="topbar">
-        <div class="brand-group">
-            <a href="./" class="brand-link" aria-label="AnatomeX Home">
-                <span class="brand-mark" id="brand-icon-slot"></span>
+    <!-- ======================================================================
+         SCREEN 1: HOME SCREEN ("A Quiet Science Museum" — Rules 17-21)
+         ====================================================================== -->
+    <div id="home-screen" class="home-screen screen-view">
+        <header class="home-topbar">
+            <a href="./" id="home-logo-link" class="brand-wordmark">
+                <span data-icon="museumMark"></span>
                 <span>AnatomeX</span>
             </a>
-            <span class="edu-pill">Education only — not medical advice</span>
-        </div>
-
-        <!-- Rule 27 & 41: Clear instant search box with keyboard control -->
-        <div class="search-wrap" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="search-results">
-            <div class="search-box">
-                <span id="search-icon-slot"></span>
-                <label for="global-search" class="sr-only">Search anatomical structures</label>
-                <input
-                    id="global-search"
-                    class="search-input"
-                    type="search"
-                    autocomplete="off"
-                    placeholder="Search bones, muscles, vessels, nerves, organs..."
-                    aria-autocomplete="list"
-                    aria-controls="search-results"
-                >
-                <span class="kbd-hint" aria-hidden="true">/</span>
+            <div class="home-topbar-actions">
+                <button type="button" id="btn-home-saved" class="ui-btn ui-btn-quiet">
+                    <span data-icon="save"></span>
+                    <span>Saved</span>
+                </button>
+                <button type="button" id="btn-home-signin" class="ui-btn">
+                    <span data-icon="user"></span>
+                    <span class="signin-label">Sign in</span>
+                </button>
             </div>
-            <div id="search-results" class="search-dropdown" role="listbox" aria-label="Anatomical search results"></div>
-        </div>
+        </header>
 
-        <div class="topbar-actions">
-            <div class="segmented" role="group" aria-label="Mesh quality">
-                <button type="button" class="segmented-btn" data-quality="low">Low</button>
-                <button type="button" class="segmented-btn is-active" data-quality="medium">Med</button>
-                <button type="button" class="segmented-btn" data-quality="high">High</button>
+        <main class="home-main">
+            <div class="home-hero-header">
+                <h1 class="home-headline">Explore inside living things in 3D</h1>
+                <p class="home-lead">Choose a model below or search for any part to turn it, zoom in, and see what it does.</p>
             </div>
-            <button type="button" id="btn-open-saved" class="btn" title="Bookmarks and Personal Notes">
-                <span id="saved-icon-slot"></span>
-                <span class="hide-mobile">Saved</span>
-            </button>
-            <a href="./credits.html" class="btn nav-link-tracked hide-mobile">Credits</a>
-            <a href="./admin.php" id="nav-admin-link" class="btn nav-link-tracked hide-mobile">Admin</a>
-            <button type="button" id="btn-auth" class="btn">
-                <span id="user-icon-slot"></span>
-                <span id="auth-btn-label">Sign in</span>
-            </button>
-        </div>
-    </header>
 
-    <!-- Main 3-Column Clinical Workspace -->
-    <div class="workspace">
-        <!-- Left Panel: Layer Depth Peel & Body System Toggles -->
-        <aside id="panel-systems" class="side-panel panel-left" aria-label="Anatomical systems and layer depth">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="panel-header">
-                <h2 class="panel-title">Systems &amp; Dissection</h2>
-                <button type="button" id="btn-show-all-core" class="btn btn-sm">Reset Layers</button>
-            </div>
-            <div class="panel-body">
-                <!-- Rule 23: Layer depth slider — peel from skin to muscles to organs to skeleton -->
-                <div class="control-card">
-                    <div class="control-label-row">
-                        <label for="layer-peel-slider">Layer Depth Peel</label>
-                        <span id="layer-peel-label" class="mono-value">Manual</span>
-                    </div>
+            <!-- Rule 18: One large search box -->
+            <div class="home-search-wrap ui-search" id="home-search-box">
+                <div class="ui-search-field">
+                    <span data-icon="search"></span>
+                    <label for="home-search-input" class="sr-only">Search any bone, organ, or cell part</label>
                     <input
-                        id="layer-peel-slider"
-                        class="range-slider"
-                        type="range"
-                        min="0"
-                        max="100"
-                        step="1"
-                        value="0"
-                        aria-label="Peel anatomical layers from skin to skeleton"
+                        id="home-search-input"
+                        class="ui-search-input"
+                        type="search"
+                        autocomplete="off"
+                        placeholder="Search any bone, organ, or cell part..."
                     >
-                    <div class="peel-stages" role="group" aria-label="Quick layer presets">
-                        <button type="button" class="peel-stage-btn" data-peel="5">Skin</button>
-                        <button type="button" class="peel-stage-btn" data-peel="30">Muscles</button>
-                        <button type="button" class="peel-stage-btn" data-peel="60">Organs</button>
-                        <button type="button" class="peel-stage-btn is-active" data-peel="95">Skeleton</button>
-                    </div>
                 </div>
-
-                <!-- Rule 24: System toggles with Show, Hide, Isolate, and X-Ray -->
-                <div>
-                    <div class="control-label-row" style="margin-bottom: var(--space-2);">
-                        <span class="info-label">Body Systems</span>
-                        <span class="info-label">Iso / X-Ray</span>
-                    </div>
-                    <div id="systems-list" class="systems-list"></div>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Center Stage: Real 3D Human Anatomy Hero Viewport -->
-        <main id="atlas-stage" class="atlas-stage" aria-label="Interactive 3D Human Anatomy Viewport">
-            <canvas id="atlas-canvas" tabindex="0" aria-label="3D anatomical canvas. Drag to rotate, right-drag to pan, scroll to zoom toward cursor, click any part to inspect."></canvas>
-            <svg id="spatial-svg" class="spatial-svg" aria-hidden="true"></svg>
-            <div id="spatial-labels" class="spatial-labels"></div>
-
-            <!-- Live Performance & Mesh Telemetry -->
-            <div id="stage-telemetry" class="stage-telemetry" aria-live="off">
-                <span id="telemetry-fps">60 FPS</span>
-                <span>|</span>
-                <span id="telemetry-meshes">0 parts</span>
-                <span>|</span>
-                <span id="telemetry-quality">MED</span>
+                <div id="home-search-results" class="ui-search-results" role="listbox" aria-label="Search results"></div>
             </div>
 
-            <!-- Hover Readout -->
-            <div id="hover-pill" class="hover-pill" aria-hidden="true"></div>
-
-            <!-- Rule 47: Progress bar with percentage, file size, and current system name -->
-            <div id="model-progress-hud" class="model-progress-hud" role="status" aria-live="polite">
-                <div class="control-label-row">
-                    <span id="model-progress-title">Loading system...</span>
-                    <span id="model-progress-meta" class="mono-value">0%</span>
-                </div>
-                <div class="progress-track">
-                    <div id="model-progress-fill" class="progress-fill"></div>
-                </div>
-            </div>
-
-            <!-- Rule 28: Scalpel Cross-Section Popover -->
-            <section id="popover-scalpel" class="tool-popover" aria-label="Scalpel cross-section controls">
-                <div class="control-label-row">
-                    <strong>Scalpel Cross-Section Plane</strong>
-                    <button type="button" class="btn btn-sm" data-close-popover="scalpel">Close</button>
-                </div>
-                <div class="control-label-row">
-                    <div class="segmented" role="group" aria-label="Cutting axis">
-                        <button type="button" class="segmented-btn is-active" data-scalpel-axis="y">Axial (Y)</button>
-                        <button type="button" class="segmented-btn" data-scalpel-axis="x">Sagittal (X)</button>
-                        <button type="button" class="segmented-btn" data-scalpel-axis="z">Coronal (Z)</button>
-                    </div>
-                    <button type="button" id="btn-scalpel-flip" class="btn btn-sm">Flip Side</button>
-                </div>
-                <div class="form-field">
-                    <div class="control-label-row">
-                        <label for="scalpel-slider" class="form-label">Plane Position</label>
-                        <span id="scalpel-value" class="mono-value">0%</span>
-                    </div>
-                    <input id="scalpel-slider" class="range-slider" type="range" min="-100" max="100" value="15">
-                </div>
-                <div class="control-label-row">
-                    <button type="button" id="btn-scalpel-toggle" class="btn btn-sm btn-accent">Enable Cut Plane</button>
-                    <button type="button" id="btn-scalpel-reset" class="btn btn-sm">Disable Plane</button>
-                </div>
+            <!-- Rule 18 & 21: Three large choices rendered dynamically from models.json -->
+            <section aria-label="Choose a 3D exhibit">
+                <div id="exhibit-grid" class="exhibit-grid"></div>
             </section>
 
-            <!-- Rule 29: Regional Explode View Popover -->
-            <section id="popover-explode" class="tool-popover" aria-label="Regional explode controls">
-                <div class="control-label-row">
-                    <strong>Regional Explode View</strong>
-                    <button type="button" class="btn btn-sm" data-close-popover="explode">Close</button>
-                </div>
-                <div class="form-field">
-                    <label for="explode-region" class="form-label">Target Region</label>
-                    <select id="explode-region" class="form-select">
-                        <option value="all">All Visible Structures</option>
-                        <option value="head">Head and Skull</option>
-                        <option value="thorax">Thorax and Ribcage</option>
-                        <option value="abdomen">Abdomen and Pelvis</option>
-                        <option value="upper_limb">Upper Limbs</option>
-                        <option value="lower_limb">Lower Limbs</option>
-                    </select>
-                </div>
-                <div class="form-field">
-                    <div class="control-label-row">
-                        <label for="explode-slider" class="form-label">Separation</label>
-                        <span id="explode-value" class="mono-value">0%</span>
-                    </div>
-                    <input id="explode-slider" class="range-slider" type="range" min="0" max="100" value="0">
-                </div>
-                <div class="control-label-row">
-                    <button type="button" id="btn-explode-reassemble" class="btn btn-sm">Reassemble (0%)</button>
-                </div>
-            </section>
-
-            <!-- Rule 30: Guided Journeys Popover -->
-            <section id="popover-journeys" class="tool-popover" aria-label="Guided physiological camera journeys">
-                <div class="control-label-row">
-                    <strong>Guided Camera Journeys</strong>
-                    <button type="button" class="btn btn-sm" id="btn-journey-close">Close</button>
-                </div>
-                <div class="chip-list" role="group" aria-label="Select guided tour">
-                    <button type="button" class="btn btn-sm" data-start-journey="blood_flow">Blood Flow</button>
-                    <button type="button" class="btn btn-sm" data-start-journey="digestion">Food Digestion</button>
-                    <button type="button" class="btn btn-sm" data-start-journey="breathing">Breathing</button>
-                </div>
-                <div id="journey-player" style="display: none; flex-direction: column; gap: var(--space-2);">
-                    <div class="control-label-row">
-                        <strong id="journey-step-title" style="font-size: var(--text-sm);"></strong>
-                        <span id="journey-step-counter" class="mono-value"></span>
-                    </div>
-                    <p id="journey-step-desc" class="info-text"></p>
-                    <div class="control-label-row">
-                        <div style="display: flex; gap: var(--space-1);">
-                            <button type="button" id="btn-journey-prev" class="btn btn-sm" aria-label="Previous step">Prev</button>
-                            <button type="button" id="btn-journey-play" class="btn btn-sm btn-accent">Pause</button>
-                            <button type="button" id="btn-journey-next" class="btn btn-sm" aria-label="Next step">Next</button>
-                        </div>
-                        <button type="button" id="btn-journey-stop" class="btn btn-sm">End Tour</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Rule 31: Interactive Quiz Mode Popover -->
-            <section id="popover-quiz" class="tool-popover" aria-label="Find this part quiz mode">
-                <div class="control-label-row">
-                    <strong>Anatomy Identification Quiz</strong>
-                    <button type="button" class="btn btn-sm" id="btn-quiz-close">Close</button>
-                </div>
-                <div id="quiz-setup" style="display: flex; flex-direction: column; gap: var(--space-2);">
-                    <div class="form-field">
-                        <label for="quiz-system-select" class="form-label">Quiz Scope</label>
-                        <select id="quiz-system-select" class="form-select">
-                            <option value="visible">Currently Visible Systems</option>
-                            <option value="skeleton">Skeleton</option>
-                            <option value="muscles">Muscles</option>
-                            <option value="cardiovascular">Heart and Vessels</option>
-                            <option value="nervous">Nervous System</option>
-                            <option value="digestive">Digestive System</option>
-                            <option value="respiratory">Breathing System</option>
-                        </select>
-                    </div>
-                    <button type="button" id="btn-quiz-start" class="btn btn-accent">Start 5-Part Challenge</button>
-                </div>
-                <div id="quiz-active" style="display: none; flex-direction: column; gap: var(--space-2);">
-                    <div class="control-label-row">
-                        <span id="quiz-progress" class="mono-value">Q 1 / 5</span>
-                        <span id="quiz-score-live" class="mono-value">Score: 0</span>
-                        <span id="quiz-timer" class="mono-value">00:00</span>
-                    </div>
-                    <div class="control-card">
-                        <span class="info-label">Click this structure on the 3D body:</span>
-                        <strong id="quiz-prompt-name" style="font-size: var(--text-base); color: var(--color-accent);"></strong>
-                    </div>
-                    <div id="quiz-feedback" class="info-text" style="font-size: var(--text-xs);"></div>
-                    <div class="control-label-row">
-                        <button type="button" id="btn-quiz-skip" class="btn btn-sm">Skip Part</button>
-                        <button type="button" id="btn-quiz-quit" class="btn btn-sm">Quit Quiz</button>
-                    </div>
-                </div>
-                <div id="quiz-results" style="display: none; flex-direction: column; gap: var(--space-2);">
-                    <div class="control-card">
-                        <strong id="quiz-final-headline" style="font-size: var(--text-base);"></strong>
-                        <span id="quiz-final-meta" class="mono-value"></span>
-                    </div>
-                    <div id="quiz-mistakes-wrap" style="display: flex; flex-direction: column; gap: var(--space-1); max-height: 9rem; overflow-y: auto;"></div>
-                    <button type="button" id="btn-quiz-restart" class="btn btn-sm btn-accent">New Quiz</button>
-                </div>
-            </section>
-
-            <!-- Bottom Instrument Tool Dock -->
-            <nav class="tool-dock" aria-label="3D dissection tools">
-                <button type="button" id="dock-reset" class="dock-btn" title="Reset camera view">
-                    <span data-icon="reset"></span>
-                    <span class="dock-text">Reset View</span>
+            <!-- Rule 19: "Continue where you stopped" (only if it exists) and "Take a quiz" -->
+            <div class="home-secondary-bar">
+                <button type="button" id="btn-continue-session" class="ui-btn ui-btn-primary" hidden>
+                    <span data-icon="play"></span>
+                    <span id="continue-session-text">Continue where you stopped</span>
                 </button>
-                <button type="button" id="dock-labels" class="dock-btn is-active" title="Toggle smart 3D leader-line labels">
-                    <span data-icon="label"></span>
-                    <span class="dock-text">3D Labels</span>
-                </button>
-                <button type="button" id="dock-scalpel" class="dock-btn" title="Movable cross-section scalpel plane">
-                    <span data-icon="scalpel"></span>
-                    <span class="dock-text">Scalpel</span>
-                </button>
-                <button type="button" id="dock-explode" class="dock-btn" title="Separate and reassemble anatomical regions">
-                    <span data-icon="explode"></span>
-                    <span class="dock-text">Explode</span>
-                </button>
-                <button type="button" id="dock-journeys" class="dock-btn" title="Guided physiological camera tours">
-                    <span data-icon="journey"></span>
-                    <span class="dock-text">Journeys</span>
-                </button>
-                <button type="button" id="dock-quiz" class="dock-btn" title="Find this part quiz mode">
+                <button type="button" id="btn-home-quiz" class="ui-btn">
                     <span data-icon="quiz"></span>
-                    <span class="dock-text">Quiz</span>
+                    <span>Take a quiz</span>
                 </button>
-            </nav>
+            </div>
         </main>
 
-        <!-- Right Panel: Structure Info, Verification Source, Bookmarks & Personal Notes -->
-        <aside id="panel-inspector" class="side-panel panel-right" aria-label="Anatomical structure details">
-            <div class="sheet-handle" aria-hidden="true"></div>
-            <div class="panel-header">
-                <h2 class="panel-title">Structure Inspector</h2>
-                <button type="button" id="btn-clear-selection" class="btn btn-sm" style="display: none;">Clear</button>
+        <!-- Rule 20: Footer with Credits and "For education only, not medical advice" -->
+        <footer class="home-footer">
+            <div class="home-footer-inner">
+                <span>For education only, not medical advice.</span>
+                <div class="home-footer-links">
+                    <a href="./credits.html">Credits</a>
+                    <button type="button" id="btn-theme-switch" class="ui-btn ui-btn-quiet ui-btn-compact">
+                        <span data-icon="theme"></span>
+                        <span id="theme-switch-label">Dark mode</span>
+                    </button>
+                </div>
             </div>
-            <div id="inspector-body" class="panel-body"></div>
+        </footer>
+    </div>
+
+    <!-- ======================================================================
+         SCREEN 2: 3D EXHIBIT VIEWER SCREEN (Rules 22-50)
+         ====================================================================== -->
+    <div id="viewer-screen" class="viewer-screen screen-view" hidden>
+        <!-- Rule 23: Top bar — Back, model name, Search -->
+        <header class="viewer-topbar">
+            <div class="viewer-title-group">
+                <button type="button" id="btn-viewer-back" class="ui-btn ui-btn-quiet">
+                    <span data-icon="back"></span>
+                    <span>Back</span>
+                </button>
+                <h1 id="viewer-model-name" class="viewer-model-title">Human Body</h1>
+                <span id="viewer-scale-note" class="viewer-scale-note" hidden>Illustrative model, not to scale</span>
+            </div>
+
+            <div class="viewer-pc-search ui-search" id="viewer-search-box">
+                <div class="ui-search-field" style="min-height: 44px; box-shadow: none;">
+                    <span data-icon="search"></span>
+                    <label for="viewer-search-input" class="sr-only">Search parts in this model</label>
+                    <input
+                        id="viewer-search-input"
+                        class="ui-search-input"
+                        type="search"
+                        autocomplete="off"
+                        placeholder="Find a part..."
+                    >
+                </div>
+                <div id="viewer-search-results" class="ui-search-results" role="listbox" aria-label="Model search results"></div>
+            </div>
+
+            <div class="viewer-topbar-right">
+                <button type="button" id="btn-viewer-saved" class="ui-btn ui-btn-quiet pc-only">
+                    <span data-icon="save"></span>
+                    <span>Saved</span>
+                </button>
+                <button type="button" id="btn-viewer-help" class="ui-btn ui-btn-quiet">
+                    <span data-icon="help"></span>
+                    <span>Help</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Full-screen dark 3D stage -->
+        <main id="viewer-stage" class="viewer-stage" aria-label="3D model exhibit">
+            <canvas id="atlas-canvas" tabindex="0" aria-label="Interactive 3D exhibit. Drag to turn, scroll or pinch to zoom, tap any part to read about it."></canvas>
+            <svg id="stage-leaders-svg" class="stage-leaders-svg" aria-hidden="true"></svg>
+            <div id="stage-labels-layer" class="stage-labels-layer"></div>
+
+            <div id="stage-hover-tip" class="stage-hover-tip ui-tooltip" aria-hidden="true"></div>
+
+            <!-- Rule 45-48: Self-drawing body/cell outline loader ("Preparing the model" + slim line + Retry) -->
+            <div id="model-loader" class="model-loader-overlay" role="status" aria-live="polite">
+                <svg id="loader-svg-body" class="self-draw-svg" viewBox="0 0 100 180" fill="none" aria-hidden="true">
+                    <path class="self-draw-path" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        d="M50 10 C56 10 61 15 61 21 C61 27 56.5 31 52.5 32.5 L52.5 37 C63 38.5 70 43 73 52 L78 86 C79 90 76 93 73 92 L69 90 L64 60 L61 60 L63 98 L67 148 L66 170 C66 174 61 174 59 170 L54 130 L51 100 L49 100 L46 130 L41 170 C39 174 34 174 34 170 L33 148 L37 98 L39 60 L36 60 L31 90 L27 92 C24 93 21 90 22 86 L27 52 C30 43 37 38.5 47.5 37 L47.5 32.5 C43.5 31 39 27 39 21 C39 15 44 10 50 10 Z"/>
+                </svg>
+                <svg id="loader-svg-cell" class="self-draw-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true" style="display: none; width: 112px; height: 112px;">
+                    <path class="self-draw-path" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        d="M16 62 C16 34 40 20 66 22 C92 24 106 40 104 64 C102 88 80 100 54 98 C28 96 16 82 16 62 Z M30 62 C36 46 52 40 62 56 C70 68 82 50 90 60"/>
+                </svg>
+                <p id="loader-message" style="font-size: var(--type-18);">Preparing the model</p>
+                <div id="loader-progress-wrap" class="slim-progress-track">
+                    <div id="loader-progress-fill" class="slim-progress-fill"></div>
+                </div>
+                <button type="button" id="btn-loader-retry" class="ui-btn ui-btn-primary" hidden>Try again</button>
+            </div>
+        </main>
+
+        <!-- Rule 24: PC Slim Collapsible Left Panel ("Show or hide") -->
+        <button type="button" id="btn-reopen-layers" class="ui-btn pc-layers-reopen" hidden>
+            <span data-icon="layers"></span>
+            <span>Show or hide</span>
+        </button>
+
+        <aside id="pc-layers-panel" class="ui-panel pc-layers-panel" aria-label="Show or hide parts">
+            <div class="ui-panel-header">
+                <h2 class="ui-panel-title">Show or hide</h2>
+                <button type="button" id="btn-collapse-layers" class="ui-btn ui-btn-quiet ui-btn-compact">
+                    <span data-icon="chevronLeft"></span>
+                    <span>Hide</span>
+                </button>
+            </div>
+            <div id="pc-layers-body" class="ui-panel-body"></div>
         </aside>
+
+        <!-- Rule 26: PC Right Info Panel — Closed until a part is tapped -->
+        <aside id="pc-info-panel" class="ui-panel pc-info-panel is-closed" aria-label="Selected part details">
+            <div class="ui-panel-header">
+                <span id="pc-info-system-badge" class="ui-status-tag" style="background: var(--bg-subtle);"></span>
+                <button type="button" id="btn-close-pc-info" class="ui-btn ui-btn-quiet ui-btn-compact">
+                    <span data-icon="close"></span>
+                    <span>Close</span>
+                </button>
+            </div>
+            <div id="pc-info-body" class="ui-panel-body"></div>
+        </aside>
+
+        <!-- Rule 28: Active Mode Bar (Cut view, Pull apart, Guided tour, Quiz) with clear Exit button -->
+        <section id="active-mode-bar" class="active-mode-bar" aria-live="polite"></section>
+
+        <!-- Rule 34-35: First-Visit Skippable Hints -->
+        <section id="hints-card" class="hints-card" role="dialog" aria-label="How to explore in 3D">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: var(--type-22);">How to look around</h2>
+                <button type="button" id="btn-skip-hints" class="ui-btn ui-btn-quiet ui-btn-compact">Skip</button>
+            </div>
+            <ul class="hints-list">
+                <li><span class="hint-step-num">1</span><span><strong>Drag</strong> anywhere to turn the model.</span></li>
+                <li><span class="hint-step-num">2</span><span><strong>Pinch or scroll</strong> to zoom in close.</span></li>
+                <li><span class="hint-step-num">3</span><span><strong>Tap any part</strong> to see its name and what it does.</span></li>
+            </ul>
+            <button type="button" id="btn-got-hints" class="ui-btn ui-btn-primary">Start exploring</button>
+        </section>
+
+        <!-- Rule 25: PC Bottom Tool Bar — Icon AND Word -->
+        <nav id="pc-toolbar" class="pc-toolbar" aria-label="Model tools">
+            <button type="button" id="tool-reset" class="ui-btn ui-btn-quiet">
+                <span data-icon="reset"></span>
+                <span>Reset</span>
+            </button>
+            <button type="button" id="tool-names" class="ui-btn ui-btn-quiet is-selected" aria-pressed="true">
+                <span data-icon="names"></span>
+                <span>Show names</span>
+            </button>
+            <button type="button" id="tool-cut" class="ui-btn ui-btn-quiet">
+                <span data-icon="cut"></span>
+                <span>Cut view</span>
+            </button>
+            <button type="button" id="tool-pull" class="ui-btn ui-btn-quiet">
+                <span data-icon="pullApart"></span>
+                <span>Pull apart</span>
+            </button>
+            <button type="button" id="tool-tour" class="ui-btn ui-btn-quiet">
+                <span data-icon="tour"></span>
+                <span>Guided tour</span>
+            </button>
+            <button type="button" id="tool-quiz" class="ui-btn ui-btn-quiet">
+                <span data-icon="quiz"></span>
+                <span>Quiz</span>
+            </button>
+        </nav>
+
+        <!-- Rule 29: Phone Bottom Bar — 4 Items, Icon AND Word -->
+        <nav id="phone-bottom-bar" class="phone-bottom-bar" aria-label="Mobile tools">
+            <button type="button" class="phone-nav-btn" data-phone-sheet="layers">
+                <span data-icon="layers"></span>
+                <span>Layers</span>
+            </button>
+            <button type="button" class="phone-nav-btn" data-phone-sheet="tools">
+                <span data-icon="tools"></span>
+                <span>Tools</span>
+            </button>
+            <button type="button" class="phone-nav-btn" data-phone-sheet="search">
+                <span data-icon="search"></span>
+                <span>Search</span>
+            </button>
+            <button type="button" class="phone-nav-btn" data-phone-sheet="quiz">
+                <span data-icon="quiz"></span>
+                <span>Quiz</span>
+            </button>
+        </nav>
+
+        <!-- Rule 30: Phone 3-Height Bottom Sheet (peek, half, full) -->
+        <div id="phone-sheet-scrim" class="ui-sheet-scrim"></div>
+        <section id="phone-sheet" class="ui-sheet" aria-label="Details and controls">
+            <div id="phone-sheet-grabber" class="ui-sheet-grabber" aria-label="Drag to resize sheet">
+                <span class="ui-sheet-pill"></span>
+            </div>
+            <div class="ui-panel-header" style="padding-top: var(--space-8);">
+                <h2 id="phone-sheet-title" class="ui-panel-title">Layers</h2>
+                <button type="button" id="btn-close-phone-sheet" class="ui-btn ui-btn-quiet ui-btn-compact">
+                    <span data-icon="close"></span>
+                    <span>Close</span>
+                </button>
+            </div>
+            <div id="phone-sheet-body" class="ui-panel-body"></div>
+        </section>
     </div>
 
-    <!-- Mobile Bottom Sheet Tabs (Rule 43) -->
-    <div class="mobile-sheet-tabs" role="tablist" aria-label="Mobile workspace panels">
-        <button type="button" class="mobile-tab-btn" data-sheet-target="panel-systems">Systems &amp; Layers</button>
-        <button type="button" class="mobile-tab-btn" data-sheet-target="panel-inspector">Structure Info</button>
-    </div>
-
-    <!-- Account Sign-In / Registration Modal -->
-    <div id="modal-auth" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-        <div class="modal-card">
-            <div class="control-label-row">
-                <strong id="auth-modal-title" style="font-size: var(--text-base);">Account Access</strong>
-                <button type="button" class="btn btn-sm" data-close-modal="modal-auth">Close</button>
+    <!-- Sign In / Create Account Dialog -->
+    <div id="dialog-auth" class="ui-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="dlg-auth-title">
+        <div class="ui-dialog">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 id="dlg-auth-title" style="font-size: var(--type-22);">Sign in</h2>
+                <button type="button" class="ui-btn ui-btn-quiet ui-btn-compact" data-close-dialog="dialog-auth">
+                    <span data-icon="close"></span>
+                    <span>Close</span>
+                </button>
             </div>
-            <div class="segmented" role="tablist">
-                <button type="button" class="segmented-btn is-active" data-auth-tab="login">Sign In</button>
-                <button type="button" class="segmented-btn" data-auth-tab="register">Create Account</button>
+            <div class="ui-tabs" role="tablist">
+                <button type="button" class="ui-tab is-selected" data-auth-mode="login">Sign in</button>
+                <button type="button" class="ui-tab" data-auth-mode="register">Create account</button>
             </div>
-            <form id="form-auth" style="display: flex; flex-direction: column; gap: var(--space-3);">
-                <div id="auth-name-wrap" class="form-field" style="display: none;">
-                    <label for="auth-name" class="form-label">Full Name</label>
-                    <input id="auth-name" class="form-input" type="text" maxlength="100" placeholder="Alex Morgan">
+            <form id="form-auth" style="display: flex; flex-direction: column; gap: var(--space-16);">
+                <div id="field-auth-name" hidden style="display: none; flex-direction: column; gap: var(--space-8);">
+                    <label for="input-auth-name"><strong>Your name</strong></label>
+                    <input id="input-auth-name" class="ui-search-field" style="box-shadow: none;" type="text" maxlength="100" placeholder="Alex">
                 </div>
-                <div class="form-field">
-                    <label for="auth-email" class="form-label">Email Address</label>
-                    <input id="auth-email" class="form-input" type="email" required maxlength="190" placeholder="student@anatomex.local">
+                <div style="display: flex; flex-direction: column; gap: var(--space-8);">
+                    <label for="input-auth-email"><strong>Email</strong></label>
+                    <input id="input-auth-email" class="ui-search-field" style="box-shadow: none;" type="email" required maxlength="190" placeholder="you@example.com">
                 </div>
-                <div class="form-field">
-                    <label for="auth-password" class="form-label">Password</label>
-                    <input id="auth-password" class="form-input" type="password" required minlength="8" placeholder="Minimum 8 characters">
+                <div style="display: flex; flex-direction: column; gap: var(--space-8);">
+                    <label for="input-auth-pass"><strong>Password</strong></label>
+                    <input id="input-auth-pass" class="ui-search-field" style="box-shadow: none;" type="password" required minlength="8" placeholder="At least 8 characters">
                 </div>
-                <div id="auth-error" class="state-banner is-error" style="display: none;"></div>
-                <button type="submit" id="btn-auth-submit" class="btn btn-accent">Sign In</button>
+                <div id="auth-error-msg" class="ui-status-tag ui-status-error" hidden></div>
+                <button type="submit" id="btn-submit-auth" class="ui-btn ui-btn-primary">Sign in</button>
             </form>
         </div>
     </div>
 
-    <!-- Bookmarks & Personal Notes Study Modal -->
-    <div id="modal-saved" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saved-modal-title">
-        <div class="modal-card">
-            <div class="control-label-row">
-                <strong id="saved-modal-title" style="font-size: var(--text-base);">Bookmarks &amp; Personal Notes</strong>
-                <button type="button" class="btn btn-sm" data-close-modal="modal-saved">Close</button>
+    <!-- Saved Parts & Notes Dialog -->
+    <div id="dialog-saved" class="ui-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="dlg-saved-title">
+        <div class="ui-dialog" style="width: min(540px, 100%);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 id="dlg-saved-title" style="font-size: var(--type-22);">Saved parts &amp; notes</h2>
+                <button type="button" class="ui-btn ui-btn-quiet ui-btn-compact" data-close-dialog="dialog-saved">
+                    <span data-icon="close"></span>
+                    <span>Close</span>
+                </button>
             </div>
-            <div id="saved-modal-content" style="display: flex; flex-direction: column; gap: var(--space-3);"></div>
+            <div id="saved-dialog-body" style="display: flex; flex-direction: column; gap: var(--space-16);"></div>
         </div>
     </div>
 
-    <script type="module" src="./assets/js/main.js?v=20261225f"></script>
+    <!-- Polite Toast Notification -->
+    <div id="app-toast" class="ui-toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./assets/js/main.js?v=20261225r3"></script>
 </body>
 </html>

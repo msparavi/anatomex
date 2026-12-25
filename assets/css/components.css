@@ -1,0 +1,836 @@
+/* AnatomeX Shared Component System — Built Once, Used Everywhere
+ * Rule 16: button, switch, search, tabs, panel, bottom sheet, dialog,
+ * toast, tooltip, slider, list row — each supporting default, hover,
+ * pressed, focus, selected, disabled, and loading states.
+ * Rules 7, 13, 14, 32, 40-41: Zero gradients/glow/glass/box-in-box,
+ * minimum 14px text (16px body), 48px touch targets, transform/opacity motion.
+ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: var(--type-16);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.serif-heading {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+p {
+    margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: var(--font-body);
+    font-size: var(--type-16);
+    color: inherit;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-4);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.ui-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.ui-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ==========================================================================
+   1. BUTTON (default, hover, pressed, focus, selected, disabled, loading)
+   ========================================================================== */
+.ui-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    min-height: var(--touch-min);
+    padding: 0 var(--space-16);
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-line);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: var(--type-16);
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: transform var(--dur-press) var(--ease-enter), opacity var(--dur-hover) var(--ease-enter);
+}
+
+.ui-btn:hover:not(:disabled):not([aria-disabled="true"]),
+.ui-btn.is-hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
+}
+
+.ui-btn:active:not(:disabled):not([aria-disabled="true"]),
+.ui-btn.is-pressed {
+    background-color: var(--bg-pressed);
+    transform: scale(0.98);
+}
+
+.ui-btn.is-selected,
+.ui-btn[aria-pressed="true"] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.ui-btn-primary {
+    background-color: var(--accent-solid);
+    border-color: var(--accent-solid);
+    color: var(--accent-on-solid);
+}
+
+.ui-btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+.ui-btn-primary.is-hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-on-solid);
+}
+
+.ui-btn-primary:active:not(:disabled):not([aria-disabled="true"]),
+.ui-btn-primary.is-pressed {
+    background-color: var(--accent-pressed);
+    border-color: var(--accent-pressed);
+    transform: scale(0.98);
+}
+
+.ui-btn-quiet {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.ui-btn-quiet:hover:not(:disabled):not([aria-disabled="true"]),
+.ui-btn-quiet.is-hover {
+    background-color: var(--bg-subtle);
+    border-color: transparent;
+}
+
+.ui-btn-compact {
+    min-height: 44px;
+    padding: 0 var(--space-12);
+    font-size: var(--type-14);
+}
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"],
+.ui-btn.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.ui-btn.is-loading {
+    pointer-events: none;
+}
+
+.ui-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-round);
+    animation: uiSpin 650ms linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes uiSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   2. SWITCH (default, hover, pressed, focus, selected/checked, disabled)
+   ========================================================================== */
+.ui-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.ui-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+}
+
+.ui-switch-track {
+    width: 48px;
+    height: 28px;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-pressed);
+    border: 1px solid var(--border-strong);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    transition: opacity var(--dur-hover) var(--ease-enter);
+}
+
+.ui-switch-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-surface);
+    box-shadow: var(--shadow-soft);
+    transform: translateX(0);
+    transition: transform var(--dur-hover) var(--ease-enter);
+}
+
+.ui-switch:hover .ui-switch-track,
+.ui-switch.is-hover .ui-switch-track {
+    border-color: var(--text-secondary);
+}
+
+.ui-switch:active .ui-switch-thumb,
+.ui-switch.is-pressed .ui-switch-thumb {
+    transform: scale(0.92);
+}
+
+.ui-switch input:checked + .ui-switch-track,
+.ui-switch.is-selected .ui-switch-track {
+    background-color: var(--accent-solid);
+    border-color: var(--accent-solid);
+}
+
+.ui-switch input:checked + .ui-switch-track .ui-switch-thumb,
+.ui-switch.is-selected .ui-switch-thumb {
+    background-color: var(--accent-on-solid);
+    transform: translateX(20px);
+}
+
+.ui-switch input:focus-visible + .ui-switch-track,
+.ui-switch.is-focus .ui-switch-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.ui-switch input:disabled ~ .ui-switch-track,
+.ui-switch.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   3. SEARCH (default, hover, focus, active results, loading, disabled)
+   ========================================================================== */
+.ui-search {
+    position: relative;
+    width: 100%;
+}
+
+.ui-search-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-height: 52px;
+    padding: 0 var(--space-16);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-soft);
+}
+
+.ui-search-field:hover,
+.ui-search-field.is-hover {
+    border-color: var(--text-secondary);
+}
+
+.ui-search-field:focus-within,
+.ui-search-field.is-focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.ui-search-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--type-16);
+    color: var(--text-primary);
+    outline: none;
+}
+
+.ui-search-input::placeholder {
+    color: var(--text-secondary);
+}
+
+.ui-search-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ui-search-results {
+    position: absolute;
+    top: calc(100% + var(--space-8));
+    left: 0;
+    right: 0;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-float);
+    max-height: 340px;
+    overflow-y: auto;
+    z-index: 60;
+    display: none;
+}
+
+.ui-search-results.is-open {
+    display: block;
+}
+
+.ui-search-option {
+    width: 100%;
+    min-height: var(--touch-min);
+    padding: var(--space-12) var(--space-16);
+    border: 0;
+    border-bottom: 1px solid var(--border-line);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ui-search-option:last-child {
+    border-bottom: 0;
+}
+
+.ui-search-option:hover,
+.ui-search-option.is-selected {
+    background-color: var(--bg-subtle);
+}
+
+/* ==========================================================================
+   4. TABS (default, hover, pressed, focus, selected, disabled)
+   ========================================================================== */
+.ui-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    border-bottom: 1px solid var(--border-line);
+    width: 100%;
+}
+
+.ui-tab {
+    position: relative;
+    min-height: var(--touch-min);
+    padding: 0 var(--space-16);
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    font-size: var(--type-16);
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.ui-tab:hover:not(:disabled),
+.ui-tab.is-hover {
+    color: var(--text-primary);
+    background-color: var(--bg-subtle);
+    border-top-left-radius: var(--radius-control);
+    border-top-right-radius: var(--radius-control);
+}
+
+.ui-tab[aria-selected="true"],
+.ui-tab.is-selected {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent);
+}
+
+.ui-tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+   5. PANEL (No box-inside-box; clean surface + single divider)
+   ========================================================================== */
+.ui-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform var(--dur-panel) var(--ease-enter), opacity var(--dur-panel) var(--ease-enter);
+}
+
+.ui-panel.is-leaving {
+    transition: transform var(--dur-panel) var(--ease-leave), opacity var(--dur-panel) var(--ease-leave);
+}
+
+.ui-panel-header {
+    padding: var(--space-16) var(--space-24);
+    border-bottom: 1px solid var(--border-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+}
+
+.ui-panel-title {
+    font-family: var(--font-heading);
+    font-size: var(--type-22);
+    font-weight: 600;
+}
+
+.ui-panel-body {
+    padding: var(--space-16) var(--space-24);
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* ==========================================================================
+   6. BOTTOM SHEET (Rule 30: peek, half, full heights; drag handle, close X)
+   ========================================================================== */
+.ui-sheet-scrim {
+    position: fixed;
+    inset: 0;
+    background-color: var(--bg-scrim);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-sheet) var(--ease-enter);
+    z-index: 70;
+}
+
+.ui-sheet-scrim.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.ui-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 86vh;
+    max-height: 86vh;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-line);
+    border-top-left-radius: var(--radius-panel);
+    border-top-right-radius: var(--radius-panel);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    transform: translateY(104%);
+    transition: transform var(--dur-sheet) var(--ease-enter);
+    z-index: 75;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.ui-sheet[data-snap="peek"] {
+    transform: translateY(58vh);
+}
+
+.ui-sheet[data-snap="half"] {
+    transform: translateY(34vh);
+}
+
+.ui-sheet[data-snap="full"] {
+    transform: translateY(0);
+}
+
+.ui-sheet.is-closing {
+    transition: transform var(--dur-sheet) var(--ease-leave);
+    transform: translateY(104%);
+}
+
+.ui-sheet-grabber {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.ui-sheet-pill {
+    width: 44px;
+    height: 5px;
+    border-radius: var(--radius-round);
+    background-color: var(--border-strong);
+}
+
+/* ==========================================================================
+   7. DIALOG
+   ========================================================================== */
+.ui-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: var(--bg-scrim);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-16);
+    z-index: 85;
+}
+
+.ui-dialog-backdrop.is-open {
+    display: flex;
+}
+
+.ui-dialog {
+    width: min(460px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-float);
+    padding: var(--space-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+}
+
+/* ==========================================================================
+   8. TOAST
+   ========================================================================== */
+.ui-toast {
+    position: fixed;
+    bottom: var(--space-24);
+    right: var(--space-24);
+    max-width: min(400px, calc(100vw - 32px));
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-float);
+    padding: var(--space-12) var(--space-16);
+    font-size: var(--type-16);
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: transform var(--dur-panel) var(--ease-enter), opacity var(--dur-panel) var(--ease-enter);
+    z-index: 95;
+}
+
+.ui-toast.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.ui-toast.is-error {
+    border-left-color: var(--status-error);
+}
+
+.ui-toast.is-success {
+    border-left-color: var(--status-success);
+}
+
+/* ==========================================================================
+   9. TOOLTIP (Plain text, always stays inside viewport)
+   ========================================================================== */
+.ui-tooltip {
+    display: inline-block;
+    background-color: var(--stage-surface);
+    color: var(--stage-text);
+    border: 1px solid var(--stage-line);
+    border-radius: var(--radius-control);
+    padding: var(--space-8) var(--space-12);
+    font-size: var(--type-14);
+    line-height: var(--leading-snug);
+    box-shadow: var(--shadow-soft);
+    max-width: 240px;
+}
+
+/* ==========================================================================
+   10. SLIDER & 4-STOP BODY DEPTH SLIDER (Skin, Muscles, Organs, Bones)
+   ========================================================================== */
+.ui-slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+
+.ui-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 36px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+}
+
+.ui-range::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-pressed);
+    border: 1px solid var(--border-strong);
+}
+
+.ui-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;
+    border-radius: var(--radius-round);
+    background-color: var(--accent-solid);
+    border: 2px solid var(--bg-surface);
+    box-shadow: var(--shadow-soft);
+    transition: transform var(--dur-press) var(--ease-enter);
+}
+
+.ui-range:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+}
+
+.ui-range:active::-webkit-slider-thumb {
+    background-color: var(--accent-pressed);
+    transform: scale(0.96);
+}
+
+.ui-range:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ui-depth-stops {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+}
+
+.ui-depth-stop {
+    min-height: 44px;
+    padding: var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    font-size: var(--type-14);
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: center;
+}
+
+.ui-depth-stop:hover {
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+}
+
+.ui-depth-stop.is-selected {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* ==========================================================================
+   11. LIST ROW (No box-in-box: hairline separator, >= 52px height, system dot)
+   ========================================================================== */
+.ui-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.ui-list-row {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border-line);
+    padding: var(--space-8) 0;
+}
+
+.ui-list-row:last-child {
+    border-bottom: 0;
+}
+
+.ui-list-row-main {
+    min-height: var(--touch-min);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding: 0 var(--space-8);
+    border-radius: var(--radius-control);
+}
+
+.ui-list-row-main:hover,
+.ui-list-row.is-hover .ui-list-row-main {
+    background-color: var(--bg-subtle);
+}
+
+.ui-list-row.is-selected .ui-list-row-main {
+    background-color: var(--accent-soft);
+}
+
+.ui-list-row.is-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.ui-system-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    font-size: var(--type-16);
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+    flex: 1;
+    min-height: var(--touch-min);
+}
+
+.ui-system-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-round);
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.ui-row-subactions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-4) 26px;
+}
+
+.ui-row-subactions .ui-btn-compact {
+    min-height: 38px;
+    padding: 0 var(--space-8);
+    border-color: transparent;
+    background-color: var(--bg-subtle);
+    font-weight: 400;
+}
+
+.ui-row-subactions .ui-btn-compact:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
+}
+
+.ui-row-subactions .ui-btn-compact.is-selected {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* Status Pills & Text Skeletons (Rule 47) */
+.ui-status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-control);
+    font-size: var(--type-14);
+    font-weight: 700;
+}
+
+.ui-status-success {
+    background-color: var(--status-success-bg);
+    color: var(--status-success);
+}
+
+.ui-status-warning {
+    background-color: var(--status-warning-bg);
+    color: var(--status-warning);
+}
+
+.ui-status-error {
+    background-color: var(--status-error-bg);
+    color: var(--status-error);
+}
+
+.ui-skeleton {
+    height: 18px;
+    border-radius: var(--radius-control);
+    background-color: var(--bg-subtle);
+    animation: uiFadePulse 900ms ease-in-out infinite alternate;
+}
+
+@keyframes uiFadePulse {
+    from {
+        opacity: 0.45;
+    }
+    to {
+        opacity: 0.95;
+    }
+}
