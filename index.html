@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnatomeX — 3D Human Anatomy Atlas</title>
+    <meta name="description" content="Interactive 3D human anatomy atlas with real anatomical structures, layered dissection, cross-sections, guided physiological tours, and study tools.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328b5aa' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='12' cy='8' r='2.5'/%3E%3Cpath d='M12 10.5v7M8.5 13h7'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261225f">
+    <link rel="stylesheet" href="./assets/css/app.css?v=20261225f">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./assets/vendor/three/three.module.min.js",
+            "three/addons/": "./assets/vendor/three/addons/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="route-bar" class="route-bar" aria-hidden="true"></div>
+
+    <!-- Rule 46: Intro loader — SVG human body outline that fills upward with real download progress -->
+    <div id="intro-loader" class="intro-loader" role="status" aria-live="polite">
+        <svg class="intro-body-svg" viewBox="0 0 100 220" fill="none" aria-hidden="true">
+            <defs>
+                <clipPath id="intro-body-clip">
+                    <path d="M50 8 C57 8 62 13.5 62 21 C62 27.5 57.5 32.5 53 34 L53 39 C64 40.5 73 45 76 55 L82 94 C83 99 79.5 102 76 101 L71 99 L66 64 L63 64 L65 106 L69 162 L68 205 C68 210 62 211 60 206 L54 156 L51.5 118 L48.5 118 L46 156 L40 206 C38 211 32 210 32 205 L31 162 L35 106 L37 64 L34 64 L29 99 L24 101 C20.5 102 17 99 18 94 L24 55 C27 45 36 40.5 47 39 L47 34 C42.5 32.5 38 27.5 38 21 C38 13.5 43 8 50 8 Z"/>
+                </clipPath>
+            </defs>
+            <rect x="0" y="0" width="100" height="220" fill="var(--color-bg-elevated)" clip-path="url(#intro-body-clip)"/>
+            <rect id="intro-fill-rect" x="0" y="212" width="100" height="220" fill="var(--color-accent)" clip-path="url(#intro-body-clip)"/>
+            <path d="M50 8 C57 8 62 13.5 62 21 C62 27.5 57.5 32.5 53 34 L53 39 C64 40.5 73 45 76 55 L82 94 C83 99 79.5 102 76 101 L71 99 L66 64 L63 64 L65 106 L69 162 L68 205 C68 210 62 211 60 206 L54 156 L51.5 118 L48.5 118 L46 156 L40 206 C38 211 32 210 32 205 L31 162 L35 106 L37 64 L34 64 L29 99 L24 101 C20.5 102 17 99 18 94 L24 55 C27 45 36 40.5 47 39 L47 34 C42.5 32.5 38 27.5 38 21 C38 13.5 43 8 50 8 Z" stroke="var(--color-border-strong)" stroke-width="1.6"/>
+        </svg>
+        <div class="intro-meta">
+            <div class="intro-title">AnatomeX 3D Atlas</div>
+            <div id="intro-readout" class="intro-readout">Initializing WebGL studio &amp; skeletal meshes (0%)</div>
+        </div>
+    </div>
+
+    <!-- Top Clinical Workstation Bar -->
+    <header class="topbar">
+        <div class="brand-group">
+            <a href="./" class="brand-link" aria-label="AnatomeX Home">
+                <span class="brand-mark" id="brand-icon-slot"></span>
+                <span>AnatomeX</span>
+            </a>
+            <span class="edu-pill">Education only — not medical advice</span>
+        </div>
+
+        <!-- Rule 27 & 41: Clear instant search box with keyboard control -->
+        <div class="search-wrap" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="search-results">
+            <div class="search-box">
+                <span id="search-icon-slot"></span>
+                <label for="global-search" class="sr-only">Search anatomical structures</label>
+                <input
+                    id="global-search"
+                    class="search-input"
+                    type="search"
+                    autocomplete="off"
+                    placeholder="Search bones, muscles, vessels, nerves, organs..."
+                    aria-autocomplete="list"
+                    aria-controls="search-results"
+                >
+                <span class="kbd-hint" aria-hidden="true">/</span>
+            </div>
+            <div id="search-results" class="search-dropdown" role="listbox" aria-label="Anatomical search results"></div>
+        </div>
+
+        <div class="topbar-actions">
+            <div class="segmented" role="group" aria-label="Mesh quality">
+                <button type="button" class="segmented-btn" data-quality="low">Low</button>
+                <button type="button" class="segmented-btn is-active" data-quality="medium">Med</button>
+                <button type="button" class="segmented-btn" data-quality="high">High</button>
+            </div>
+            <button type="button" id="btn-open-saved" class="btn" title="Bookmarks and Personal Notes">
+                <span id="saved-icon-slot"></span>
+                <span class="hide-mobile">Saved</span>
+            </button>
+            <a href="./credits.html" class="btn nav-link-tracked hide-mobile">Credits</a>
+            <a href="./admin.php" id="nav-admin-link" class="btn nav-link-tracked hide-mobile">Admin</a>
+            <button type="button" id="btn-auth" class="btn">
+                <span id="user-icon-slot"></span>
+                <span id="auth-btn-label">Sign in</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Clinical Workspace -->
+    <div class="workspace">
+        <!-- Left Panel: Layer Depth Peel & Body System Toggles -->
+        <aside id="panel-systems" class="side-panel panel-left" aria-label="Anatomical systems and layer depth">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="panel-header">
+                <h2 class="panel-title">Systems &amp; Dissection</h2>
+                <button type="button" id="btn-show-all-core" class="btn btn-sm">Reset Layers</button>
+            </div>
+            <div class="panel-body">
+                <!-- Rule 23: Layer depth slider — peel from skin to muscles to organs to skeleton -->
+                <div class="control-card">
+                    <div class="control-label-row">
+                        <label for="layer-peel-slider">Layer Depth Peel</label>
+                        <span id="layer-peel-label" class="mono-value">Manual</span>
+                    </div>
+                    <input
+                        id="layer-peel-slider"
+                        class="range-slider"
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="0"
+                        aria-label="Peel anatomical layers from skin to skeleton"
+                    >
+                    <div class="peel-stages" role="group" aria-label="Quick layer presets">
+                        <button type="button" class="peel-stage-btn" data-peel="5">Skin</button>
+                        <button type="button" class="peel-stage-btn" data-peel="30">Muscles</button>
+                        <button type="button" class="peel-stage-btn" data-peel="60">Organs</button>
+                        <button type="button" class="peel-stage-btn is-active" data-peel="95">Skeleton</button>
+                    </div>
+                </div>
+
+                <!-- Rule 24: System toggles with Show, Hide, Isolate, and X-Ray -->
+                <div>
+                    <div class="control-label-row" style="margin-bottom: var(--space-2);">
+                        <span class="info-label">Body Systems</span>
+                        <span class="info-label">Iso / X-Ray</span>
+                    </div>
+                    <div id="systems-list" class="systems-list"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Stage: Real 3D Human Anatomy Hero Viewport -->
+        <main id="atlas-stage" class="atlas-stage" aria-label="Interactive 3D Human Anatomy Viewport">
+            <canvas id="atlas-canvas" tabindex="0" aria-label="3D anatomical canvas. Drag to rotate, right-drag to pan, scroll to zoom toward cursor, click any part to inspect."></canvas>
+            <svg id="spatial-svg" class="spatial-svg" aria-hidden="true"></svg>
+            <div id="spatial-labels" class="spatial-labels"></div>
+
+            <!-- Live Performance & Mesh Telemetry -->
+            <div id="stage-telemetry" class="stage-telemetry" aria-live="off">
+                <span id="telemetry-fps">60 FPS</span>
+                <span>|</span>
+                <span id="telemetry-meshes">0 parts</span>
+                <span>|</span>
+                <span id="telemetry-quality">MED</span>
+            </div>
+
+            <!-- Hover Readout -->
+            <div id="hover-pill" class="hover-pill" aria-hidden="true"></div>
+
+            <!-- Rule 47: Progress bar with percentage, file size, and current system name -->
+            <div id="model-progress-hud" class="model-progress-hud" role="status" aria-live="polite">
+                <div class="control-label-row">
+                    <span id="model-progress-title">Loading system...</span>
+                    <span id="model-progress-meta" class="mono-value">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="model-progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Rule 28: Scalpel Cross-Section Popover -->
+            <section id="popover-scalpel" class="tool-popover" aria-label="Scalpel cross-section controls">
+                <div class="control-label-row">
+                    <strong>Scalpel Cross-Section Plane</strong>
+                    <button type="button" class="btn btn-sm" data-close-popover="scalpel">Close</button>
+                </div>
+                <div class="control-label-row">
+                    <div class="segmented" role="group" aria-label="Cutting axis">
+                        <button type="button" class="segmented-btn is-active" data-scalpel-axis="y">Axial (Y)</button>
+                        <button type="button" class="segmented-btn" data-scalpel-axis="x">Sagittal (X)</button>
+                        <button type="button" class="segmented-btn" data-scalpel-axis="z">Coronal (Z)</button>
+                    </div>
+                    <button type="button" id="btn-scalpel-flip" class="btn btn-sm">Flip Side</button>
+                </div>
+                <div class="form-field">
+                    <div class="control-label-row">
+                        <label for="scalpel-slider" class="form-label">Plane Position</label>
+                        <span id="scalpel-value" class="mono-value">0%</span>
+                    </div>
+                    <input id="scalpel-slider" class="range-slider" type="range" min="-100" max="100" value="15">
+                </div>
+                <div class="control-label-row">
+                    <button type="button" id="btn-scalpel-toggle" class="btn btn-sm btn-accent">Enable Cut Plane</button>
+                    <button type="button" id="btn-scalpel-reset" class="btn btn-sm">Disable Plane</button>
+                </div>
+            </section>
+
+            <!-- Rule 29: Regional Explode View Popover -->
+            <section id="popover-explode" class="tool-popover" aria-label="Regional explode controls">
+                <div class="control-label-row">
+                    <strong>Regional Explode View</strong>
+                    <button type="button" class="btn btn-sm" data-close-popover="explode">Close</button>
+                </div>
+                <div class="form-field">
+                    <label for="explode-region" class="form-label">Target Region</label>
+                    <select id="explode-region" class="form-select">
+                        <option value="all">All Visible Structures</option>
+                        <option value="head">Head and Skull</option>
+                        <option value="thorax">Thorax and Ribcage</option>
+                        <option value="abdomen">Abdomen and Pelvis</option>
+                        <option value="upper_limb">Upper Limbs</option>
+                        <option value="lower_limb">Lower Limbs</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <div class="control-label-row">
+                        <label for="explode-slider" class="form-label">Separation</label>
+                        <span id="explode-value" class="mono-value">0%</span>
+                    </div>
+                    <input id="explode-slider" class="range-slider" type="range" min="0" max="100" value="0">
+                </div>
+                <div class="control-label-row">
+                    <button type="button" id="btn-explode-reassemble" class="btn btn-sm">Reassemble (0%)</button>
+                </div>
+            </section>
+
+            <!-- Rule 30: Guided Journeys Popover -->
+            <section id="popover-journeys" class="tool-popover" aria-label="Guided physiological camera journeys">
+                <div class="control-label-row">
+                    <strong>Guided Camera Journeys</strong>
+                    <button type="button" class="btn btn-sm" id="btn-journey-close">Close</button>
+                </div>
+                <div class="chip-list" role="group" aria-label="Select guided tour">
+                    <button type="button" class="btn btn-sm" data-start-journey="blood_flow">Blood Flow</button>
+                    <button type="button" class="btn btn-sm" data-start-journey="digestion">Food Digestion</button>
+                    <button type="button" class="btn btn-sm" data-start-journey="breathing">Breathing</button>
+                </div>
+                <div id="journey-player" style="display: none; flex-direction: column; gap: var(--space-2);">
+                    <div class="control-label-row">
+                        <strong id="journey-step-title" style="font-size: var(--text-sm);"></strong>
+                        <span id="journey-step-counter" class="mono-value"></span>
+                    </div>
+                    <p id="journey-step-desc" class="info-text"></p>
+                    <div class="control-label-row">
+                        <div style="display: flex; gap: var(--space-1);">
+                            <button type="button" id="btn-journey-prev" class="btn btn-sm" aria-label="Previous step">Prev</button>
+                            <button type="button" id="btn-journey-play" class="btn btn-sm btn-accent">Pause</button>
+                            <button type="button" id="btn-journey-next" class="btn btn-sm" aria-label="Next step">Next</button>
+                        </div>
+                        <button type="button" id="btn-journey-stop" class="btn btn-sm">End Tour</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Rule 31: Interactive Quiz Mode Popover -->
+            <section id="popover-quiz" class="tool-popover" aria-label="Find this part quiz mode">
+                <div class="control-label-row">
+                    <strong>Anatomy Identification Quiz</strong>
+                    <button type="button" class="btn btn-sm" id="btn-quiz-close">Close</button>
+                </div>
+                <div id="quiz-setup" style="display: flex; flex-direction: column; gap: var(--space-2);">
+                    <div class="form-field">
+                        <label for="quiz-system-select" class="form-label">Quiz Scope</label>
+                        <select id="quiz-system-select" class="form-select">
+                            <option value="visible">Currently Visible Systems</option>
+                            <option value="skeleton">Skeleton</option>
+                            <option value="muscles">Muscles</option>
+                            <option value="cardiovascular">Heart and Vessels</option>
+                            <option value="nervous">Nervous System</option>
+                            <option value="digestive">Digestive System</option>
+                            <option value="respiratory">Breathing System</option>
+                        </select>
+                    </div>
+                    <button type="button" id="btn-quiz-start" class="btn btn-accent">Start 5-Part Challenge</button>
+                </div>
+                <div id="quiz-active" style="display: none; flex-direction: column; gap: var(--space-2);">
+                    <div class="control-label-row">
+                        <span id="quiz-progress" class="mono-value">Q 1 / 5</span>
+                        <span id="quiz-score-live" class="mono-value">Score: 0</span>
+                        <span id="quiz-timer" class="mono-value">00:00</span>
+                    </div>
+                    <div class="control-card">
+                        <span class="info-label">Click this structure on the 3D body:</span>
+                        <strong id="quiz-prompt-name" style="font-size: var(--text-base); color: var(--color-accent);"></strong>
+                    </div>
+                    <div id="quiz-feedback" class="info-text" style="font-size: var(--text-xs);"></div>
+                    <div class="control-label-row">
+                        <button type="button" id="btn-quiz-skip" class="btn btn-sm">Skip Part</button>
+                        <button type="button" id="btn-quiz-quit" class="btn btn-sm">Quit Quiz</button>
+                    </div>
+                </div>
+                <div id="quiz-results" style="display: none; flex-direction: column; gap: var(--space-2);">
+                    <div class="control-card">
+                        <strong id="quiz-final-headline" style="font-size: var(--text-base);"></strong>
+                        <span id="quiz-final-meta" class="mono-value"></span>
+                    </div>
+                    <div id="quiz-mistakes-wrap" style="display: flex; flex-direction: column; gap: var(--space-1); max-height: 9rem; overflow-y: auto;"></div>
+                    <button type="button" id="btn-quiz-restart" class="btn btn-sm btn-accent">New Quiz</button>
+                </div>
+            </section>
+
+            <!-- Bottom Instrument Tool Dock -->
+            <nav class="tool-dock" aria-label="3D dissection tools">
+                <button type="button" id="dock-reset" class="dock-btn" title="Reset camera view">
+                    <span data-icon="reset"></span>
+                    <span class="dock-text">Reset View</span>
+                </button>
+                <button type="button" id="dock-labels" class="dock-btn is-active" title="Toggle smart 3D leader-line labels">
+                    <span data-icon="label"></span>
+                    <span class="dock-text">3D Labels</span>
+                </button>
+                <button type="button" id="dock-scalpel" class="dock-btn" title="Movable cross-section scalpel plane">
+                    <span data-icon="scalpel"></span>
+                    <span class="dock-text">Scalpel</span>
+                </button>
+                <button type="button" id="dock-explode" class="dock-btn" title="Separate and reassemble anatomical regions">
+                    <span data-icon="explode"></span>
+                    <span class="dock-text">Explode</span>
+                </button>
+                <button type="button" id="dock-journeys" class="dock-btn" title="Guided physiological camera tours">
+                    <span data-icon="journey"></span>
+                    <span class="dock-text">Journeys</span>
+                </button>
+                <button type="button" id="dock-quiz" class="dock-btn" title="Find this part quiz mode">
+                    <span data-icon="quiz"></span>
+                    <span class="dock-text">Quiz</span>
+                </button>
+            </nav>
+        </main>
+
+        <!-- Right Panel: Structure Info, Verification Source, Bookmarks & Personal Notes -->
+        <aside id="panel-inspector" class="side-panel panel-right" aria-label="Anatomical structure details">
+            <div class="sheet-handle" aria-hidden="true"></div>
+            <div class="panel-header">
+                <h2 class="panel-title">Structure Inspector</h2>
+                <button type="button" id="btn-clear-selection" class="btn btn-sm" style="display: none;">Clear</button>
+            </div>
+            <div id="inspector-body" class="panel-body"></div>
+        </aside>
+    </div>
+
+    <!-- Mobile Bottom Sheet Tabs (Rule 43) -->
+    <div class="mobile-sheet-tabs" role="tablist" aria-label="Mobile workspace panels">
+        <button type="button" class="mobile-tab-btn" data-sheet-target="panel-systems">Systems &amp; Layers</button>
+        <button type="button" class="mobile-tab-btn" data-sheet-target="panel-inspector">Structure Info</button>
+    </div>
+
+    <!-- Account Sign-In / Registration Modal -->
+    <div id="modal-auth" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="modal-card">
+            <div class="control-label-row">
+                <strong id="auth-modal-title" style="font-size: var(--text-base);">Account Access</strong>
+                <button type="button" class="btn btn-sm" data-close-modal="modal-auth">Close</button>
+            </div>
+            <div class="segmented" role="tablist">
+                <button type="button" class="segmented-btn is-active" data-auth-tab="login">Sign In</button>
+                <button type="button" class="segmented-btn" data-auth-tab="register">Create Account</button>
+            </div>
+            <form id="form-auth" style="display: flex; flex-direction: column; gap: var(--space-3);">
+                <div id="auth-name-wrap" class="form-field" style="display: none;">
+                    <label for="auth-name" class="form-label">Full Name</label>
+                    <input id="auth-name" class="form-input" type="text" maxlength="100" placeholder="Alex Morgan">
+                </div>
+                <div class="form-field">
+                    <label for="auth-email" class="form-label">Email Address</label>
+                    <input id="auth-email" class="form-input" type="email" required maxlength="190" placeholder="student@anatomex.local">
+                </div>
+                <div class="form-field">
+                    <label for="auth-password" class="form-label">Password</label>
+                    <input id="auth-password" class="form-input" type="password" required minlength="8" placeholder="Minimum 8 characters">
+                </div>
+                <div id="auth-error" class="state-banner is-error" style="display: none;"></div>
+                <button type="submit" id="btn-auth-submit" class="btn btn-accent">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bookmarks & Personal Notes Study Modal -->
+    <div id="modal-saved" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saved-modal-title">
+        <div class="modal-card">
+            <div class="control-label-row">
+                <strong id="saved-modal-title" style="font-size: var(--text-base);">Bookmarks &amp; Personal Notes</strong>
+                <button type="button" class="btn btn-sm" data-close-modal="modal-saved">Close</button>
+            </div>
+            <div id="saved-modal-content" style="display: flex; flex-direction: column; gap: var(--space-3);"></div>
+        </div>
+    </div>
+
+    <script type="module" src="./assets/js/main.js?v=20261225f"></script>
+</body>
+</html>

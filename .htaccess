@@ -1,0 +1,43 @@
+# AnatomeX Apache & cPanel Configuration
+Options -Indexes
+
+<IfModule mod_mime.c>
+    AddType model/gltf-binary .glb
+    AddType model/gltf+json .gltf
+    AddType application/wasm .wasm
+    AddType font/woff2 .woff2
+    AddType text/javascript .mjs
+</IfModule>
+
+# Protect sensitive internal directories and documentation
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^config/ - [F,L]
+    RewriteRule ^tools/ - [F,L]
+    RewriteRule ^(database\.sql|PLAN\.md|PROGRESS\.md|DEPLOY\.md)$ - [F,L]
+</IfModule>
+
+# Compression for JSON, JS, CSS, SVG, HTML, WASM, and GLTF/GLB
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml application/wasm model/gltf+json model/gltf-binary
+</IfModule>
+
+# Caching rules for 3D models, decoders, fonts, and vendor libraries
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType model/gltf-binary "access plus 30 days"
+    ExpiresByType application/wasm "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    <FilesMatch "\.(glb|wasm|woff2)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>

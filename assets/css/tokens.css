@@ -1,0 +1,189 @@
+/* AnatomeX Design Tokens — Medical Instrument Design System
+ * Rule 38: All colors, typography, spacing, radii, shadows, and motion live here.
+ * Every stylesheet rule in AnatomeX references only these custom properties.
+ */
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('../fonts/IBMPlexSans-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('../fonts/IBMPlexSans-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('../fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('../fonts/IBMPlexSans-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('../fonts/IBMPlexMono-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IBM Plex Mono';
+    src: url('../fonts/IBMPlexMono-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* 1. Neutral Surfaces — Anti-glare surgical / radiology workstation palette */
+    --color-bg-canvas: #0b0e11;
+    --color-bg-canvas-inner: #12171d;
+    --color-bg-base: #0f1318;
+    --color-bg-panel: #141920;
+    --color-bg-elevated: #1a212a;
+    --color-bg-control: #1f2732;
+    --color-bg-hover: #26303d;
+    --color-bg-active: #2d3948;
+    --color-bg-scrim: rgba(8, 11, 14, 0.76);
+
+    /* 2. Hairline Borders & Dividers */
+    --color-border-subtle: #222b35;
+    --color-border-default: #2c3744;
+    --color-border-strong: #3c4a5b;
+
+    /* 3. Text Hierarchy — WCAG AA/AAA readable contrast */
+    --color-text-primary: #edf1f5;
+    --color-text-secondary: #adb8c4;
+    --color-text-muted: #7b8794;
+    --color-text-inverse: #090c0f;
+
+    /* 4. Single Clinical Accent Color */
+    --color-accent: #28b5aa;
+    --color-accent-hover: #37c9bd;
+    --color-accent-pressed: #1e998f;
+    --color-accent-muted: rgba(40, 181, 170, 0.15);
+    --color-accent-border: rgba(40, 181, 170, 0.45);
+
+    /* 5. One Distinct Color Per Anatomical System */
+    --color-sys-skeleton: #dfd4be;
+    --color-sys-muscles: #cc5d52;
+    --color-sys-cardiovascular: #de4350;
+    --color-sys-nervous: #e3b448;
+    --color-sys-respiratory: #5ca5d1;
+    --color-sys-digestive: #d6875c;
+    --color-sys-urinary: #bd784d;
+    --color-sys-lymphatic: #5eb57c;
+    --color-sys-skin: #cfa98f;
+
+    /* 6. Functional Semantic States */
+    --color-status-ok: #3fb97a;
+    --color-status-ok-bg: rgba(63, 185, 122, 0.14);
+    --color-status-warn: #dba03b;
+    --color-status-warn-bg: rgba(219, 160, 59, 0.14);
+    --color-status-error: #e05555;
+    --color-status-error-bg: rgba(224, 85, 85, 0.14);
+
+    /* 7. Typography */
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+
+    --text-2xs: 0.6875rem; /* 11px */
+    --text-xs: 0.75rem;    /* 12px */
+    --text-sm: 0.8125rem;  /* 13px */
+    --text-md: 0.875rem;   /* 14px */
+    --text-base: 0.9375rem;/* 15px */
+    --text-lg: 1.0625rem;  /* 17px */
+    --text-xl: 1.25rem;    /* 20px */
+    --text-2xl: 1.5rem;    /* 24px */
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    --leading-tight: 1.25;
+    --leading-snug: 1.4;
+    --leading-normal: 1.55;
+
+    --tracking-tight: -0.01em;
+    --tracking-normal: 0em;
+    --tracking-wide: 0.05em;
+    --tracking-wider: 0.08em;
+
+    /* 8. Spacing Scale */
+    --space-0: 0rem;
+    --space-1: 0.25rem;   /* 4px */
+    --space-2: 0.5rem;    /* 8px */
+    --space-3: 0.75rem;   /* 12px */
+    --space-4: 1rem;      /* 16px */
+    --space-5: 1.25rem;   /* 20px */
+    --space-6: 1.5rem;    /* 24px */
+    --space-8: 2rem;      /* 32px */
+    --space-10: 2.5rem;   /* 40px */
+    --space-12: 3rem;     /* 48px */
+
+    /* 9. Layout Dimensions */
+    --topbar-height: 3.25rem;     /* 52px */
+    --panel-left-width: 18.5rem;  /* 296px */
+    --panel-right-width: 21.5rem; /* 344px */
+    --border-width: 1px;
+    --border-width-thick: 2px;
+
+    /* 10. Corner Radii — Machined clinical geometry */
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius-md: 7px;
+    --radius-lg: 10px;
+    --radius-pill: 999px;
+
+    /* 11. Shadows & Focus Ring */
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+    --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.44);
+    --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.58);
+    --shadow-focus: 0 0 0 2px var(--color-bg-base), 0 0 0 4px var(--color-accent);
+
+    /* 12. Motion — Rule 53: 150ms to 400ms with natural easing */
+    --duration-fast: 150ms;
+    --duration-normal: 220ms;
+    --duration-slow: 340ms;
+    --duration-camera: 400ms;
+    --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* 13. Z-Index Layers */
+    --z-canvas: 1;
+    --z-labels: 10;
+    --z-hud: 20;
+    --z-panels: 30;
+    --z-topbar: 40;
+    --z-sheet: 50;
+    --z-modal: 60;
+    --z-loader: 70;
+    --z-routebar: 80;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-fast: 1ms;
+        --duration-normal: 1ms;
+        --duration-slow: 1ms;
+        --duration-camera: 1ms;
+    }
+}

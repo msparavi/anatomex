@@ -1,0 +1,13 @@
+# Local overrides and sensitive environment config
+config/database.local.php
+.env
+*.log
+
+# Raw uncompressed source blends / intermediate build scratch
+tools/*.blend
+tools/*.zip
+tools/structures_meta.json
+tools/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

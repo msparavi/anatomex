@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credits &amp; Licenses — AnatomeX 3D Human Anatomy Atlas</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328b5aa' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='12' cy='8' r='2.5'/%3E%3Cpath d='M12 10.5v7M8.5 13h7'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./assets/css/tokens.css">
+    <link rel="stylesheet" href="./assets/css/app.css">
+    <style>
+        .doc-container {
+            max-width: 68rem;
+            margin: calc(var(--topbar-height) + var(--space-8)) auto var(--space-12);
+            padding: var(--space-0) var(--space-5);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-6);
+        }
+        .doc-card {
+            background-color: var(--color-bg-panel);
+            border: var(--border-width) solid var(--color-border-default);
+            border-radius: var(--radius-md);
+            padding: var(--space-5);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+        .credits-table-wrap {
+            overflow-x: auto;
+        }
+        .credits-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-xs);
+        }
+        .credits-table th,
+        .credits-table td {
+            text-align: left;
+            vertical-align: top;
+            padding: var(--space-3);
+            border-bottom: var(--border-width) solid var(--color-border-subtle);
+        }
+        .credits-table th {
+            font-size: var(--text-2xs);
+            text-transform: uppercase;
+            letter-spacing: var(--tracking-wider);
+            color: var(--color-text-muted);
+            background-color: var(--color-bg-elevated);
+        }
+        .code-tag {
+            font-family: var(--font-mono);
+            font-size: var(--text-2xs);
+            color: var(--color-accent);
+            background-color: var(--color-bg-base);
+            border: var(--border-width) solid var(--color-border-subtle);
+            border-radius: var(--radius-xs);
+            padding: calc(var(--space-1) * 0.5) var(--space-1);
+        }
+    </style>
+</head>
+<body class="page-scrollable">
+    <header class="topbar">
+        <div class="brand-group">
+            <a href="./" class="brand-link">
+                <span class="brand-mark">+</span>
+                <span>AnatomeX</span>
+            </a>
+            <span class="edu-pill">Education only — not medical advice</span>
+        </div>
+        <div></div>
+        <div class="topbar-actions">
+            <a href="./" class="btn btn-accent">Back to 3D Atlas</a>
+            <a href="./admin.php" class="btn">Admin</a>
+            <a href="./setup.php" class="btn">Setup</a>
+        </div>
+    </header>
+
+    <main class="doc-container">
+        <section class="doc-card">
+            <div>
+                <span class="badge badge-verified">Open Anatomical Attribution</span>
+                <h1 style="margin: var(--space-2) var(--space-0) var(--space-1); font-size: var(--text-2xl);">Asset Credits, Authors, Licenses &amp; Modifications</h1>
+                <p class="info-text" style="color: var(--color-text-secondary);">
+                    Every 3D anatomical mesh, medical definition, rendering library, decoder, font, and icon bundled in AnatomeX is stored locally for full offline operation and attributed below with its source, original authors, license terms, and exact technical changes made.
+                </p>
+            </div>
+            <div class="disclaimer-box">
+                <strong>Educational Notice:</strong> AnatomeX is created strictly for anatomy education and visual study. Nothing in this application constitutes medical diagnosis or clinical advice. Derived 3D anatomical GLB models from Z-Anatomy / BodyParts3D are shared under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+            </div>
+        </section>
+
+        <section class="doc-card">
+            <h2 style="margin: var(--space-0); font-size: var(--text-lg);">1. 3D Anatomical Models (Low, Medium &amp; High Quality Tiers)</h2>
+            <div class="credits-table-wrap">
+                <table class="credits-table">
+                    <thead>
+                        <tr>
+                            <th>Local Asset Files</th>
+                            <th>Source Dataset</th>
+                            <th>Original Authors</th>
+                            <th>License</th>
+                            <th>Changes Made for AnatomeX</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/skeleton.glb</span>
+                            </td>
+                            <td>
+                                Z-Anatomy (<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noopener noreferrer">GitHub</a>), derived from BodyParts3D (<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noopener noreferrer">DBCLS</a>)
+                            </td>
+                            <td>Kousaku Okubo (BodyParts3D); Gauthier Kervyn, Marcin Zielinski, Lluis Vinent (Z-Anatomy)</td>
+                            <td>CC BY-SA 4.0 (BodyParts3D CC BY-SA 2.1 JP / CC BY 4.0 compatible)</td>
+                            <td>Extracted 321 individual named bone, tooth, costal cartilage, articular disc, and intervertebral disc meshes via <span class="code-tag">tools/export.py</span>; removed helper lines and 3D font objects; preserved exact source world coordinates; renamed bilateral suffixes to <span class="code-tag">__L</span>/<span class="code-tag">__R</span>; decimated to Low (0.11), Medium (0.24), and High (0.48) tiers; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/muscles.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D (Collection: 4: Muscular system)</td>
+                            <td>Kousaku Okubo; Gauthier Kervyn, Marcin Zielinski</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Extracted individual named skeletal muscles, tendons, fasciae, and retinacula; preserved exact anatomical origins/insertions; removed Blender node graphs for runtime directional muscle-fiber PBR shading; decimated across Low (0.06), Medium (0.13), and High (0.26) tiers; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/cardiovascular.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D (Collection: 5: Cardiovascular system &amp; Heart)</td>
+                            <td>Kousaku Okubo; Gauthier Kervyn, Marcin Zielinski</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Extracted heart chambers/valves and converted 654 beveled arterial and venous 3D curves into standalone pickable tubular meshes across Low, Medium, and High radial subdivisions; preserved world coordinates; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/nervous.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D; Brainder &amp; White Matter (Univ. of Washington); Cranial Nerves &amp; Foramina (Univ. of Dundee CAHID)</td>
+                            <td>Gauthier Kervyn; Kousaku Okubo; Univ. of Washington Brainder; Univ. of Dundee CAHID</td>
+                            <td>CC BY-SA 4.0 / CC BY 4.0</td>
+                            <td>Extracted central nervous system structures, sense organs, and converted 249 cranial/peripheral nerve curves into pickable 3D meshes; decimated into Low (0.10), Medium (0.22), and High (0.45) tiers; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/respiratory.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D (Collection: Respiratory system)</td>
+                            <td>Kousaku Okubo; Gauthier Kervyn</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Extracted trachea, pulmonary lobes, pleura, and converted 28 segmental bronchial tree curves into standalone 3D meshes; decimated into Low, Medium, and High tiers; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/digestive.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D (Collection: Digestive system)</td>
+                            <td>Kousaku Okubo; Gauthier Kervyn</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Extracted salivary glands, pharynx, esophagus, stomach, liver, gallbladder, pancreas, small intestine, and colon segments; resolved cyclic bevel dependency on esophagus curve; decimated across Low, Medium, and High tiers; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/urinary.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D (Collection: Urinary system)</td>
+                            <td>Kousaku Okubo; Gauthier Kervyn</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Extracted left/right kidneys, renal pelvises, urinary bladder, ureters, and urethra as separate named meshes; decimated across Low, Medium, and High tiers; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/lymphatic.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D (Collections: 6: Lymphoid organs &amp; Lymphoid system)</td>
+                            <td>Kousaku Okubo; Gauthier Kervyn</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Extracted spleen, thymus, and regional lymph node chains as separate named meshes; decimated across Low, Medium, and High tiers; Draco level-6 compressed.</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span class="code-tag">assets/models/{low,medium,high}/skin.glb</span>
+                            </td>
+                            <td>Z-Anatomy / BodyParts3D (Collection: 9: Regions of human body)</td>
+                            <td>Kousaku Okubo; Gauthier Kervyn</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Extracted complete outer dermal surface partitioned into 256 named clinical surface regions to power continuous skin-to-skeleton layer peeling; decimated into Low, Medium, and High tiers; Draco level-6 compressed.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="doc-card">
+            <h2 style="margin: var(--space-0); font-size: var(--text-lg);">2. Medical Nomenclature, Code Libraries, Fonts &amp; Icons</h2>
+            <div class="credits-table-wrap">
+                <table class="credits-table">
+                    <thead>
+                        <tr>
+                            <th>Asset / Component</th>
+                            <th>Source</th>
+                            <th>Author / Maintainer</th>
+                            <th>License</th>
+                            <th>Changes Made</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Anatomical Nomenclature &amp; Structure Summaries (<span class="code-tag">database.sql</span>)</td>
+                            <td>Terminologia Anatomica 2 (<span class="code-tag">TA2.csv</span>) &amp; Z-Anatomy embedded English Wikipedia anatomical descriptions</td>
+                            <td>FIPAT (Federative International Programme for Anatomical Terminology); Wikipedia Contributors; Gauthier Kervyn</td>
+                            <td>CC BY-SA 3.0 / CC BY-SA 4.0</td>
+                            <td>Matched English and Latin TA2 terms to 3D mesh keys; condensed verified source text into short 2-sentence plain-English educational summaries with recorded reference links; flagged unmatched entries as <em>Needs review</em>.</td>
+                        </tr>
+                        <tr>
+                            <td>Three.js Core &amp; Official Add-ons (<span class="code-tag">assets/vendor/three/</span>)</td>
+                            <td><a href="https://github.com/mrdoob/three.js/tree/r169" target="_blank" rel="noopener noreferrer">Three.js r169</a> (<span class="code-tag">OrbitControls</span>, <span class="code-tag">GLTFLoader</span>, <span class="code-tag">DRACOLoader</span>, <span class="code-tag">RoomEnvironment</span>, <span class="code-tag">BufferGeometryUtils</span>)</td>
+                            <td>Ricardo Cabello (mrdoob) and Three.js Contributors</td>
+                            <td>MIT License</td>
+                            <td>None — bundled locally unmodified for offline ES module execution via native browser importmap.</td>
+                        </tr>
+                        <tr>
+                            <td>Draco 3D Mesh WASM &amp; JS Decoder (<span class="code-tag">assets/vendor/three/draco/gltf/</span>)</td>
+                            <td>Google Draco 3D Data Compression (bundled via official Three.js JSM libs)</td>
+                            <td>Google Draco Contributors</td>
+                            <td>Apache License 2.0</td>
+                            <td>None — stored locally unmodified for offline WebAssembly GLB decompression.</td>
+                        </tr>
+                        <tr>
+                            <td>IBM Plex Sans &amp; IBM Plex Mono (<span class="code-tag">assets/fonts/*.woff2</span>)</td>
+                            <td><a href="https://github.com/IBM/plex" target="_blank" rel="noopener noreferrer">IBM Plex Typeface Family</a></td>
+                            <td>Mike Abbink, Bold Monday, and IBM Corp.</td>
+                            <td>SIL Open Font License 1.1 (OFL-1.1)</td>
+                            <td>None — subset/complete WOFF2 weights stored locally for offline clinical typography.</td>
+                        </tr>
+                        <tr>
+                            <td>AnatomeX Line Icon Set (<span class="code-tag">assets/js/icons.js</span>)</td>
+                            <td>Original artwork created for AnatomeX</td>
+                            <td>AnatomeX Engineering</td>
+                            <td>CC BY-SA 4.0</td>
+                            <td>Custom 20x20 1.6px-stroke SVG vector icon set created specifically for this interface.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
