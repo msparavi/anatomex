@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>AnatomeX — Explore Living Things in 3D</title>
-    <meta name="description" content="Explore the Human Body, Mitochondrion, and Plastid in interactive 3D with clear, plain-English explanations.">
-    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261226r18">
-    <link rel="stylesheet" href="./assets/css/components.css?v=20261226r18">
-    <link rel="stylesheet" href="./assets/css/app.css?v=20261226r18">
+    <meta name="description" content="Explore 15 interactive 3D human anatomy, organ, cell, and molecular biology models with clear, plain-English study notes.">
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261226r24">
+    <link rel="stylesheet" href="./assets/css/components.css?v=20261226r24">
+    <link rel="stylesheet" href="./assets/css/app.css?v=20261226r24">
     <script type="importmap">
     {
         "imports": {
@@ -34,59 +34,214 @@
          SCREEN 1: HOME SCREEN (Medical Student Flagship Homepage + Subtle Biological Line-Art Backdrop)
          ====================================================================== -->
     <div id="home-screen" class="home-screen screen-view">
-        <!-- Subtle Low-Opacity Biological & Anatomical Scientific Illustration Wallpaper (100% local vector) -->
+        <!-- Subtle Rich Biological & Anatomical Scientific Illustration Backdrop (100% local inline vector) -->
         <div class="home-bio-backdrop" aria-hidden="true">
-            <svg class="bio-svg-left" viewBox="0 0 360 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Delicate DNA Double Helix Strand -->
-                <path d="M58 18 C132 76, 132 152, 58 210 C-16 268, -16 344, 58 402 C132 460, 132 536, 58 594 C18 625, 4 654, 10 676" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M126 18 C52 76, 52 152, 126 210 C200 268, 200 344, 126 402 C52 460, 52 536, 126 594 C166 625, 180 654, 174 676" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                <!-- DNA Base-Pair Rungs -->
-                <line x1="82" y1="42" x2="104" y2="42" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="94" y1="68" x2="90" y2="68" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="76" y1="114" x2="110" y2="114" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="68" y1="142" x2="118" y2="142" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="82" y1="176" x2="104" y2="176" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="40" y1="254" x2="146" y2="254" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="22" y1="286" x2="164" y2="286" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="22" y1="322" x2="164" y2="322" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="40" y1="356" x2="146" y2="356" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="74" y1="444" x2="112" y2="444" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="66" y1="482" x2="120" y2="482" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="74" y1="520" x2="112" y2="520" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="44" y1="612" x2="140" y2="612" stroke="currentColor" stroke-width="1.2"/>
-                <!-- Subtle Hexagonal Cellular Tissue Lattice -->
-                <polygon points="244,110 278,130 278,168 244,188 210,168 210,130" stroke="currentColor" stroke-width="1.1"/>
-                <circle cx="244" cy="149" r="11" stroke="currentColor" stroke-width="1.1"/>
-                <polygon points="278,168 312,188 312,226 278,246 244,226 244,188" stroke="currentColor" stroke-width="1.1"/>
-                <circle cx="278" cy="207" r="9" stroke="currentColor" stroke-width="1"/>
-                <polygon points="210,168 244,188 244,226 210,246 176,226 176,188" stroke="currentColor" stroke-width="1.1"/>
-                <!-- Delicate Branching Micro-Neuron / Vascular Dendrite -->
-                <path d="M220 430 C248 456, 260 492, 246 534 M248 468 C276 462, 298 474, 314 494 M254 494 C282 504, 304 522, 322 548 M246 534 C232 562, 236 590, 250 618" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-                <circle cx="220" cy="430" r="5" stroke="currentColor" stroke-width="1.2"/>
-                <circle cx="314" cy="494" r="3.5" fill="currentColor"/>
-                <circle cx="322" cy="548" r="3.5" fill="currentColor"/>
+            <!-- 0. Seamless Repeating Scientific Micro-Motif Tile (visible across card gaps, mobile margins & tall scroll) -->
+            <svg class="bio-svg bio-svg-tile" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="bio-micro-pattern" width="260" height="260" patternUnits="userSpaceOnUse">
+                        <!-- Miniature benzene / cellular hexagon -->
+                        <polygon points="44,24 64,12 84,24 84,48 64,60 44,48" fill="none" stroke="currentColor" stroke-width="1.1"/>
+                        <circle cx="64" cy="36" r="8" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2 2"/>
+                        <!-- Delicate anatomical crosshair tick -->
+                        <line x1="176" y1="32" x2="192" y2="32" stroke="currentColor" stroke-width="1"/>
+                        <line x1="184" y1="24" x2="184" y2="40" stroke="currentColor" stroke-width="1"/>
+                        <!-- Tiny organic cell with nucleolus -->
+                        <circle cx="212" cy="128" r="20" fill="none" stroke="currentColor" stroke-width="1"/>
+                        <circle cx="209" cy="125" r="7" fill="none" stroke="currentColor" stroke-width="0.9"/>
+                        <circle cx="208" cy="124" r="2" fill="currentColor"/>
+                        <!-- Mini DNA twist glyph -->
+                        <path d="M22 146 C38 158, 38 176, 22 188 C6 200, 6 218, 22 230" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+                        <path d="M40 146 C24 158, 24 176, 40 188 C56 200, 56 218, 40 230" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+                        <line x1="25" y1="162" x2="37" y2="162" stroke="currentColor" stroke-width="0.85"/>
+                        <line x1="25" y1="214" x2="37" y2="214" stroke="currentColor" stroke-width="0.85"/>
+                        <!-- Subtle lipid molecule bond pair -->
+                        <circle cx="122" cy="196" r="5" fill="none" stroke="currentColor" stroke-width="1"/>
+                        <line x1="126" y1="193" x2="146" y2="181" stroke="currentColor" stroke-width="0.95"/>
+                        <circle cx="150" cy="178" r="3.5" fill="currentColor"/>
+                        <circle cx="130" cy="96" r="2.2" fill="currentColor"/>
+                        <circle cx="232" cy="224" r="2.6" fill="currentColor"/>
+                        <circle cx="96" cy="242" r="2" fill="currentColor"/>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#bio-micro-pattern)"/>
+            </svg>
+            <!-- 1. Top-Left: DNA Double Helix, Hexagonal Epithelial Tissue & Branching Neuron -->
+            <svg class="bio-svg bio-svg-left" viewBox="0 0 360 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M58 18 C132 76, 132 152, 58 210 C-16 268, -16 344, 58 402 C132 460, 132 536, 58 594 C18 625, 4 654, 10 676" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M126 18 C52 76, 52 152, 126 210 C200 268, 200 344, 126 402 C52 460, 52 536, 126 594 C166 625, 180 654, 174 676" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                <line x1="82" y1="42" x2="104" y2="42" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="94" y1="68" x2="90" y2="68" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="76" y1="114" x2="110" y2="114" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="68" y1="142" x2="118" y2="142" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="82" y1="176" x2="104" y2="176" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="40" y1="254" x2="146" y2="254" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="22" y1="286" x2="164" y2="286" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="22" y1="322" x2="164" y2="322" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="40" y1="356" x2="146" y2="356" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="74" y1="444" x2="112" y2="444" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="66" y1="482" x2="120" y2="482" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="74" y1="520" x2="112" y2="520" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="44" y1="612" x2="140" y2="612" stroke="currentColor" stroke-width="1.4"/>
+                <!-- Hexagonal Cellular Tissue Lattice -->
+                <polygon points="244,110 278,130 278,168 244,188 210,168 210,130" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="244" cy="149" r="11" stroke="currentColor" stroke-width="1.3"/>
+                <polygon points="278,168 312,188 312,226 278,246 244,226 244,188" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="278" cy="207" r="9" stroke="currentColor" stroke-width="1.2"/>
+                <polygon points="210,168 244,188 244,226 210,246 176,226 176,188" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="210" cy="207" r="7" stroke="currentColor" stroke-width="1.1"/>
+                <!-- Branching Micro-Neuron / Vascular Dendrite -->
+                <path d="M220 430 C248 456, 260 492, 246 534 M248 468 C276 462, 298 474, 314 494 M254 494 C282 504, 304 522, 322 548 M246 534 C232 562, 236 590, 250 618 M220 430 C196 410, 178 408, 162 418 M220 430 C222 396, 236 378, 256 368" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                <circle cx="220" cy="430" r="8" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="220" cy="430" r="3" fill="currentColor"/>
+                <circle cx="314" cy="494" r="3.8" fill="currentColor"/>
+                <circle cx="322" cy="548" r="3.8" fill="currentColor"/>
+                <circle cx="256" cy="368" r="3" fill="currentColor"/>
+                <!-- Floating Lipid Vesicle Dots -->
+                <circle cx="298" cy="82" r="5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="318" cy="96" r="3" fill="currentColor"/>
+                <circle cx="176" cy="316" r="6" stroke="currentColor" stroke-width="1.2"/>
             </svg>
 
-            <svg class="bio-svg-right" viewBox="0 0 540 680" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Precision Anatomical Protractor & Reticle Rings -->
-                <circle cx="320" cy="270" r="218" stroke="currentColor" stroke-width="1" stroke-dasharray="4 7"/>
-                <circle cx="320" cy="270" r="168" stroke="currentColor" stroke-width="1.2"/>
-                <circle cx="320" cy="270" r="118" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2 6"/>
-                <line x1="72" y1="270" x2="528" y2="270" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 6"/>
-                <line x1="320" y1="24" x2="320" y2="516" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 6"/>
-                <!-- Delicate Cellular Organelle Cutaway Sketch (Upper Right) -->
-                <ellipse cx="456" cy="108" rx="68" ry="34" transform="rotate(-24 456 108)" stroke="currentColor" stroke-width="1.3"/>
-                <ellipse cx="456" cy="108" rx="56" ry="24" transform="rotate(-24 456 108)" stroke="currentColor" stroke-width="1"/>
-                <path d="M416 124 C426 108, 434 128, 444 112 C454 96, 464 116, 474 100 C484 84, 492 102, 502 90" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
-                <!-- Subtle ECG / Cardiac Rhythm Trace Along Lower Right -->
-                <path d="M40 584 L156 584 L172 562 L188 606 L204 514 L222 632 L238 570 L254 584 L366 584 L382 568 L398 600 L414 532 L430 622 L444 574 L460 584 L536 584" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <!-- Delicate Organic Cell Cluster (Lower Left of Right SVG) -->
-                <circle cx="118" cy="462" r="46" stroke="currentColor" stroke-width="1.2"/>
-                <circle cx="118" cy="462" r="36" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 5"/>
-                <circle cx="112" cy="456" r="14" stroke="currentColor" stroke-width="1.2"/>
-                <circle cx="109" cy="453" r="4" fill="currentColor"/>
-                <circle cx="142" cy="482" r="5" stroke="currentColor" stroke-width="1"/>
-                <circle cx="96" cy="484" r="4" stroke="currentColor" stroke-width="1"/>
+            <!-- 2. Top-Right: Anatomical Reticle, Mitochondrion Cutaway, Cell Cluster & ECG Trace -->
+            <svg class="bio-svg bio-svg-right" viewBox="0 0 540 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="320" cy="270" r="218" stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 7"/>
+                <circle cx="320" cy="270" r="168" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="320" cy="270" r="118" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 6"/>
+                <line x1="72" y1="270" x2="528" y2="270" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6"/>
+                <line x1="320" y1="24" x2="320" y2="516" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6"/>
+                <!-- Mitochondrion Cutaway Sketch -->
+                <ellipse cx="446" cy="108" rx="72" ry="36" transform="rotate(-24 446 108)" stroke="currentColor" stroke-width="1.6"/>
+                <ellipse cx="446" cy="108" rx="58" ry="25" transform="rotate(-24 446 108)" stroke="currentColor" stroke-width="1.25"/>
+                <path d="M402 126 C414 106, 424 130, 434 112 C444 94, 454 118, 466 98 C476 82, 486 104, 496 88" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <!-- ECG Cardiac Rhythm Trace -->
+                <path d="M40 584 L156 584 L172 562 L188 606 L204 514 L222 632 L238 570 L254 584 L366 584 L382 568 L398 600 L414 532 L430 622 L444 574 L460 584 L536 584" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Organic Cell Cluster -->
+                <circle cx="118" cy="462" r="46" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="118" cy="462" r="35" stroke="currentColor" stroke-width="1.1" stroke-dasharray="3 5"/>
+                <circle cx="112" cy="456" r="14" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="109" cy="453" r="4.5" fill="currentColor"/>
+                <circle cx="142" cy="482" r="5.5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="96" cy="484" r="4" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="136" cy="442" r="3" fill="currentColor"/>
+            </svg>
+
+            <!-- 3. Upper-Center Accent: Aromatic Ring Chemistry & Phospholipid Bilayer Arc -->
+            <svg class="bio-svg bio-svg-soft bio-svg-top-center" viewBox="0 0 380 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="72,48 104,30 136,48 136,84 104,102 72,84" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="104" cy="66" r="18" stroke="currentColor" stroke-width="1.15" stroke-dasharray="3 3"/>
+                <line x1="136" y1="84" x2="168" y2="102" stroke="currentColor" stroke-width="1.4"/>
+                <polygon points="168,102 200,84 232,102 232,138 200,156 168,138" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="232" y1="102" x2="262" y2="86" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="272" cy="80" r="8" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="104" y1="102" x2="104" y2="138" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="104" cy="148" r="7" stroke="currentColor" stroke-width="1.3"/>
+                <!-- Delicate Phospholipid Bilayer Mini-Arc -->
+                <g stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+                    <circle cx="210" cy="196" r="5"/><line x1="208" y1="201" x2="206" y2="216"/><line x1="212" y1="201" x2="214" y2="216"/>
+                    <circle cx="228" cy="190" r="5"/><line x1="226" y1="195" x2="224" y2="210"/><line x1="230" y1="195" x2="232" y2="210"/>
+                    <circle cx="246" cy="186" r="5"/><line x1="244" y1="191" x2="243" y2="206"/><line x1="248" y1="191" x2="250" y2="206"/>
+                    <circle cx="264" cy="184" r="5"/><line x1="262" y1="189" x2="262" y2="204"/><line x1="266" y1="189" x2="267" y2="204"/>
+                    <circle cx="282" cy="186" r="5"/><line x1="280" y1="191" x2="280" y2="206"/><line x1="284" y1="191" x2="286" y2="206"/>
+                    <circle cx="300" cy="190" r="5"/><line x1="298" y1="195" x2="296" y2="210"/><line x1="302" y1="195" x2="304" y2="210"/>
+                </g>
+            </svg>
+
+            <!-- 4. Mid-Left: Stylized Anatomical Heart, Great Vessels & Ribcage Arcs -->
+            <svg class="bio-svg bio-svg-mid-left" viewBox="0 0 360 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Anatomical Heart & Aortic Arch Sketch -->
+                <path d="M126 116 C126 84, 152 64, 180 74 C202 82, 214 106, 212 134" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                <path d="M148 72 L148 44 M172 70 L178 40 M194 82 L212 56" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M108 158 C84 182, 84 228, 114 268 C134 294, 166 312, 184 316 C202 312, 238 282, 250 242 C262 200, 244 156, 208 142 C188 134, 166 138, 148 150" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M158 152 C164 190, 174 232, 198 278 M168 206 C144 218, 128 236, 118 256 M178 236 C204 240, 224 236, 238 228" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M106 164 L106 102 C106 94, 122 94, 122 102 L122 146" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- Delicate Hexagonal Amino Cluster -->
+                <polygon points="82,390 112,372 142,390 142,424 112,442 82,424" stroke="currentColor" stroke-width="1.4"/>
+                <polygon points="142,424 172,406 202,424 202,458 172,476 142,458" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="112" cy="407" r="9" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="172" cy="441" r="7" stroke="currentColor" stroke-width="1.2"/>
+                <!-- Curved Ribcage Contour Lines -->
+                <path d="M16 490 C78 468, 148 482, 202 520 M16 518 C70 498, 134 510, 184 544 M16 544 C64 528, 118 536, 158 560" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="5 6"/>
+            </svg>
+
+            <!-- 5. Mid-Right: Chloroplast Grana Stacks, Bacteriophage T4 & X-Chromosome Pair -->
+            <svg class="bio-svg bio-svg-mid-right" viewBox="0 0 380 580" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Chloroplast Lens with Grana Stacks -->
+                <ellipse cx="220" cy="128" rx="92" ry="48" transform="rotate(14 220 128)" stroke="currentColor" stroke-width="1.75"/>
+                <ellipse cx="220" cy="128" rx="78" ry="36" transform="rotate(14 220 128)" stroke="currentColor" stroke-width="1.25"/>
+                <g stroke="currentColor" stroke-width="1.35">
+                    <rect x="164" y="106" width="28" height="8" rx="4"/><rect x="164" y="117" width="28" height="8" rx="4"/><rect x="164" y="128" width="28" height="8" rx="4"/>
+                    <rect x="212" y="112" width="30" height="8" rx="4"/><rect x="212" y="123" width="30" height="8" rx="4"/><rect x="212" y="134" width="30" height="8" rx="4"/><rect x="212" y="145" width="30" height="8" rx="4"/>
+                    <rect x="258" y="122" width="24" height="7" rx="3.5"/><rect x="258" y="132" width="24" height="7" rx="3.5"/>
+                    <line x1="192" y1="121" x2="212" y2="127"/><line x1="242" y1="132" x2="258" y2="130"/>
+                </g>
+                <!-- Stylized Bacteriophage T4 Silhouette -->
+                <g transform="translate(158 242)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="48,0 82,22 82,66 48,88 14,66 14,22"/>
+                    <polyline points="14,22 48,38 82,22"/>
+                    <line x1="48" y1="0" x2="48" y2="88"/>
+                    <rect x="39" y="88" width="18" height="58" rx="3"/>
+                    <line x1="39" y1="100" x2="57" y2="100"/><line x1="39" y1="112" x2="57" y2="112"/><line x1="39" y1="124" x2="57" y2="124"/><line x1="39" y1="136" x2="57" y2="136"/>
+                    <polyline points="38,146 6,162 2,202"/>
+                    <polyline points="42,146 22,172 20,210"/>
+                    <polyline points="54,146 74,172 76,210"/>
+                    <polyline points="58,146 90,162 94,202"/>
+                </g>
+                <!-- X-Chromosome Pair -->
+                <path d="M298 468 C312 492, 314 510, 304 528 C294 546, 294 560, 308 574 M332 468 C318 492, 316 510, 326 528 C336 546, 336 560, 322 574" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="315" cy="518" r="5" fill="currentColor"/>
+                <circle cx="76" cy="368" r="6" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="56" cy="390" r="3.5" fill="currentColor"/>
+            </svg>
+
+            <!-- 6. Lower-Left: Mitosis Dividing Spindle, Centrosome Asters & DNA Segment -->
+            <svg class="bio-svg bio-svg-soft bio-svg-lower-left" viewBox="0 0 380 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="180" cy="200" rx="126" ry="96" stroke="currentColor" stroke-width="1.65"/>
+                <ellipse cx="180" cy="200" rx="112" ry="82" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6"/>
+                <!-- Centrosome Poles -->
+                <circle cx="90" cy="200" r="8" fill="currentColor"/>
+                <circle cx="270" cy="200" r="8" fill="currentColor"/>
+                <!-- Spindle Fibers -->
+                <path d="M90 200 C138 148, 222 148, 270 200 M90 200 C138 176, 222 176, 270 200 M90 200 L270 200 M90 200 C138 224, 222 224, 270 200 M90 200 C138 252, 222 252, 270 200" stroke="currentColor" stroke-width="1.15"/>
+                <!-- Aligning Chromatids at Metaphase Plate -->
+                <g stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                    <path d="M174 148 L186 164 M186 148 L174 164"/>
+                    <path d="M174 176 L186 192 M186 176 L174 192"/>
+                    <path d="M174 206 L186 222 M186 206 L174 222"/>
+                    <path d="M174 234 L186 250 M186 234 L174 250"/>
+                </g>
+                <!-- Floating Ribosome Granules & Molecular Dots -->
+                <circle cx="62" cy="86" r="10" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="80" cy="96" r="5" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="312" cy="346" r="12" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="288" cy="370" r="5" fill="currentColor"/>
+                <path d="M24 378 C64 344, 104 412, 144 378 C184 344, 224 412, 264 378" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M24 402 C64 436, 104 368, 144 402 C184 436, 224 368, 264 402" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+
+            <!-- 7. Lower-Right: Branching Bronchial Tree / Alveoli, Petri Dish Rings & ECG Wave -->
+            <svg class="bio-svg bio-svg-lower-right" viewBox="0 0 420 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Trachea & Bronchial Alveoli Cluster -->
+                <g transform="translate(110 24)" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="100" y1="0" x2="100" y2="86"/>
+                    <line x1="90" y1="16" x2="110" y2="16"/><line x1="90" y1="30" x2="110" y2="30"/><line x1="90" y1="44" x2="110" y2="44"/><line x1="90" y1="58" x2="110" y2="58"/>
+                    <path d="M100 86 C76 112, 48 128, 30 156"/>
+                    <path d="M100 86 C126 112, 152 128, 174 156"/>
+                    <path d="M58 124 C48 152, 54 176, 46 196"/>
+                    <path d="M142 124 C152 152, 146 176, 156 196"/>
+                    <circle cx="22" cy="164" r="9"/><circle cx="34" cy="172" r="8"/><circle cx="20" cy="180" r="7"/>
+                    <circle cx="44" cy="206" r="9"/><circle cx="58" cy="204" r="8"/>
+                    <circle cx="180" cy="164" r="9"/><circle cx="168" cy="172" r="8"/><circle cx="184" cy="180" r="7"/>
+                    <circle cx="156" cy="206" r="9"/><circle cx="142" cy="204" r="8"/>
+                </g>
+                <!-- Microscope Reticle / Petri Dish -->
+                <circle cx="318" cy="316" r="72" stroke="currentColor" stroke-width="1.35" stroke-dasharray="5 7"/>
+                <circle cx="318" cy="316" r="52" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="304" cy="304" r="9" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="334" cy="328" r="12" stroke="currentColor" stroke-width="1.2"/>
+                <circle cx="326" cy="296" r="5" fill="currentColor"/>
+                <!-- Subtle Pulse Wave near Footer -->
+                <path d="M0 402 L92 402 L106 382 L120 422 L134 344 L150 442 L166 390 L180 402 L274 402 L288 386 L300 418 L314 358 L328 432 L342 394 L356 402 L420 402" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </div>
 
@@ -139,7 +294,7 @@
                                     class="ui-search-input"
                                     type="text"
                                     autocomplete="off"
-                                    placeholder="Search femur, heart, frontal bone, cristae, grana..."
+                                    placeholder="Search heart, brain, skull, femur, neuron, DNA, cristae..."
                                 >
                                 <button type="button" id="btn-clear-home-search" class="ui-search-clear-btn" aria-label="Clear search" hidden>
                                     <span data-icon="close"></span>
@@ -149,20 +304,15 @@
                             <div id="home-search-results" class="ui-search-results" role="listbox" aria-label="Search results"></div>
                         </div>
                         <div class="home-quick-chips" aria-label="Quick anatomy topics">
-                            <span class="quick-chips-label">Popular structures:</span>
+                            <span class="quick-chips-label">Popular models &amp; parts:</span>
+                            <button type="button" class="quick-chip" data-quick-model="human_heart" data-quick-part="Left_ventricle">Heart</button>
+                            <button type="button" class="quick-chip" data-quick-model="human_brain" data-quick-part="Corpus_callosum">Brain</button>
+                            <button type="button" class="quick-chip" data-quick-model="human_skull" data-quick-part="Frontal_bone">Skull</button>
                             <button type="button" class="quick-chip" data-quick-model="human_body" data-quick-part="Femur__R" data-quick-sys="skeleton">Femur</button>
-                            <button type="button" class="quick-chip" data-quick-model="human_body" data-quick-part="Frontal_bone" data-quick-sys="skeleton">Frontal bone</button>
-                            <button type="button" class="quick-chip" data-quick-model="human_body" data-quick-part="Humerus__R" data-quick-sys="skeleton">Humerus</button>
+                            <button type="button" class="quick-chip" data-quick-model="neuron" data-quick-part="Myelin_sheath">Neuron</button>
+                            <button type="button" class="quick-chip" data-quick-model="dna_helix" data-quick-part="Adenine">DNA</button>
                             <button type="button" class="quick-chip" data-quick-model="mitochondrion" data-quick-part="Cristae">Cristae</button>
-                            <button type="button" class="quick-chip" data-quick-model="plastid" data-quick-part="Grana">Grana</button>
                         </div>
-                    </div>
-
-                    <!-- Clean Academic Feature Highlights -->
-                    <div class="home-trust-strip home-reveal" style="--reveal-delay: 130ms;">
-                        <div class="trust-item"><span data-icon="layers"></span><span>Layer-by-layer dissection</span></div>
-                        <div class="trust-item"><span data-icon="cut"></span><span>Cross-section &amp; pull-apart</span></div>
-                        <div class="trust-item"><span data-icon="check"></span><span>100% offline study ready</span></div>
                     </div>
                 </div>
 
@@ -197,12 +347,12 @@
                 </div>
             </section>
 
-            <!-- Section 2: Three Large Interactive 3D Exhibits (from models.json) -->
+            <!-- Section 2: Interactive 3D Exhibits Atlas (from models.json) -->
             <section id="exhibits-section" class="home-exhibits-section" aria-label="Choose a 3D exhibit">
                 <div class="home-section-head">
                     <div>
                         <h2 class="home-section-title">Choose a 3D exhibit</h2>
-                        <p class="home-section-sub">Open a full anatomical or cellular model to inspect individual structures.</p>
+                        <p class="home-section-sub">Open a full human body, focused organ, cell, or molecular model to inspect individual structures.</p>
                     </div>
                     <div class="home-secondary-bar">
                         <button type="button" id="btn-home-quiz" class="ui-btn ui-btn-compact">
@@ -211,6 +361,7 @@
                         </button>
                     </div>
                 </div>
+                <div id="exhibit-filter-bar" class="exhibit-filter-bar" role="tablist" aria-label="Filter 3D exhibits by category"></div>
                 <div id="exhibit-grid" class="exhibit-grid"></div>
             </section>
 
@@ -523,6 +674,6 @@
     <!-- Polite Toast Notification -->
     <div id="app-toast" class="ui-toast" role="status" aria-live="polite"></div>
 
-    <script type="module" src="./assets/js/main.js?v=20261226r19"></script>
+    <script type="module" src="./assets/js/main.js?v=20261226r21"></script>
 </body>
 </html>

@@ -1,0 +1,2049 @@
+{
+  "human_heart": [
+    {
+      "mesh_key": "Anterior_interventricular_artery",
+      "display_name": "Anterior interventricular artery",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Anterior_papillary_muscle_of_right_ventricle",
+      "display_name": "Anterior papillary muscle of right ventricle",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Anterior_semilunar_leaflet_of_pulmonary_valve",
+      "display_name": "Anterior semilunar leaflet of pulmonary valve",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Aortic_arch",
+      "display_name": "Aortic arch",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Ascending_aorta",
+      "display_name": "Ascending aorta",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Bifurcation_of_pulmonary_trunk",
+      "display_name": "Bifurcation of pulmonary trunk",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Brachiocephalic_trunk",
+      "display_name": "Brachiocephalic trunk",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Circumflex_artery_of_heart",
+      "display_name": "Circumflex artery of heart",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Coronary_sinus",
+      "display_name": "Coronary sinus",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Great_cardiac_vein",
+      "display_name": "Great cardiac vein",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Inferior_leaflet_of_right_atrioventricular_valve",
+      "display_name": "Inferior leaflet of right atrioventricular valve",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Inferior_papillary_muscle_of_left_ventricle",
+      "display_name": "Inferior papillary muscle of left ventricle",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Inferior_papillary_muscle_of_right_ventricle",
+      "display_name": "Inferior papillary muscle of right ventricle",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Inferior_vein_of_left_ventricle",
+      "display_name": "Inferior vein of left ventricle",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Inferior_vein_of_left_ventricle_Posterior",
+      "display_name": "Inferior vein of left ventricle (//Posterior '')",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Inferior_vena_cava_thoracic_part",
+      "display_name": "Inferior vena cava (thoracic part)",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Left_atrium",
+      "display_name": "Left atrium",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Left_coronary_artery",
+      "display_name": "Left coronary artery",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Left_coronary_leaflet",
+      "display_name": "Left coronary leaflet",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Left_inferior_pulmonary_vein",
+      "display_name": "Left inferior pulmonary vein",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Left_pulmonary_artery",
+      "display_name": "Left pulmonary artery",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Left_semilunar_leaflet_of_pulmonary_valve",
+      "display_name": "Left semilunar leaflet of pulmonary valve",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Left_superior_pulmonary_vein",
+      "display_name": "Left superior pulmonary vein",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Left_ventricle",
+      "display_name": "Left ventricle",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Middle_cardiac_vein",
+      "display_name": "Middle cardiac vein",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Non-coronary_leaflet",
+      "display_name": "Non-coronary leaflet",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Posterior_leaflet_of_left_atrioventricular_valve",
+      "display_name": "Posterior leaflet of left atrioventricular valve",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Pulmonary_trunk",
+      "display_name": "Pulmonary trunk",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Right_atrium",
+      "display_name": "Right atrium",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Right_coronary_artery",
+      "display_name": "Right coronary artery",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Right_coronary_leaflet",
+      "display_name": "Right coronary leaflet",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Right_inferior_pulmonary_vein",
+      "display_name": "Right inferior pulmonary vein",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Right_inferolateral_branch_of_right_coronary_artery",
+      "display_name": "Right inferolateral branch of right coronary artery",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Right_pulmonary_artery",
+      "display_name": "Right pulmonary artery",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Right_semilunar_leaflet_of_pulmonary_valve",
+      "display_name": "Right semilunar leaflet of pulmonary valve",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Right_superior_pulmonary_vein",
+      "display_name": "Right superior pulmonary vein",
+      "layer_slug": "great_vessels"
+    },
+    {
+      "mesh_key": "Right_ventricle",
+      "display_name": "Right ventricle",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Septal_branches_of_anterior_interventricular_artery",
+      "display_name": "Septal branches of anterior interventricular artery",
+      "layer_slug": "coronary_vessels"
+    },
+    {
+      "mesh_key": "Septal_leaflet_of_right_atrioventricular_valve",
+      "display_name": "Septal leaflet of right atrioventricular valve",
+      "layer_slug": "valves"
+    },
+    {
+      "mesh_key": "Septal_papillary_muscle_of_right_ventricle",
+      "display_name": "Septal papillary muscle of right ventricle",
+      "layer_slug": "chambers"
+    },
+    {
+      "mesh_key": "Superior_vena_cava",
+      "display_name": "Superior vena cava",
+      "layer_slug": "great_vessels"
+    }
+  ],
+  "human_brain": [
+    {
+      "mesh_key": "Posterior_transverse_collateral_sulcus__L",
+      "display_name": "Posterior transverse collateral sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Posterior_transverse_collateral_sulcus__R",
+      "display_name": "Posterior transverse collateral sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Accessory_nucleus_of_oculomotor_nerve__L",
+      "display_name": "Accessory nucleus of oculomotor nerve (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Accessory_nucleus_of_oculomotor_nerve__R",
+      "display_name": "Accessory nucleus of oculomotor nerve (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Amygdaloid_body__L",
+      "display_name": "Amygdaloid body (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Amygdaloid_body__R",
+      "display_name": "Amygdaloid body (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Angular_gyrus__L",
+      "display_name": "Angular gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Angular_gyrus__R",
+      "display_name": "Angular gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Anterior_cochlear_nucleus__L",
+      "display_name": "Anterior cochlear nucleus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Anterior_commissure",
+      "display_name": "Anterior commissure",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Anterior_occipital_sulcus__L",
+      "display_name": "Anterior occipital sulcus* (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Anterior_occipital_sulcus__R",
+      "display_name": "Anterior occipital sulcus* (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Anterior_quadrangular_lobule__L",
+      "display_name": "Anterior quadrangular lobule (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Anterior_quadrangular_lobule__R",
+      "display_name": "Anterior quadrangular lobule (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Aqueduct_of_midbrain",
+      "display_name": "Aqueduct of midbrain",
+      "layer_slug": "ventricles"
+    },
+    {
+      "mesh_key": "Base_of_peduncle__L",
+      "display_name": "Base of peduncle (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Base_of_peduncle__R",
+      "display_name": "Base of peduncle (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Biventral_lobule__L",
+      "display_name": "Biventral lobule (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Biventral_lobule__R",
+      "display_name": "Biventral lobule (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Calcarine_sulcus__L",
+      "display_name": "Calcarine sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Calcarine_sulcus__R",
+      "display_name": "Calcarine sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Caudate_nucleus__L",
+      "display_name": "Caudate nucleus (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Caudate_nucleus__R",
+      "display_name": "Caudate nucleus (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Central_lobule",
+      "display_name": "Central lobule",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Central_sulcus__L",
+      "display_name": "Central sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Central_sulcus__R",
+      "display_name": "Central sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_Posteroventral_part__L",
+      "display_name": "Cingulate gyrus (Posteroventral part*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_Posteroventral_part__R",
+      "display_name": "Cingulate gyrus (Posteroventral part*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_and_sulcus_Middle_anterior_part__L",
+      "display_name": "Cingulate gyrus and sulcus (Middle anterior part) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_and_sulcus_Middle_anterior_part__R",
+      "display_name": "Cingulate gyrus and sulcus (Middle anterior part) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_and_sulcus_Middle_posterior_part__L",
+      "display_name": "Cingulate gyrus and sulcus (Middle posterior part) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_and_sulcus_Middle_posterior_part__R",
+      "display_name": "Cingulate gyrus and sulcus (Middle posterior part) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_and_sulcus_Posterior_dorsal_part__L",
+      "display_name": "Cingulate gyrus and sulcus (Posterior dorsal part) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_gyrus_and_sulcus_Posterior_dorsal_part__R",
+      "display_name": "Cingulate gyrus and sulcus (Posterior dorsal part) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_sulcus_Marginal_part__L",
+      "display_name": "Cingulate sulcus (Marginal part*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cingulate_sulcus_Marginal_part__R",
+      "display_name": "Cingulate sulcus (Marginal part*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Circular_sulcus_of_insula__L",
+      "display_name": "Circular sulcus of insula (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Circular_sulcus_of_insula__R",
+      "display_name": "Circular sulcus of insula (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Collateral_sulcus__L",
+      "display_name": "Collateral sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Collateral_sulcus__R",
+      "display_name": "Collateral sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Corpus_callosum",
+      "display_name": "Corpus callosum",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Culmen",
+      "display_name": "Culmen",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Cuneus__L",
+      "display_name": "Cuneus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Cuneus__R",
+      "display_name": "Cuneus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Declive",
+      "display_name": "Declive",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Flocculus__L",
+      "display_name": "Flocculus (Left)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Flocculus__R",
+      "display_name": "Flocculus (Right)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Folium_of_vermis",
+      "display_name": "Folium of vermis",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Fornix__L",
+      "display_name": "Fornix (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Fornix__R",
+      "display_name": "Fornix (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Fourth_ventricle",
+      "display_name": "Fourth ventricle",
+      "layer_slug": "ventricles"
+    },
+    {
+      "mesh_key": "Globus_pallidus__L",
+      "display_name": "Globus pallidus (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Globus_pallidus__R",
+      "display_name": "Globus pallidus (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Gracile_lobule__L",
+      "display_name": "Gracile lobule (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Gracile_lobule__R",
+      "display_name": "Gracile lobule (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Habenula",
+      "display_name": "Habenula",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Hippocampal_commissure",
+      "display_name": "Hippocampal commissure",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Hippocampus__L",
+      "display_name": "Hippocampus (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Hippocampus__R",
+      "display_name": "Hippocampus (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Inferior_colliculus__L",
+      "display_name": "Inferior colliculus (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Inferior_colliculus__R",
+      "display_name": "Inferior colliculus (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Inferior_frontal_sulcus__L",
+      "display_name": "Inferior frontal sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_frontal_sulcus__R",
+      "display_name": "Inferior frontal sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_occipital_gyrus_and_sulcus__L",
+      "display_name": "Inferior occipital gyrus and sulcus* (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_occipital_gyrus_and_sulcus__R",
+      "display_name": "Inferior occipital gyrus and sulcus* (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_semilunar_lobule__L",
+      "display_name": "Inferior semilunar lobule (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_semilunar_lobule__R",
+      "display_name": "Inferior semilunar lobule (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_temporal_gyrus__L",
+      "display_name": "Inferior temporal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_temporal_gyrus__R",
+      "display_name": "Inferior temporal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_temporal_sulcus__L",
+      "display_name": "Inferior temporal sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Inferior_temporal_sulcus__R",
+      "display_name": "Inferior temporal sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Insula_Subcentral_gyrus_and_ant_and_post_sulci__L",
+      "display_name": "Insula (Subcentral gyrus and ant. and post. sulci*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Insula_Subcentral_gyrus_and_ant_and_post_sulci__R",
+      "display_name": "Insula (Subcentral gyrus and ant. and post. sulci*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Interpeduncular_fossa__L",
+      "display_name": "Interpeduncular fossa (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Interpeduncular_fossa__R",
+      "display_name": "Interpeduncular fossa (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Intraparietal_sulcus__L",
+      "display_name": "Intraparietal sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Intraparietal_sulcus__R",
+      "display_name": "Intraparietal sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lat_Fis-ant-Horizont__L",
+      "display_name": "Lat_Fis-ant-Horizont (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lat_Fis-ant-Horizont__R",
+      "display_name": "Lat_Fis-ant-Horizont (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lat_Fis-ant-Vertical__L",
+      "display_name": "Lat_Fis-ant-Vertical (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lat_Fis-ant-Vertical__R",
+      "display_name": "Lat_Fis-ant-Vertical (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lat_Fis-post__L",
+      "display_name": "Lat_Fis-post (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lat_Fis-post__R",
+      "display_name": "Lat_Fis-post (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lateral_geniculate_body__L",
+      "display_name": "Lateral geniculate body (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lateral_geniculate_body__R",
+      "display_name": "Lateral geniculate body (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lateral_occipital_gyrus_Middle_occipital_gyrus__L",
+      "display_name": "Lateral occipital gyrus (Middle occipital gyrus*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lateral_occipital_gyrus_Middle_occipital_gyrus__R",
+      "display_name": "Lateral occipital gyrus (Middle occipital gyrus*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lateral_occipitotemporal_gyrus__L",
+      "display_name": "Lateral occipitotemporal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lateral_occipitotemporal_gyrus__R",
+      "display_name": "Lateral occipitotemporal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lateral_ventricle__L",
+      "display_name": "Lateral ventricle (Left)",
+      "layer_slug": "ventricles"
+    },
+    {
+      "mesh_key": "Lateral_ventricle__R",
+      "display_name": "Lateral ventricle (Right)",
+      "layer_slug": "ventricles"
+    },
+    {
+      "mesh_key": "Lentiform_nucleus__L",
+      "display_name": "Lentiform nucleus (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Lentiform_nucleus__R",
+      "display_name": "Lentiform nucleus (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Lingual_gyrus__L",
+      "display_name": "Lingual gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lingual_gyrus__R",
+      "display_name": "Lingual gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lingula_of_cerebellum",
+      "display_name": "Lingula of cerebellum",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Lunate_sulcus__L",
+      "display_name": "Lunate sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Lunate_sulcus__R",
+      "display_name": "Lunate sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Mamillary_body__L",
+      "display_name": "Mamillary body (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Mamillary_body__R",
+      "display_name": "Mamillary body (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Medial_geniculate_body__L",
+      "display_name": "Medial geniculate body (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Medial_geniculate_body__R",
+      "display_name": "Medial geniculate body (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Medial_occipitotemporal_gyrus_Parahippocampal__L",
+      "display_name": "Medial occipitotemporal gyrus (Parahippocampal*) (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Medial_occipitotemporal_gyrus_Parahippocampal__R",
+      "display_name": "Medial occipitotemporal gyrus (Parahippocampal*) (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Medulla_oblongata__L",
+      "display_name": "Medulla oblongata (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Midbrain__L",
+      "display_name": "Midbrain (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Midbrain__R",
+      "display_name": "Midbrain (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Middle_frontal_gyrus__L",
+      "display_name": "Middle frontal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Middle_frontal_gyrus__R",
+      "display_name": "Middle frontal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Middle_temporal_gyrus__L",
+      "display_name": "Middle temporal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Middle_temporal_gyrus__R",
+      "display_name": "Middle temporal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Motor_nucleus_of_facial_nerve__L",
+      "display_name": "Motor nucleus of facial nerve (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Motor_nucleus_of_facial_nerve__R",
+      "display_name": "Motor nucleus of facial nerve (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Nodule_of_vermis",
+      "display_name": "Nodule of vermis",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Nucleus_of_abducens_nerve__L",
+      "display_name": "Nucleus of abducens nerve (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Nucleus_of_abducens_nerve__R",
+      "display_name": "Nucleus of abducens nerve (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Nucleus_of_oculomotor_nerve__L",
+      "display_name": "Nucleus of oculomotor nerve (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Nucleus_of_oculomotor_nerve__R",
+      "display_name": "Nucleus of oculomotor nerve (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Occipital_pole__L",
+      "display_name": "Occipital pole (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Occipital_pole__R",
+      "display_name": "Occipital pole (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Occipitotemporal_sulcus_Lateral_part__L",
+      "display_name": "Occipitotemporal sulcus (Lateral part*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Occipitotemporal_sulcus_Lateral_part__R",
+      "display_name": "Occipitotemporal sulcus (Lateral part*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Olfactory_sulcus__L",
+      "display_name": "Olfactory sulcus (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Olfactory_sulcus__R",
+      "display_name": "Olfactory sulcus (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Olive__L",
+      "display_name": "Olive (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Olive__R",
+      "display_name": "Olive (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Opercular_part_of_inferior_frontal_gyrus__L",
+      "display_name": "Opercular part of inferior frontal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Opercular_part_of_inferior_frontal_gyrus__R",
+      "display_name": "Opercular part of inferior frontal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Optic_chiasm__L",
+      "display_name": "Optic chiasm (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Optic_chiasm__R",
+      "display_name": "Optic chiasm (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Optic_tract__L",
+      "display_name": "Optic tract (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Optic_tract__R",
+      "display_name": "Optic tract (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Orbital_gyri_Frontomarginal_gyrus_and_sulcus__L",
+      "display_name": "Orbital gyri (Frontomarginal gyrus and sulcus*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_gyri_Frontomarginal_gyrus_and_sulcus__R",
+      "display_name": "Orbital gyri (Frontomarginal gyrus and sulcus*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_gyri__L",
+      "display_name": "Orbital gyri (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_gyri__R",
+      "display_name": "Orbital gyri (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_part_of__inferior_frontal_gyrus__L",
+      "display_name": "Orbital part of  inferior frontal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_part_of__inferior_frontal_gyrus__R",
+      "display_name": "Orbital part of  inferior frontal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_sulci_H-shaped_orbital_sulci__L",
+      "display_name": "Orbital sulci (H-shaped orbital sulci*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_sulci_H-shaped_orbital_sulci__R",
+      "display_name": "Orbital sulci (H-shaped orbital sulci*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_sulci_Lateral_Orbital_sulcus__L",
+      "display_name": "Orbital sulci (Lateral Orbital sulcus*) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Orbital_sulci_Lateral_Orbital_sulcus__R",
+      "display_name": "Orbital sulci (Lateral Orbital sulcus*) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Paracentral_gyrus_and_sulcus__L",
+      "display_name": "Paracentral gyrus and sulcus* (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Paracentral_gyrus_and_sulcus__R",
+      "display_name": "Paracentral gyrus and sulcus* (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Paracentral_sulcus__L",
+      "display_name": "Paracentral sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Paracentral_sulcus__R",
+      "display_name": "Paracentral sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Parieto-occipital_sulcus__L",
+      "display_name": "Parieto-occipital sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Parieto-occipital_sulcus__R",
+      "display_name": "Parieto-occipital sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Peduncle_of_flocculus__L",
+      "display_name": "Peduncle of flocculus (Left)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Peduncle_of_flocculus__R",
+      "display_name": "Peduncle of flocculus (Right)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Pons__L",
+      "display_name": "Pons (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Pons__R",
+      "display_name": "Pons (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Postcentral_gyrus__L",
+      "display_name": "Postcentral gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Postcentral_gyrus__R",
+      "display_name": "Postcentral gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Postcentral_sulcus__L",
+      "display_name": "Postcentral sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Postcentral_sulcus__R",
+      "display_name": "Postcentral sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Posterior_commissure",
+      "display_name": "Posterior commissure",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Posterior_quadrangular_lobule__L",
+      "display_name": "Posterior quadrangular lobule (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Posterior_quadrangular_lobule__R",
+      "display_name": "Posterior quadrangular lobule (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precentral_gyrus__L",
+      "display_name": "Precentral gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precentral_gyrus__R",
+      "display_name": "Precentral gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precentral_sulcus_Superior_part__L",
+      "display_name": "Precentral sulcus (Superior part)* (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precentral_sulcus_Superior_part__R",
+      "display_name": "Precentral sulcus (Superior part)* (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precentral_sulcus_inferior_part__L",
+      "display_name": "Precentral sulcus (inferior part)* (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precentral_sulcus_inferior_part__R",
+      "display_name": "Precentral sulcus (inferior part)* (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precuneus__L",
+      "display_name": "Precuneus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Precuneus__R",
+      "display_name": "Precuneus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Putamen__L",
+      "display_name": "Putamen (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Putamen__R",
+      "display_name": "Putamen (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Pyramid_of_medulla_oblongata__L",
+      "display_name": "Pyramid of medulla oblongata (Left)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Pyramid_of_medulla_oblongata__R",
+      "display_name": "Pyramid of medulla oblongata (Right)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Pyramis_of_vermis",
+      "display_name": "Pyramis of vermis",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Red_nucleus__L",
+      "display_name": "Red nucleus (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Red_nucleus__R",
+      "display_name": "Red nucleus (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Septal_nuclei",
+      "display_name": "Septal nuclei",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Septum_pellucidum",
+      "display_name": "Septum pellucidum",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Straight_gyrus_Gyrus_rectus__L",
+      "display_name": "Straight gyrus (Gyrus rectus) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Straight_gyrus_Gyrus_rectus__R",
+      "display_name": "Straight gyrus (Gyrus rectus) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Stria_medullaris_thalami__L",
+      "display_name": "Stria medullaris thalami (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Stria_medullaris_thalami__R",
+      "display_name": "Stria medullaris thalami (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Stria_terminalis__L",
+      "display_name": "Stria terminalis (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Stria_terminalis__R",
+      "display_name": "Stria terminalis (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Subparietal_sulcus__L",
+      "display_name": "Subparietal sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Subparietal_sulcus__R",
+      "display_name": "Subparietal sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Sulcus_interm_prim-Jensen__L",
+      "display_name": "Sulcus interm_prim-Jensen (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Sulcus_interm_prim-Jensen__R",
+      "display_name": "Sulcus interm_prim-Jensen (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_cerebellar_peduncle__L",
+      "display_name": "Superior cerebellar peduncle (Left)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Superior_cerebellar_peduncle__R",
+      "display_name": "Superior cerebellar peduncle (Right)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Superior_colliculus__L",
+      "display_name": "Superior colliculus (Left)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Superior_colliculus__R",
+      "display_name": "Superior colliculus (Right)",
+      "layer_slug": "brainstem"
+    },
+    {
+      "mesh_key": "Superior_frontal_gyrus__L",
+      "display_name": "Superior frontal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_frontal_gyrus__R",
+      "display_name": "Superior frontal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_frontal_sulcus__L",
+      "display_name": "Superior frontal sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_frontal_sulcus__R",
+      "display_name": "Superior frontal sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_occipital_gyri__L",
+      "display_name": "Superior occipital gyri (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_occipital_gyri__R",
+      "display_name": "Superior occipital gyri (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_parietal_lobule__L",
+      "display_name": "Superior parietal lobule (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_parietal_lobule__R",
+      "display_name": "Superior parietal lobule (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_salivatory_nucleus__L",
+      "display_name": "Superior salivatory nucleus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_salivatory_nucleus__R",
+      "display_name": "Superior salivatory nucleus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_semilunar_lobule__L",
+      "display_name": "Superior semilunar lobule (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_semilunar_lobule__R",
+      "display_name": "Superior semilunar lobule (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_temporal_gyrus_Lateral_part__L",
+      "display_name": "Superior temporal gyrus (Lateral part) (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_temporal_gyrus_Lateral_part__R",
+      "display_name": "Superior temporal gyrus (Lateral part) (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_temporal_sulcus__L",
+      "display_name": "Superior temporal sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Superior_temporal_sulcus__R",
+      "display_name": "Superior temporal sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Supramarginal_gyrus__L",
+      "display_name": "Supramarginal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Supramarginal_gyrus__R",
+      "display_name": "Supramarginal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Temporal_plane__L",
+      "display_name": "Temporal plane (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Temporal_plane__R",
+      "display_name": "Temporal plane (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Temporal_pole__L",
+      "display_name": "Temporal pole (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Temporal_pole__R",
+      "display_name": "Temporal pole (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Thalamus__L",
+      "display_name": "Thalamus (Left)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Thalamus__R",
+      "display_name": "Thalamus (Right)",
+      "layer_slug": "deep_structures"
+    },
+    {
+      "mesh_key": "Third_ventricle",
+      "display_name": "Third ventricle",
+      "layer_slug": "ventricles"
+    },
+    {
+      "mesh_key": "Tonsil_of_cerebellum__L",
+      "display_name": "Tonsil of cerebellum (Left)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Tonsil_of_cerebellum__R",
+      "display_name": "Tonsil of cerebellum (Right)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Transverse_frontopolar_gyrus_and_sulcus__L",
+      "display_name": "Transverse frontopolar gyrus and sulcus* (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Transverse_frontopolar_gyrus_and_sulcus__R",
+      "display_name": "Transverse frontopolar gyrus and sulcus* (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Transverse_occipital_sulcus__L",
+      "display_name": "Transverse occipital sulcus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Transverse_occipital_sulcus__R",
+      "display_name": "Transverse occipital sulcus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Transverse_temporal_gyri__L",
+      "display_name": "Transverse temporal gyri (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Transverse_temporal_gyri__R",
+      "display_name": "Transverse temporal gyri (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Triangular_part_of_inferior_frontal_gyrus__L",
+      "display_name": "Triangular part of inferior frontal gyrus (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Triangular_part_of_inferior_frontal_gyrus__R",
+      "display_name": "Triangular part of inferior frontal gyrus (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Tuber_of_vermis",
+      "display_name": "Tuber of vermis",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Uvula_of_vermis",
+      "display_name": "Uvula of vermis",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Vestibular_nuclei__L",
+      "display_name": "Vestibular nuclei (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Vestibular_nuclei__R",
+      "display_name": "Vestibular nuclei (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "White_matter_of_telencephalon__L",
+      "display_name": "White matter of telencephalon (Left)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "White_matter_of_telencephalon__R",
+      "display_name": "White matter of telencephalon (Right)",
+      "layer_slug": "cerebrum"
+    },
+    {
+      "mesh_key": "Wing_of_central_lobule__L",
+      "display_name": "Wing of central lobule (Left)",
+      "layer_slug": "cerebellum"
+    },
+    {
+      "mesh_key": "Wing_of_central_lobule__R",
+      "display_name": "Wing of central lobule (Right)",
+      "layer_slug": "cerebellum"
+    }
+  ],
+  "human_skull": [
+    {
+      "mesh_key": "Ethmoid_bone",
+      "display_name": "Ethmoid bone",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Frontal_bone",
+      "display_name": "Frontal bone",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Hyoid_bone",
+      "display_name": "Hyoid bone",
+      "layer_slug": "mandible"
+    },
+    {
+      "mesh_key": "Incus__L",
+      "display_name": "Incus (Left)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Incus__R",
+      "display_name": "Incus (Right)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Inferior_nasal_concha_bone__L",
+      "display_name": "Inferior nasal concha bone (Left)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Inferior_nasal_concha_bone__R",
+      "display_name": "Inferior nasal concha bone (Right)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Lacrimal_bone__L",
+      "display_name": "Lacrimal bone (Left)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Lacrimal_bone__R",
+      "display_name": "Lacrimal bone (Right)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Lateral_process_of_nasal_septal_cartilage__L",
+      "display_name": "Lateral process of nasal septal cartilage (Left)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Lateral_process_of_nasal_septal_cartilage__R",
+      "display_name": "Lateral process of nasal septal cartilage (Right)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Lower_canine__L",
+      "display_name": "Lower canine (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_canine__R",
+      "display_name": "Lower canine (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_first_molar_tooth__L",
+      "display_name": "Lower first molar tooth (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_first_molar_tooth__R",
+      "display_name": "Lower first molar tooth (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_first_premolar__L",
+      "display_name": "Lower first premolar (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_first_premolar__R",
+      "display_name": "Lower first premolar (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_lateral_incisor__L",
+      "display_name": "Lower lateral incisor (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_lateral_incisor__R",
+      "display_name": "Lower lateral incisor (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_medial_incisor__L",
+      "display_name": "Lower medial incisor (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_medial_incisor__R",
+      "display_name": "Lower medial incisor (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_second_molar_tooth__L",
+      "display_name": "Lower second molar tooth (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_second_molar_tooth__R",
+      "display_name": "Lower second molar tooth (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_second_premolar__L",
+      "display_name": "Lower second premolar (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Lower_second_premolar__R",
+      "display_name": "Lower second premolar (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Major_alar_cartilage__L",
+      "display_name": "Major alar cartilage (Left)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Major_alar_cartilage__R",
+      "display_name": "Major alar cartilage (Right)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Malleus__L",
+      "display_name": "Malleus (Left)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Malleus__R",
+      "display_name": "Malleus (Right)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Mandible",
+      "display_name": "Mandible",
+      "layer_slug": "mandible"
+    },
+    {
+      "mesh_key": "Maxilla__L",
+      "display_name": "Maxilla (Left)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Maxilla__R",
+      "display_name": "Maxilla (Right)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Nasal_bone__L",
+      "display_name": "Nasal bone (Left)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Nasal_bone__R",
+      "display_name": "Nasal bone (Right)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Nasal_septal_cartilage",
+      "display_name": "Nasal septal cartilage",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Occipital_bone",
+      "display_name": "Occipital bone",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Palatine_bone__L",
+      "display_name": "Palatine bone (Left)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Palatine_bone__R",
+      "display_name": "Palatine bone (Right)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Parietal_bone__L",
+      "display_name": "Parietal bone (Left)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Parietal_bone__R",
+      "display_name": "Parietal bone (Right)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Sinus_of_frontal_bone",
+      "display_name": "Sinus of frontal bone",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Sinus_of_sphenoid_bone",
+      "display_name": "Sinus of sphenoid bone",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Sphenoid_bone",
+      "display_name": "Sphenoid bone",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Stapes__L",
+      "display_name": "Stapes (Left)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Stapes__R",
+      "display_name": "Stapes (Right)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Temporal_bone__L",
+      "display_name": "Temporal bone (Left)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Temporal_bone__R",
+      "display_name": "Temporal bone (Right)",
+      "layer_slug": "neurocranium"
+    },
+    {
+      "mesh_key": "Upper_canine__L",
+      "display_name": "Upper canine (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_canine__R",
+      "display_name": "Upper canine (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_first_molar_tooth__L",
+      "display_name": "Upper first molar tooth (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_first_molar_tooth__R",
+      "display_name": "Upper first molar tooth (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_first_premolar__L",
+      "display_name": "Upper first premolar (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_first_premolar__R",
+      "display_name": "Upper first premolar (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_lateral_incisor__L",
+      "display_name": "Upper lateral incisor (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_lateral_incisor__R",
+      "display_name": "Upper lateral incisor (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_medial_incisor__L",
+      "display_name": "Upper medial incisor (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_medial_incisor__R",
+      "display_name": "Upper medial incisor (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_second_molar_tooth__L",
+      "display_name": "Upper second molar tooth (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_second_molar_tooth__R",
+      "display_name": "Upper second molar tooth (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_second_premolar__L",
+      "display_name": "Upper second premolar (Left)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Upper_second_premolar__R",
+      "display_name": "Upper second premolar (Right)",
+      "layer_slug": "teeth"
+    },
+    {
+      "mesh_key": "Vomer",
+      "display_name": "Vomer",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Zygomatic_bone__L",
+      "display_name": "Zygomatic bone (Left)",
+      "layer_slug": "facial_bones"
+    },
+    {
+      "mesh_key": "Zygomatic_bone__R",
+      "display_name": "Zygomatic bone (Right)",
+      "layer_slug": "facial_bones"
+    }
+  ],
+  "human_eye": [
+    {
+      "mesh_key": "Cornea__R",
+      "display_name": "Cornea (Right)",
+      "layer_slug": "outer_coat"
+    },
+    {
+      "mesh_key": "Iris__R",
+      "display_name": "Iris (Right)",
+      "layer_slug": "iris_lens"
+    },
+    {
+      "mesh_key": "Lacrimal_gland__R",
+      "display_name": "Lacrimal gland (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Lens__R",
+      "display_name": "Lens (Right)",
+      "layer_slug": "iris_lens"
+    },
+    {
+      "mesh_key": "Optic_nerve_II__R",
+      "display_name": "Optic nerve (II) (Right)",
+      "layer_slug": "optic_nerve"
+    },
+    {
+      "mesh_key": "Posterior_segment_of_eyeball__R",
+      "display_name": "Posterior segment of eyeball (Right)",
+      "layer_slug": "retina_vitreous"
+    },
+    {
+      "mesh_key": "Retina__R",
+      "display_name": "Retina (Right)",
+      "layer_slug": "retina_vitreous"
+    },
+    {
+      "mesh_key": "Sclera__R",
+      "display_name": "Sclera (Right)",
+      "layer_slug": "outer_coat"
+    },
+    {
+      "mesh_key": "Suspensory_ligament_of_eyeball__R",
+      "display_name": "Suspensory ligament of eyeball (Right)",
+      "layer_slug": "iris_lens"
+    },
+    {
+      "mesh_key": "Vitreous_body__R",
+      "display_name": "Vitreous body (Right)",
+      "layer_slug": "retina_vitreous"
+    },
+    {
+      "mesh_key": "Inferior_oblique_muscle__R",
+      "display_name": "Inferior oblique muscle (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Inferior_rectus_muscle__R",
+      "display_name": "Inferior rectus muscle (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Lateral_rectus_muscle__R",
+      "display_name": "Lateral rectus muscle (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Levator_palpebrae_superioris__R",
+      "display_name": "Levator palpebrae superioris (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Medial_rectus_muscle__R",
+      "display_name": "Medial rectus muscle (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Superior_oblique_muscle__R",
+      "display_name": "Superior oblique muscle (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Superior_rectus_muscle__R",
+      "display_name": "Superior rectus muscle (Right)",
+      "layer_slug": "eye_muscles"
+    },
+    {
+      "mesh_key": "Trochlea_of_superior_oblique_muscle__R",
+      "display_name": "Trochlea of superior oblique muscle (Right)",
+      "layer_slug": "eye_muscles"
+    }
+  ],
+  "human_ear": [
+    {
+      "mesh_key": "Incus__R",
+      "display_name": "Incus (Right)",
+      "layer_slug": "ossicles"
+    },
+    {
+      "mesh_key": "Malleus__R",
+      "display_name": "Malleus (Right)",
+      "layer_slug": "ossicles"
+    },
+    {
+      "mesh_key": "Stapes__R",
+      "display_name": "Stapes (Right)",
+      "layer_slug": "ossicles"
+    },
+    {
+      "mesh_key": "Auditory_tube__R",
+      "display_name": "Auditory tube (Right)",
+      "layer_slug": "eardrum_tube"
+    },
+    {
+      "mesh_key": "Cochlea__R",
+      "display_name": "Cochlea (Right)",
+      "layer_slug": "inner_ear"
+    },
+    {
+      "mesh_key": "Tympanic_membrane__R",
+      "display_name": "Tympanic membrane (Right)",
+      "layer_slug": "eardrum_tube"
+    },
+    {
+      "mesh_key": "Vestibular_nerve__R",
+      "display_name": "Vestibular nerve (Right)",
+      "layer_slug": "inner_ear"
+    },
+    {
+      "mesh_key": "Vestibule__R",
+      "display_name": "Vestibule (Right)",
+      "layer_slug": "inner_ear"
+    },
+    {
+      "mesh_key": "Vestibulocochlear_nerve_VIII__R",
+      "display_name": "Vestibulocochlear nerve (VIII) (Right)",
+      "layer_slug": "inner_ear"
+    }
+  ],
+  "human_lungs": [
+    {
+      "mesh_key": "Arytenoid_cartilage__L",
+      "display_name": "Arytenoid cartilage (Left)",
+      "layer_slug": "larynx"
+    },
+    {
+      "mesh_key": "Arytenoid_cartilage__R",
+      "display_name": "Arytenoid cartilage (Right)",
+      "layer_slug": "larynx"
+    },
+    {
+      "mesh_key": "Corniculate_cartilage__L",
+      "display_name": "Corniculate cartilage (Left)",
+      "layer_slug": "larynx"
+    },
+    {
+      "mesh_key": "Corniculate_cartilage__R",
+      "display_name": "Corniculate cartilage (Right)",
+      "layer_slug": "larynx"
+    },
+    {
+      "mesh_key": "Cricoid_cartilage",
+      "display_name": "Cricoid cartilage",
+      "layer_slug": "larynx"
+    },
+    {
+      "mesh_key": "Hyoid_bone",
+      "display_name": "Hyoid bone",
+      "layer_slug": "larynx"
+    },
+    {
+      "mesh_key": "Thyroid_cartilage",
+      "display_name": "Thyroid cartilage",
+      "layer_slug": "larynx"
+    },
+    {
+      "mesh_key": "Anteromedial_basal_segmental_bronchus_of_left_lung",
+      "display_name": "Anteromedial basal segmental bronchus of left lung",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Anterior_basal_segmental_bronchus_of_left_lung_BVIII",
+      "display_name": "Anterior basal segmental bronchus of left lung (BVIII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Anterior_basal_segmental_bronchus_of_right_lung_BVIII",
+      "display_name": "Anterior basal segmental bronchus of right lung (BVIII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Anterior_segmental_bronchus_of_left_lung_BIII",
+      "display_name": "Anterior segmental bronchus of left lung (BIII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Anterior_segmental_bronchus_of_right_lung_BIII",
+      "display_name": "Anterior segmental bronchus of right lung (BIII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Apical_segmental_bronchus_of_right_lung_BI",
+      "display_name": "Apical segmental bronchus of right lung (BI)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Apicoposterior_segmental_bronchus_of_left_lung_BIBII",
+      "display_name": "Apicoposterior segmental bronchus of left lung (BI+BII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Inferior_lingular_segmental_bronchus_of_left_lung_BV",
+      "display_name": "Inferior lingular segmental bronchus of left lung (BV)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Inferior_lobe_of_left_lung",
+      "display_name": "Inferior lobe of left lung",
+      "layer_slug": "left_lung"
+    },
+    {
+      "mesh_key": "Inferior_lobe_of_right_lung",
+      "display_name": "Inferior lobe of right lung",
+      "layer_slug": "right_lung"
+    },
+    {
+      "mesh_key": "Intermediate_bronchus__R",
+      "display_name": "Intermediate bronchus (Right)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Lateral_basal_segmental_bronchus_of_left_lung_BIX",
+      "display_name": "Lateral basal segmental bronchus of left lung (BIX)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Lateral_basal_segmental_bronchus_of_right_lung_BIX",
+      "display_name": "Lateral basal segmental bronchus of right lung (BIX)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Lateral_segmental_bronchus_of_right_lung_BIV",
+      "display_name": "Lateral segmental bronchus of right lung (BIV)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Left_inferior_lobar_bronchus",
+      "display_name": "Left inferior lobar bronchus",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Left_main_bronchus",
+      "display_name": "Left main bronchus",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Left_superior_lobar_bronchus",
+      "display_name": "Left superior lobar bronchus",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Medial_basal_segmental_bronchus_of_left_lung_BVII",
+      "display_name": "Medial basal segmental bronchus of left lung (BVII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Medial_basal_segmental_bronchus_of_right_lung_BVII",
+      "display_name": "Medial basal segmental bronchus of right lung (BVII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Medial_segmental_bronchus_of_right_lung_BV",
+      "display_name": "Medial segmental bronchus of right lung (BV)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Middle_lobar_bronchus__R",
+      "display_name": "Middle lobar bronchus (Right)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Middle_lobe_of_right_lung",
+      "display_name": "Middle lobe of right lung",
+      "layer_slug": "right_lung"
+    },
+    {
+      "mesh_key": "Pleura",
+      "display_name": "Pleura",
+      "layer_slug": "pleura"
+    },
+    {
+      "mesh_key": "Posterior_basal_segmental_bronchus_of_left_lung_BX",
+      "display_name": "Posterior basal segmental bronchus of left lung (BX)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Posterior_basal_segmental_bronchus_of_right_lung_BX",
+      "display_name": "Posterior basal segmental bronchus of right lung (BX)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Posterior_segmental_bronchus_of_right_lung_BII",
+      "display_name": "Posterior segmental bronchus of right lung (BII)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Right_inferior_lobar_bronchus",
+      "display_name": "Right inferior lobar bronchus",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Right_main_bronchus",
+      "display_name": "Right main bronchus",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Right_superior_lobar_bronchus",
+      "display_name": "Right superior lobar bronchus",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Superior_lingular_segmental_bronchus_of_left_lung_BIV",
+      "display_name": "Superior lingular segmental bronchus of left lung (BIV)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Superior_lobe_of_left_lung",
+      "display_name": "Superior lobe of left lung",
+      "layer_slug": "left_lung"
+    },
+    {
+      "mesh_key": "Superior_lobe_of_right_lung",
+      "display_name": "Superior lobe of right lung",
+      "layer_slug": "right_lung"
+    },
+    {
+      "mesh_key": "Superior_segmental_bronchus_of_left_lung_BVI",
+      "display_name": "Superior segmental bronchus of left lung (BVI)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Superior_segmental_bronchus_of_right_lung_BVI",
+      "display_name": "Superior segmental bronchus of right lung (BVI)",
+      "layer_slug": "trachea_bronchi"
+    },
+    {
+      "mesh_key": "Trachea",
+      "display_name": "Trachea",
+      "layer_slug": "trachea_bronchi"
+    }
+  ]
+}

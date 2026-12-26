@@ -11,8 +11,8 @@
  *   thin top page-change bar, failure message + Retry, and localhost-only ?slow=1 verification mode.
  */
 
-import { AnatomyViewer, formatReadableMeshName } from './viewer.js?v=20261226r19';
-import { SmartLabelManager } from './labels.js?v=20261226r14';
+import { AnatomyViewer, formatReadableMeshName } from './viewer.js?v=20261226r21';
+import { SmartLabelManager } from './labels.js?v=20261226r20';
 import { AnatomyApiClient, isSlowMode, isFailMode, maybeSlowDelay } from './api.js?v=20261226r11';
 import { JourneyController } from './journeys.js?v=20261226r11';
 import { QuizController } from './quiz.js?v=20261226r11';
@@ -89,6 +89,7 @@ class AnatomeXRedesignApp {
         this.models = [];
         this.modelsById = new Map();
         this.currentModel = null;
+        this.activeHomeCategory = 'all';
 
         this.modelsLoading = true;
         this.catalogLoading = true;
@@ -187,7 +188,7 @@ class AnatomeXRedesignApp {
         if (isFailMode() && !new URLSearchParams(window.location.search).get('model')) {
             throw new Error('Could not load the exhibit catalog right now.');
         }
-        const res = await fetch('./models.json?v=20261226r11');
+        const res = await fetch('./models.json?v=20261226r20');
         if (!res.ok) throw new Error('Could not load the exhibit catalog right now.');
         const data = await res.json();
         this.models = Array.isArray(data.models) ? data.models : [];
@@ -269,22 +270,55 @@ class AnatomeXRedesignApp {
     }
 
     _renderHomeExhibits() {
+        const filterBar = document.getElementById('exhibit-filter-bar');
+        const categories = [
+            { id: 'all', label: 'All exhibits' },
+            { id: 'anatomy', label: 'Human anatomy' },
+            { id: 'cell', label: 'Cells & organelles' },
+            { id: 'molecular', label: 'DNA & viruses' }
+        ];
+        if (filterBar) {
+            filterBar.innerHTML = categories.map((cat) => {
+                const count = cat.id === 'all'
+                    ? this.models.length
+                    : this.models.filter((m) => (m.category || 'anatomy') === cat.id).length;
+                const isSel = this.activeHomeCategory === cat.id;
+                return `
+                    <button type="button" role="tab" aria-selected="${isSel ? 'true' : 'false'}" class="exhibit-filter-pill ${isSel ? 'is-selected' : ''}" data-filter-cat="${esc(cat.id)}">
+                        <span>${esc(cat.label)}</span>
+                        <span class="exhibit-filter-count">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            filterBar.querySelectorAll('[data-filter-cat]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    this.activeHomeCategory = btn.dataset.filterCat;
+                    this._renderHomeExhibits();
+                });
+            });
+        }
+
+        const visibleModels = this.activeHomeCategory === 'all'
+            ? this.models
+            : this.models.filter((m) => (m.category || 'anatomy') === this.activeHomeCategory);
+
         const grid = document.getElementById('exhibit-grid');
-        grid.innerHTML = this.models.map((m, idx) => {
-            const plateNum = String(idx + 1).padStart(2, '0');
+        grid.innerHTML = visibleModels.map((m, idx) => {
+            const plateNum = String(this.models.indexOf(m) + 1).padStart(2, '0');
             const layerCount = Array.isArray(m.layers) ? m.layers.length : 0;
-            const unitLabel = m.id === 'human_body' ? 'body systems' : 'cell structures';
+            const unitLabel = m.unitLabel || (m.id === 'human_body' ? 'body systems' : (m.category === 'anatomy' ? 'organ layers' : 'parts'));
             return `
             <button type="button" class="exhibit-choice" style="--card-idx: ${idx};" data-open-model="${esc(m.id)}">
                 <div class="exhibit-stage is-img-loading">
                     <span class="exhibit-floor-shadow" aria-hidden="true"></span>
-                    <img class="exhibit-render" src="${esc(m.render)}?v=20261226r11" alt="3D render of ${esc(m.name)}" loading="eager">
+                    <img class="exhibit-render" src="${esc(m.render)}?v=20261226r20" alt="3D render of ${esc(m.name)}" loading="lazy">
                 </div>
                 <div class="exhibit-placard">
                     <div class="exhibit-meta-row">
                         <span class="exhibit-index">${plateNum}</span>
                         <span>&middot;</span>
-                        <span>${layerCount} ${unitLabel}</span>
+                        <span>${layerCount} ${esc(unitLabel)}</span>
                     </div>
                     <div class="exhibit-title-row">
                         <h2 class="exhibit-title">${esc(m.name)}</h2>
@@ -307,11 +341,12 @@ class AnatomeXRedesignApp {
                 const modelId = chip.dataset.quickModel;
                 const partKey = chip.dataset.quickPart;
                 const sysHint = chip.dataset.quickSys || null;
+                const modelObj = this.modelsById.get(modelId);
                 this._addSearchHistory({
                     modelId,
                     meshKey: partKey,
                     displayName: chip.textContent.trim(),
-                    contextLabel: modelId === 'human_body' ? 'Bones' : (modelId === 'mitochondrion' ? 'Mitochondrion' : 'Plastid'),
+                    contextLabel: modelObj ? modelObj.name : 'Anatomy',
                     systemSlug: sysHint || partKey
                 });
                 await this.openExhibit(modelId);
@@ -899,9 +934,11 @@ class AnatomeXRedesignApp {
         const isPhone = window.innerWidth <= 900;
         const wasAlreadyOpen = isPhone ? (this.phoneSheetKind === 'info') : this.pcInfoOpen;
 
-        const sysSlug = this.currentModel.singleGlb ? entry.meshKey : entry.systemSlug;
+        const sysSlug = this.currentModel.singleGlb
+            ? (this.viewer?._resolveMeshLayerKey?.(entry.meshKey) || entry.meshKey)
+            : entry.systemSlug;
         const sysName = this.currentModel.singleGlb
-            ? this.currentModel.name
+            ? (this.currentModel.meshGroups ? this._resolveLayerFriendlyName(sysSlug) : this.currentModel.name)
             : this._resolveLayerFriendlyName(entry.systemSlug);
         const sysColor = this._resolveLayerColorToken(sysSlug);
 
@@ -933,9 +970,10 @@ class AnatomeXRedesignApp {
             ? this._ensurePhoneInfoWrap()
             : document.getElementById('pc-info-content');
 
-        // Look up cached record
-        let record = (this.currentModel && this.currentModel.parts && this.currentModel.parts[entry.meshKey]) || this.dbStructureMap.get(entry.meshKey);
-        const needsNetworkFetch = (!record && !this.api.isOffline && this.currentModel.id === 'human_body') || isSlowMode();
+        // Look up cached record (supports both model.parts and MySQL TA2/OpenStax anatomy DB for Human Body & all 6 Z-Anatomy organs!)
+        const useDb = Boolean(this.currentModel && (this.currentModel.id === 'human_body' || this.currentModel.useAnatomyDb));
+        let record = (this.currentModel && this.currentModel.parts && this.currentModel.parts[entry.meshKey]) || (useDb ? this.dbStructureMap.get(entry.meshKey) : null);
+        const needsNetworkFetch = (!record && !this.api.isOffline && useDb) || isSlowMode();
 
         if (!wasAlreadyOpen) {
             // Rule 8: Open panel at once with a skeleton (and zero heavy DOM build during the opening slide — Rule 12)
@@ -944,7 +982,7 @@ class AnatomeXRedesignApp {
 
             const minSlideSkeletonWait = waitMs(this.viewer?.reducedMotion ? 60 : 200);
             if (needsNetworkFetch) {
-                if (!record && !this.api.isOffline && this.currentModel.id === 'human_body') {
+                if (!record && !this.api.isOffline && useDb) {
                     try {
                         const [res] = await Promise.all([this.api.fetchStructure(entry.meshKey), minSlideSkeletonWait]);
                         if (res && res.structure) {
@@ -967,7 +1005,7 @@ class AnatomeXRedesignApp {
             if (needsNetworkFetch) {
                 contentWrap.innerHTML = buildInfoSkeletonHtml();
                 contentWrap.classList.remove('is-crossfading');
-                if (!record && !this.api.isOffline && this.currentModel.id === 'human_body') {
+                if (!record && !this.api.isOffline && useDb) {
                     try {
                         const res = await this.api.fetchStructure(entry.meshKey);
                         if (res && res.structure) {
@@ -1447,12 +1485,35 @@ class AnatomeXRedesignApp {
         if (!q) return [];
 
         const results = [];
+        const seen = new Set();
 
         for (const m of this.models) {
             if (modelFilterId && m.id !== modelFilterId) continue;
+
+            // Allow searching directly by 3D model / exhibit name on Home (e.g. "Heart", "DNA", "Neuron", "Skull")
+            if (!modelFilterId && (m.name.toLowerCase().includes(q) || (m.subtitle || '').toLowerCase().includes(q))) {
+                const modelKey = `${m.id}::__MODEL__`;
+                if (!seen.has(modelKey)) {
+                    seen.add(modelKey);
+                    const nameLower = m.name.toLowerCase();
+                    const rankVal = nameLower.startsWith(q) ? -3 : (nameLower.includes(q) ? -2 : 0);
+                    results.push({
+                        modelId: m.id,
+                        meshKey: '__MODEL__',
+                        displayName: m.name,
+                        contextLabel: '3D Exhibit',
+                        systemSlug: m.layers?.[0]?.slug || 'skeleton',
+                        rank: rankVal
+                    });
+                }
+            }
+
             if (m.parts) {
                 for (const [mk, rec] of Object.entries(m.parts)) {
                     if (rec.display_name.toLowerCase().includes(q)) {
+                        const k = `${m.id}::${mk}`;
+                        if (seen.has(k)) continue;
+                        seen.add(k);
                         results.push({
                             modelId: m.id,
                             meshKey: mk,
@@ -1461,6 +1522,30 @@ class AnatomeXRedesignApp {
                             systemSlug: m.singleGlb || mk,
                             rank: rec.display_name.toLowerCase().startsWith(q) ? 0 : 1
                         });
+                    }
+                }
+            }
+
+            // Search grouped Z-Anatomy organ meshes when browsing inside that organ OR from Home
+            if (m.meshGroups && typeof m.meshGroups === 'object') {
+                for (const [layerSlug, meshKeys] of Object.entries(m.meshGroups)) {
+                    if (!Array.isArray(meshKeys)) continue;
+                    for (const mk of meshKeys) {
+                        const dbRec = this.dbStructureMap.get(mk);
+                        const dn = (dbRec && dbRec.display_name) || formatReadableMeshName(mk);
+                        if (dn.toLowerCase().includes(q)) {
+                            const k = `${m.id}::${mk}`;
+                            if (seen.has(k)) continue;
+                            seen.add(k);
+                            results.push({
+                                modelId: m.id,
+                                meshKey: mk,
+                                displayName: dn,
+                                contextLabel: m.name,
+                                systemSlug: layerSlug,
+                                rank: dn.toLowerCase().startsWith(q) ? 0 : 1
+                            });
+                        }
                     }
                 }
             }
@@ -1480,7 +1565,7 @@ class AnatomeXRedesignApp {
                         systemSlug: st.system_slug,
                         rank: dn.toLowerCase().startsWith(q) ? 0 : 1
                     });
-                    if (results.length >= 45) break;
+                    if (results.length >= 60) break;
                 }
             }
             if (this.viewer && this.currentModel?.id === 'human_body') {
@@ -1552,14 +1637,44 @@ class AnatomeXRedesignApp {
     }
 
     _getSuggestedSearchItems(modelFilterId = null) {
+        if (modelFilterId && this.modelsById.has(modelFilterId)) {
+            const m = this.modelsById.get(modelFilterId);
+            if (m.parts && Object.keys(m.parts).length > 0) {
+                return Object.entries(m.parts).slice(0, 6).map(([mk, rec]) => ({
+                    modelId: m.id,
+                    meshKey: mk,
+                    displayName: rec.display_name,
+                    contextLabel: m.name,
+                    systemSlug: mk
+                }));
+            }
+            if (m.meshGroups) {
+                const picks = [];
+                for (const [layerSlug, mks] of Object.entries(m.meshGroups)) {
+                    if (Array.isArray(mks) && mks.length > 0) {
+                        const mk = mks[0];
+                        const dbRec = this.dbStructureMap.get(mk);
+                        picks.push({
+                            modelId: m.id,
+                            meshKey: mk,
+                            displayName: (dbRec && dbRec.display_name) || formatReadableMeshName(mk),
+                            contextLabel: m.name,
+                            systemSlug: layerSlug
+                        });
+                    }
+                }
+                if (picks.length > 0) return picks.slice(0, 6);
+            }
+        }
         const all = [
+            { modelId: 'human_heart', meshKey: 'Left_ventricle', displayName: 'Left ventricle', contextLabel: 'Human Heart', systemSlug: 'cardiovascular' },
+            { modelId: 'human_brain', meshKey: 'Corpus_callosum', displayName: 'Corpus callosum', contextLabel: 'Human Brain', systemSlug: 'nervous' },
+            { modelId: 'human_skull', meshKey: 'Frontal_bone', displayName: 'Frontal bone', contextLabel: 'Human Skull', systemSlug: 'skeleton' },
             { modelId: 'human_body', meshKey: 'Femur__R', displayName: 'Femur (Right)', contextLabel: 'Bones', systemSlug: 'skeleton' },
-            { modelId: 'human_body', meshKey: 'Frontal_bone', displayName: 'Frontal bone', contextLabel: 'Bones', systemSlug: 'skeleton' },
-            { modelId: 'human_body', meshKey: 'Humerus__R', displayName: 'Humerus (Right)', contextLabel: 'Bones', systemSlug: 'skeleton' },
+            { modelId: 'neuron', meshKey: 'Myelin_sheath', displayName: 'Myelin sheath', contextLabel: 'Neuron', systemSlug: 'nervous' },
+            { modelId: 'dna_helix', meshKey: 'Adenine', displayName: 'Adenine (DNA)', contextLabel: 'DNA Double Helix', systemSlug: 'genetic' },
             { modelId: 'mitochondrion', meshKey: 'Cristae', displayName: 'Cristae', contextLabel: 'Mitochondrion', systemSlug: 'Cristae' },
-            { modelId: 'mitochondrion', meshKey: 'ATP_synthase', displayName: 'ATP synthase', contextLabel: 'Mitochondrion', systemSlug: 'ATP_synthase' },
-            { modelId: 'plastid', meshKey: 'Grana', displayName: 'Grana', contextLabel: 'Plastid', systemSlug: 'Grana' },
-            { modelId: 'plastid', meshKey: 'Starch_grain', displayName: 'Starch grain', contextLabel: 'Plastid', systemSlug: 'Starch_grain' }
+            { modelId: 'plastid', meshKey: 'Grana', displayName: 'Grana', contextLabel: 'Plastid', systemSlug: 'Grana' }
         ];
         return modelFilterId ? all.filter((x) => x.modelId === modelFilterId) : all;
     }
@@ -1574,8 +1689,12 @@ class AnatomeXRedesignApp {
     }
 
     _searchItemDotToken(item) {
-        if (item.modelId === 'mitochondrion') return '--sys-membrane';
-        if (item.modelId === 'plastid') return '--sys-thylakoid';
+        const model = this.modelsById.get(item.modelId);
+        if (model) {
+            const matchLayer = (model.layers || []).find((l) => l.slug === item.systemSlug || l.slug === item.meshKey);
+            if (matchLayer && matchLayer.colorToken) return matchLayer.colorToken;
+            if (model.layers?.[0]?.colorToken) return model.layers[0].colorToken;
+        }
         const slug = String(item.systemSlug || 'skeleton');
         const map = {
             skeleton: '--sys-skeleton',
@@ -1586,15 +1705,15 @@ class AnatomeXRedesignApp {
             digestive: '--sys-digestive',
             urinary: '--sys-urinary',
             lymphatic: '--sys-lymphatic',
-            skin: '--sys-skin'
+            skin: '--sys-skin',
+            genetic: '--sys-genetic'
         };
         return map[slug] || '--sys-skeleton';
     }
 
     _searchModelFriendlyName(modelId) {
-        if (modelId === 'mitochondrion') return 'Mitochondrion';
-        if (modelId === 'plastid') return 'Plastid';
-        return 'Human Body';
+        const m = this.modelsById.get(modelId);
+        return m ? m.name : 'Human Body';
     }
 
     _buildSearchOptionRowHtml(item, idx, { isHistory = false, query = '', selected = false } = {}) {
@@ -1653,11 +1772,13 @@ class AnatomeXRedesignApp {
             if (!this.currentModel || this.currentModel.id !== item.modelId || document.getElementById('viewer-screen').hidden) {
                 await this.openExhibit(item.modelId);
             }
-            await this.viewer.selectStructure(item.meshKey, {
-                fly: true,
-                notify: true,
-                systemHint: item.systemSlug
-            });
+            if (item.meshKey && item.meshKey !== '__MODEL__') {
+                await this.viewer.selectStructure(item.meshKey, {
+                    fly: true,
+                    notify: true,
+                    systemHint: item.systemSlug
+                });
+            }
             this._renderLayersControls(document.getElementById('pc-layers-body'));
         };
 

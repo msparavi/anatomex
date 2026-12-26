@@ -18,7 +18,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { AnatomyMaterialLibrary } from './materials.js?v=20261226r19';
 import { IS_LOCAL_HOST, isSlowMode, isFailMode, maybeSlowDelay } from './api.js?v=20261226r11';
 
-const ASSET_BUILD = '20261226r11';
+const ASSET_BUILD = '20261226r21';
 
 function evalCubicBezier(x1, y1, x2, y2, t) {
     if (t <= 0) return 0;
@@ -569,11 +569,21 @@ export class AnatomyViewer {
             });
 
             this.meshLayerStates = new Map();
+            this.meshToLayer = null;
             for (const layer of modelConfig.layers) {
                 this.meshLayerStates.set(layer.slug, {
                     visible: layer.defaultOn !== false,
                     xray: false
                 });
+            }
+            if (modelConfig.meshGroups && typeof modelConfig.meshGroups === 'object') {
+                this.meshToLayer = new Map();
+                for (const [layerSlug, meshKeys] of Object.entries(modelConfig.meshGroups)) {
+                    if (!Array.isArray(meshKeys)) continue;
+                    for (const mk of meshKeys) {
+                        this.meshToLayer.set(mk, layerSlug);
+                    }
+                }
             }
 
             await this.loadSystem(modelConfig.singleGlb, this.quality, {
@@ -583,6 +593,7 @@ export class AnatomyViewer {
             });
         } else {
             this.meshLayerStates = null;
+            this.meshToLayer = null;
             for (const layer of modelConfig.layers) {
                 const g = new THREE.Group();
                 g.name = `system_${layer.slug}`;
@@ -753,7 +764,7 @@ export class AnatomyViewer {
                     baseMat.transparent = false;
                     baseMat.opacity = 1.0;
                     baseMat.depthWrite = true;
-                    baseMat.side = this.activeClippingPlanes.length > 0 ? THREE.DoubleSide : THREE.FrontSide;
+                    baseMat.side = THREE.DoubleSide;
                 }
             } else {
                 const tissueType = this.materials.classifyTissue(systemSlug, rawName);
@@ -764,7 +775,8 @@ export class AnatomyViewer {
             const hoverMat = this.materials.getSharedHighlightMaterial(baseMat, 'hover');
             const dimmedMat = this.materials.getSharedDimmedMaterial(baseMat);
 
-            const meshLayerSt = this.meshLayerStates ? this.meshLayerStates.get(meshKey) : null;
+            const layerKey = this._resolveMeshLayerKey(meshKey);
+            const meshLayerSt = this.meshLayerStates ? this.meshLayerStates.get(layerKey) : null;
             const isVis = meshLayerSt ? meshLayerSt.visible : state.visible;
             const isXRay = meshLayerSt ? meshLayerSt.xray : state.xray;
 
@@ -1011,13 +1023,21 @@ export class AnatomyViewer {
         entry.mesh.material = this._resolveEntryMaterial(entry);
     }
 
+    _resolveMeshLayerKey(meshKey) {
+        if (this.meshToLayer && this.meshToLayer.has(meshKey)) {
+            return this.meshToLayer.get(meshKey);
+        }
+        return meshKey;
+    }
+
     _refreshAllMeshMaterials() {
         for (const entry of this.meshRegistry.values()) {
             let isVis = true;
             let isXRay = false;
 
             if (this.meshLayerStates) {
-                const mst = this.meshLayerStates.get(entry.meshKey);
+                const layerKey = this._resolveMeshLayerKey(entry.meshKey);
+                const mst = this.meshLayerStates.get(layerKey);
                 isVis = mst ? mst.visible : true;
                 isXRay = mst ? mst.xray : false;
                 entry.mesh.visible = isVis;
@@ -1322,9 +1342,16 @@ export class AnatomyViewer {
             Grana:               new THREE.Vector3( 0.04,  0.36, -0.34), // Tall intact rear-center granum tower
             Thylakoids:          new THREE.Vector3(-0.34,  0.22,  0.24), // Front-left hollow cut-open thylakoid stack
             Stromal_lamellae:    new THREE.Vector3( 0.28,  0.20, -0.18), // Prominent right-upper connecting bridge
-            Starch_grain:        new THREE.Vector3(-0.42,  0.18,  0.00), // Front-left white ovoid starch grain
-            Plastid_DNA:         new THREE.Vector3(-0.24,  0.14,  0.38), // Front-left blue circular ctDNA loop
-            Ribosomes:           new THREE.Vector3( 0.36,  0.10,  0.26)  // Visible front-right ribosome granule
+            Starch_grain:           new THREE.Vector3(-0.42,  0.18,  0.00), // Front-left white ovoid starch grain
+            Plastid_DNA:            new THREE.Vector3(-0.24,  0.14,  0.38), // Front-left blue circular ctDNA loop
+            Ribosomes:              new THREE.Vector3( 0.36,  0.10,  0.26), // Visible front-right ribosome granule
+            Plasma_membrane:        new THREE.Vector3( 0.46,  0.08,  0.34), // Front-right cell membrane cutaway rim
+            Cell_wall:              new THREE.Vector3( 0.48,  0.10,  0.32), // Front-right hexagonal cellulose wall rim
+            Cytoplasm:              new THREE.Vector3( 0.12, -0.08,  0.36), // Exposed front cytosol bed
+            Outer_nuclear_membrane: new THREE.Vector3(-0.42,  0.22,  0.26), // Left outer nuclear cutaway rim
+            Inner_nuclear_membrane: new THREE.Vector3(-0.34,  0.16,  0.32), // Inner nuclear membrane rim
+            Nucleoplasm:            new THREE.Vector3( 0.14, -0.10,  0.32), // Exposed open nucleoplasm bed
+            Capsid_head:            new THREE.Vector3( 0.36,  0.28,  0.22)  // Cutaway facet rim of T4 capsid
         }[key];
 
         if (targetOffset) {
@@ -1506,7 +1533,8 @@ export class AnatomyViewer {
         if (!entry) return false;
 
         if (!entry.systemVisible) {
-            await this.setLayerVisibility(this.meshLayerStates ? entry.meshKey : entry.systemSlug, true);
+            const targetLayer = this.meshLayerStates ? this._resolveMeshLayerKey(entry.meshKey) : entry.systemSlug;
+            await this.setLayerVisibility(targetLayer, true);
         }
 
         const t0 = performance.now();

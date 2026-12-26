@@ -360,9 +360,9 @@ export class SmartLabelManager {
         this.viewer.bodyBounds.getSize(this._bodySize);
         const modelScale = Math.max(0.4, Math.max(this._bodySize.x, this._bodySize.y, this._bodySize.z));
 
-        let minRadius = modelScale * 0.048;
+        let minRadius = modelScale * (this.viewer.currentModelId === 'human_body' ? 0.048 : 0.032);
         if (distToTarget < modelScale * 0.85 && distToTarget >= modelScale * 0.35) {
-            minRadius = modelScale * 0.018;
+            minRadius = modelScale * 0.015;
         } else if (distToTarget < modelScale * 0.35) {
             minRadius = modelScale * 0.003;
         }
@@ -400,8 +400,16 @@ export class SmartLabelManager {
             if (!this._frustum.containsPoint(anchor)) continue;
 
             // Rule 29: Hide labels for parts facing away or hidden behind solid cell back shell
-            if (this.viewer.currentModelId === 'human_body') {
-                this._outward.set(anchor.x - this._bodyCenter.x, (anchor.y - this._bodyCenter.y) * 0.12, anchor.z - this._bodyCenter.z);
+            const isCutawayCell = Boolean(this.viewer.currentModelConfig && this.viewer.currentModelConfig.cutawayOcclusion);
+            const outerShellKey = (this.viewer.currentModelConfig && this.viewer.currentModelConfig.outerShellKey) || 'Outer_membrane';
+
+            if (!isCutawayCell) {
+                const yWeight = this.viewer.currentModelId === 'human_body' ? 0.12 : 0.55;
+                this._outward.set(
+                    anchor.x - this._bodyCenter.x,
+                    (anchor.y - this._bodyCenter.y) * yWeight,
+                    anchor.z - this._bodyCenter.z
+                );
                 if (this._outward.lengthSq() > 0.0004) {
                     this._outward.normalize();
                     this._toCam.subVectors(this._camPos, anchor).normalize();
@@ -409,12 +417,12 @@ export class SmartLabelManager {
                         continue;
                     }
                 }
-            } else if (entry.meshKey !== 'Outer_membrane') {
-                // Organelle cutaway opens predominantly upward (+Y) and slightly forward (+Z).
+            } else if (entry.meshKey !== outerShellKey) {
+                // Organelle/cell cutaway opens predominantly upward (+Y) and forward (+Z).
                 // Hide interior labels whenever user orbits underneath or behind the opaque outer shell!
                 this._toCam.subVectors(this._camPos, this._bodyCenter).normalize();
-                const cutawayFacing = this._toCam.y * 0.88 + this._toCam.z * 0.47;
-                if (this._toCam.y < 0.14 || cutawayFacing < 0.22) {
+                const cutawayFacing = this._toCam.y * 0.86 + this._toCam.z * 0.51;
+                if (this._toCam.y < 0.10 || cutawayFacing < 0.18) {
                     continue;
                 }
             }

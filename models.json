@@ -1,236 +1,2114 @@
 {
-  "models": [
-    {
-      "id": "human_body",
-      "name": "Human Body",
-      "subtitle": "Bones, muscles, heart, lungs, brain, and organs",
-      "description": "Explore how bones, muscles, blood vessels, nerves, and organs fit together inside a real human body.",
-      "render": "./assets/models/renders/human_body.png",
-      "outline": "body",
-      "scaleNote": "",
-      "hasDepthSlider": true,
-      "depthStops": ["Skin", "Muscles", "Organs", "Bones"],
-      "tours": [
-        { "id": "blood_flow", "name": "How blood travels" },
-        { "id": "digestion", "name": "How food is digested" },
-        { "id": "breathing", "name": "How breathing works" }
-      ],
-      "layers": [
-        { "slug": "skeleton", "name": "Bones", "colorToken": "--sys-skeleton", "defaultOn": true, "mode": "glb" },
-        { "slug": "muscles", "name": "Muscles", "colorToken": "--sys-muscles", "defaultOn": false, "mode": "glb" },
-        { "slug": "cardiovascular", "name": "Heart and blood", "colorToken": "--sys-cardiovascular", "defaultOn": false, "mode": "glb" },
-        { "slug": "nervous", "name": "Nerves and brain", "colorToken": "--sys-nervous", "defaultOn": false, "mode": "glb" },
-        { "slug": "respiratory", "name": "Breathing", "colorToken": "--sys-respiratory", "defaultOn": false, "mode": "glb" },
-        { "slug": "digestive", "name": "Digestion", "colorToken": "--sys-digestive", "defaultOn": false, "mode": "glb" },
-        { "slug": "urinary", "name": "Urinary", "colorToken": "--sys-urinary", "defaultOn": false, "mode": "glb" },
-        { "slug": "lymphatic", "name": "Lymph", "colorToken": "--sys-lymphatic", "defaultOn": false, "mode": "glb" },
-        { "slug": "skin", "name": "Skin", "colorToken": "--sys-skin", "defaultOn": false, "mode": "glb" }
-      ],
-      "parts": {}
-    },
-    {
-      "id": "mitochondrion",
-      "name": "Mitochondrion",
-      "subtitle": "The cell's energy maker, cut open to look inside",
-      "description": "See the folded inner walls, tiny ATP energy makers, and ring-shaped DNA inside a mitochondrion.",
-      "render": "./assets/models/renders/mitochondrion.png",
-      "outline": "cell",
-      "scaleNote": "Illustrative model, not to scale",
-      "hasDepthSlider": false,
-      "singleGlb": "mitochondrion",
-      "cameraAngle": [0.62, 1.18, 2.38],
-      "tours": [],
-      "layers": [
-        { "slug": "Outer_membrane", "name": "Outer membrane", "colorToken": "--sys-membrane", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Intermembrane_space", "name": "Intermembrane space", "colorToken": "--sys-skin", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Inner_membrane", "name": "Inner membrane", "colorToken": "--sys-digestive", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Cristae", "name": "Cristae", "colorToken": "--sys-digestive", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Matrix", "name": "Matrix", "colorToken": "--sys-matrix", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Mitochondrial_DNA", "name": "DNA", "colorToken": "--sys-genetic", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Ribosomes", "name": "Ribosomes", "colorToken": "--sys-nervous", "defaultOn": true, "mode": "mesh" },
-        { "slug": "ATP_synthase", "name": "ATP synthase", "colorToken": "--sys-skeleton", "defaultOn": true, "mode": "mesh" }
-      ],
-      "parts": {
-        "Outer_membrane": {
-          "display_name": "Outer membrane",
-          "system_name": "Mitochondrion",
-          "location_text": "Forms the smooth outer skin wrapping all the way around the mitochondrion.",
-          "function_text": "Protects the organelle and has tiny protein doorways (porins) that let small molecules pass in and out.",
-          "related_parts": "Intermembrane space, Inner membrane",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+    "models": [
+        {
+            "id": "human_body",
+            "name": "Human Body",
+            "subtitle": "Bones, muscles, heart, lungs, brain, and organs",
+            "description": "Explore how bones, muscles, blood vessels, nerves, and organs fit together inside a real human body.",
+            "render": "./assets/models/renders/human_body.png",
+            "outline": "body",
+            "scaleNote": "",
+            "hasDepthSlider": true,
+            "depthStops": [
+                "Skin",
+                "Muscles",
+                "Organs",
+                "Bones"
+            ],
+            "tours": [
+                {
+                    "id": "blood_flow",
+                    "name": "How blood travels"
+                },
+                {
+                    "id": "digestion",
+                    "name": "How food is digested"
+                },
+                {
+                    "id": "breathing",
+                    "name": "How breathing works"
+                }
+            ],
+            "layers": [
+                {
+                    "slug": "skeleton",
+                    "name": "Bones",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "muscles",
+                    "name": "Muscles",
+                    "colorToken": "--sys-muscles",
+                    "defaultOn": false,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "cardiovascular",
+                    "name": "Heart and blood",
+                    "colorToken": "--sys-cardiovascular",
+                    "defaultOn": false,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "nervous",
+                    "name": "Nerves and brain",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": false,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "respiratory",
+                    "name": "Breathing",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": false,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "digestive",
+                    "name": "Digestion",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": false,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "urinary",
+                    "name": "Urinary",
+                    "colorToken": "--sys-urinary",
+                    "defaultOn": false,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "lymphatic",
+                    "name": "Lymph",
+                    "colorToken": "--sys-lymphatic",
+                    "defaultOn": false,
+                    "mode": "glb"
+                },
+                {
+                    "slug": "skin",
+                    "name": "Skin",
+                    "colorToken": "--sys-skin",
+                    "defaultOn": false,
+                    "mode": "glb"
+                }
+            ],
+            "parts": [],
+            "category": "anatomy",
+            "unitLabel": "body systems"
         },
-        "Intermembrane_space": {
-          "display_name": "Intermembrane space",
-          "system_name": "Mitochondrion",
-          "location_text": "Narrow gap sandwiched between the outer membrane and the inner membrane.",
-          "function_text": "Holds protons pumped across the inner membrane so they can flow back through ATP synthase to power the cell.",
-          "related_parts": "Outer membrane, Inner membrane, ATP synthase",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+        {
+            "id": "human_heart",
+            "name": "Human Heart",
+            "category": "anatomy",
+            "unitLabel": "organ layers",
+            "subtitle": "Four chambers, valves, coronary vessels, and great vessels",
+            "description": "Inspect the four pumping chambers, one-way heart valves, aorta, vena cava, and surface coronary vessels.",
+            "render": "./assets/models/renders/human_heart.png",
+            "outline": "body",
+            "scaleNote": "",
+            "hasDepthSlider": false,
+            "singleGlb": "human_heart",
+            "useAnatomyDb": true,
+            "cameraAngle": [
+                0.36,
+                0.24,
+                1.85
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "chambers",
+                    "name": "Chambers & muscle",
+                    "colorToken": "--sys-cardiovascular",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "valves",
+                    "name": "Heart valves",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "great_vessels",
+                    "name": "Great vessels",
+                    "colorToken": "--sys-muscles",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "coronary_vessels",
+                    "name": "Coronary vessels",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "group"
+                }
+            ],
+            "meshGroups": {
+                "coronary_vessels": [
+                    "Anterior_interventricular_artery",
+                    "Circumflex_artery_of_heart",
+                    "Coronary_sinus",
+                    "Great_cardiac_vein",
+                    "Inferior_vein_of_left_ventricle",
+                    "Inferior_vein_of_left_ventricle_Posterior",
+                    "Left_coronary_artery",
+                    "Middle_cardiac_vein",
+                    "Right_coronary_artery",
+                    "Right_inferolateral_branch_of_right_coronary_artery",
+                    "Septal_branches_of_anterior_interventricular_artery"
+                ],
+                "chambers": [
+                    "Anterior_papillary_muscle_of_right_ventricle",
+                    "Aortic_arch",
+                    "Inferior_papillary_muscle_of_left_ventricle",
+                    "Inferior_papillary_muscle_of_right_ventricle",
+                    "Left_atrium",
+                    "Left_ventricle",
+                    "Right_atrium",
+                    "Right_ventricle",
+                    "Septal_papillary_muscle_of_right_ventricle"
+                ],
+                "valves": [
+                    "Anterior_semilunar_leaflet_of_pulmonary_valve",
+                    "Inferior_leaflet_of_right_atrioventricular_valve",
+                    "Left_coronary_leaflet",
+                    "Left_semilunar_leaflet_of_pulmonary_valve",
+                    "Non-coronary_leaflet",
+                    "Posterior_leaflet_of_left_atrioventricular_valve",
+                    "Right_coronary_leaflet",
+                    "Right_semilunar_leaflet_of_pulmonary_valve",
+                    "Septal_leaflet_of_right_atrioventricular_valve"
+                ],
+                "great_vessels": [
+                    "Ascending_aorta",
+                    "Bifurcation_of_pulmonary_trunk",
+                    "Brachiocephalic_trunk",
+                    "Inferior_vena_cava_thoracic_part",
+                    "Left_inferior_pulmonary_vein",
+                    "Left_pulmonary_artery",
+                    "Left_superior_pulmonary_vein",
+                    "Pulmonary_trunk",
+                    "Right_inferior_pulmonary_vein",
+                    "Right_pulmonary_artery",
+                    "Right_superior_pulmonary_vein",
+                    "Superior_vena_cava"
+                ]
+            },
+            "parts": []
         },
-        "Inner_membrane": {
-          "display_name": "Inner membrane",
-          "system_name": "Mitochondrion",
-          "location_text": "Lines the inside just beneath the intermembrane space and folds inward.",
-          "function_text": "Acts as a tight barrier that holds the electron transport proteins needed to generate cellular energy.",
-          "related_parts": "Cristae, Intermembrane space, ATP synthase",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+        {
+            "id": "human_brain",
+            "name": "Human Brain",
+            "category": "anatomy",
+            "unitLabel": "organ layers",
+            "subtitle": "Cerebral cortex, cerebellum, brainstem, and inner ventricles",
+            "description": "Explore the folded cerebral hemispheres, cerebellum, brainstem, deep nuclei, and fluid-filled ventricles.",
+            "render": "./assets/models/renders/human_brain.png",
+            "outline": "body",
+            "scaleNote": "",
+            "hasDepthSlider": false,
+            "singleGlb": "human_brain",
+            "useAnatomyDb": true,
+            "cameraAngle": [
+                0.95,
+                0.36,
+                1.7
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "cerebrum",
+                    "name": "Cerebrum",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "cerebellum",
+                    "name": "Cerebellum",
+                    "colorToken": "--sys-muscles",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "brainstem",
+                    "name": "Brainstem",
+                    "colorToken": "--sys-skin",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "deep_structures",
+                    "name": "Deep brain",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "ventricles",
+                    "name": "Ventricles",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "group"
+                }
+            ],
+            "meshGroups": {
+                "cerebrum": [
+                    "Posterior_transverse_collateral_sulcus__L",
+                    "Posterior_transverse_collateral_sulcus__R",
+                    "Accessory_nucleus_of_oculomotor_nerve__L",
+                    "Accessory_nucleus_of_oculomotor_nerve__R",
+                    "Angular_gyrus__L",
+                    "Angular_gyrus__R",
+                    "Anterior_cochlear_nucleus__L",
+                    "Anterior_occipital_sulcus__L",
+                    "Anterior_occipital_sulcus__R",
+                    "Anterior_quadrangular_lobule__L",
+                    "Anterior_quadrangular_lobule__R",
+                    "Biventral_lobule__L",
+                    "Biventral_lobule__R",
+                    "Calcarine_sulcus__L",
+                    "Calcarine_sulcus__R",
+                    "Central_sulcus__L",
+                    "Central_sulcus__R",
+                    "Cingulate_gyrus_Posteroventral_part__L",
+                    "Cingulate_gyrus_Posteroventral_part__R",
+                    "Cingulate_gyrus_and_sulcus_Middle_anterior_part__L",
+                    "Cingulate_gyrus_and_sulcus_Middle_anterior_part__R",
+                    "Cingulate_gyrus_and_sulcus_Middle_posterior_part__L",
+                    "Cingulate_gyrus_and_sulcus_Middle_posterior_part__R",
+                    "Cingulate_gyrus_and_sulcus_Posterior_dorsal_part__L",
+                    "Cingulate_gyrus_and_sulcus_Posterior_dorsal_part__R",
+                    "Cingulate_sulcus_Marginal_part__L",
+                    "Cingulate_sulcus_Marginal_part__R",
+                    "Circular_sulcus_of_insula__L",
+                    "Circular_sulcus_of_insula__R",
+                    "Collateral_sulcus__L",
+                    "Collateral_sulcus__R",
+                    "Cuneus__L",
+                    "Cuneus__R",
+                    "Gracile_lobule__L",
+                    "Gracile_lobule__R",
+                    "Inferior_frontal_sulcus__L",
+                    "Inferior_frontal_sulcus__R",
+                    "Inferior_occipital_gyrus_and_sulcus__L",
+                    "Inferior_occipital_gyrus_and_sulcus__R",
+                    "Inferior_semilunar_lobule__L",
+                    "Inferior_semilunar_lobule__R",
+                    "Inferior_temporal_gyrus__L",
+                    "Inferior_temporal_gyrus__R",
+                    "Inferior_temporal_sulcus__L",
+                    "Inferior_temporal_sulcus__R",
+                    "Insula_Subcentral_gyrus_and_ant_and_post_sulci__L",
+                    "Insula_Subcentral_gyrus_and_ant_and_post_sulci__R",
+                    "Intraparietal_sulcus__L",
+                    "Intraparietal_sulcus__R",
+                    "Lat_Fis-ant-Horizont__L",
+                    "Lat_Fis-ant-Horizont__R",
+                    "Lat_Fis-ant-Vertical__L",
+                    "Lat_Fis-ant-Vertical__R",
+                    "Lat_Fis-post__L",
+                    "Lat_Fis-post__R",
+                    "Lateral_geniculate_body__L",
+                    "Lateral_geniculate_body__R",
+                    "Lateral_occipital_gyrus_Middle_occipital_gyrus__L",
+                    "Lateral_occipital_gyrus_Middle_occipital_gyrus__R",
+                    "Lateral_occipitotemporal_gyrus__L",
+                    "Lateral_occipitotemporal_gyrus__R",
+                    "Lingual_gyrus__L",
+                    "Lingual_gyrus__R",
+                    "Lunate_sulcus__L",
+                    "Lunate_sulcus__R",
+                    "Mamillary_body__L",
+                    "Mamillary_body__R",
+                    "Medial_geniculate_body__L",
+                    "Medial_geniculate_body__R",
+                    "Middle_frontal_gyrus__L",
+                    "Middle_frontal_gyrus__R",
+                    "Middle_temporal_gyrus__L",
+                    "Middle_temporal_gyrus__R",
+                    "Motor_nucleus_of_facial_nerve__L",
+                    "Motor_nucleus_of_facial_nerve__R",
+                    "Nucleus_of_abducens_nerve__L",
+                    "Nucleus_of_abducens_nerve__R",
+                    "Nucleus_of_oculomotor_nerve__L",
+                    "Nucleus_of_oculomotor_nerve__R",
+                    "Occipital_pole__L",
+                    "Occipital_pole__R",
+                    "Occipitotemporal_sulcus_Lateral_part__L",
+                    "Occipitotemporal_sulcus_Lateral_part__R",
+                    "Opercular_part_of_inferior_frontal_gyrus__L",
+                    "Opercular_part_of_inferior_frontal_gyrus__R",
+                    "Orbital_gyri_Frontomarginal_gyrus_and_sulcus__L",
+                    "Orbital_gyri_Frontomarginal_gyrus_and_sulcus__R",
+                    "Orbital_gyri__L",
+                    "Orbital_gyri__R",
+                    "Orbital_part_of__inferior_frontal_gyrus__L",
+                    "Orbital_part_of__inferior_frontal_gyrus__R",
+                    "Orbital_sulci_H-shaped_orbital_sulci__L",
+                    "Orbital_sulci_H-shaped_orbital_sulci__R",
+                    "Orbital_sulci_Lateral_Orbital_sulcus__L",
+                    "Orbital_sulci_Lateral_Orbital_sulcus__R",
+                    "Paracentral_gyrus_and_sulcus__L",
+                    "Paracentral_gyrus_and_sulcus__R",
+                    "Paracentral_sulcus__L",
+                    "Paracentral_sulcus__R",
+                    "Parieto-occipital_sulcus__L",
+                    "Parieto-occipital_sulcus__R",
+                    "Postcentral_gyrus__L",
+                    "Postcentral_gyrus__R",
+                    "Postcentral_sulcus__L",
+                    "Postcentral_sulcus__R",
+                    "Posterior_quadrangular_lobule__L",
+                    "Posterior_quadrangular_lobule__R",
+                    "Precentral_gyrus__L",
+                    "Precentral_gyrus__R",
+                    "Precentral_sulcus_Superior_part__L",
+                    "Precentral_sulcus_Superior_part__R",
+                    "Precentral_sulcus_inferior_part__L",
+                    "Precentral_sulcus_inferior_part__R",
+                    "Precuneus__L",
+                    "Precuneus__R",
+                    "Septum_pellucidum",
+                    "Straight_gyrus_Gyrus_rectus__L",
+                    "Straight_gyrus_Gyrus_rectus__R",
+                    "Stria_terminalis__L",
+                    "Stria_terminalis__R",
+                    "Subparietal_sulcus__L",
+                    "Subparietal_sulcus__R",
+                    "Sulcus_interm_prim-Jensen__L",
+                    "Sulcus_interm_prim-Jensen__R",
+                    "Superior_frontal_gyrus__L",
+                    "Superior_frontal_gyrus__R",
+                    "Superior_frontal_sulcus__L",
+                    "Superior_frontal_sulcus__R",
+                    "Superior_occipital_gyri__L",
+                    "Superior_occipital_gyri__R",
+                    "Superior_parietal_lobule__L",
+                    "Superior_parietal_lobule__R",
+                    "Superior_salivatory_nucleus__L",
+                    "Superior_salivatory_nucleus__R",
+                    "Superior_semilunar_lobule__L",
+                    "Superior_semilunar_lobule__R",
+                    "Superior_temporal_gyrus_Lateral_part__L",
+                    "Superior_temporal_gyrus_Lateral_part__R",
+                    "Superior_temporal_sulcus__L",
+                    "Superior_temporal_sulcus__R",
+                    "Supramarginal_gyrus__L",
+                    "Supramarginal_gyrus__R",
+                    "Temporal_plane__L",
+                    "Temporal_plane__R",
+                    "Temporal_pole__L",
+                    "Temporal_pole__R",
+                    "Transverse_frontopolar_gyrus_and_sulcus__L",
+                    "Transverse_frontopolar_gyrus_and_sulcus__R",
+                    "Transverse_occipital_sulcus__L",
+                    "Transverse_occipital_sulcus__R",
+                    "Transverse_temporal_gyri__L",
+                    "Transverse_temporal_gyri__R",
+                    "Triangular_part_of_inferior_frontal_gyrus__L",
+                    "Triangular_part_of_inferior_frontal_gyrus__R",
+                    "Vestibular_nuclei__L",
+                    "Vestibular_nuclei__R",
+                    "White_matter_of_telencephalon__L",
+                    "White_matter_of_telencephalon__R"
+                ],
+                "deep_structures": [
+                    "Amygdaloid_body__L",
+                    "Amygdaloid_body__R",
+                    "Anterior_commissure",
+                    "Caudate_nucleus__L",
+                    "Caudate_nucleus__R",
+                    "Corpus_callosum",
+                    "Fornix__L",
+                    "Fornix__R",
+                    "Globus_pallidus__L",
+                    "Globus_pallidus__R",
+                    "Habenula",
+                    "Hippocampal_commissure",
+                    "Hippocampus__L",
+                    "Hippocampus__R",
+                    "Lentiform_nucleus__L",
+                    "Lentiform_nucleus__R",
+                    "Medial_occipitotemporal_gyrus_Parahippocampal__L",
+                    "Medial_occipitotemporal_gyrus_Parahippocampal__R",
+                    "Olfactory_sulcus__L",
+                    "Olfactory_sulcus__R",
+                    "Optic_chiasm__L",
+                    "Optic_chiasm__R",
+                    "Optic_tract__L",
+                    "Optic_tract__R",
+                    "Posterior_commissure",
+                    "Putamen__L",
+                    "Putamen__R",
+                    "Septal_nuclei",
+                    "Thalamus__L",
+                    "Thalamus__R"
+                ],
+                "ventricles": [
+                    "Aqueduct_of_midbrain",
+                    "Fourth_ventricle",
+                    "Lateral_ventricle__L",
+                    "Lateral_ventricle__R",
+                    "Third_ventricle"
+                ],
+                "brainstem": [
+                    "Base_of_peduncle__L",
+                    "Base_of_peduncle__R",
+                    "Inferior_colliculus__L",
+                    "Inferior_colliculus__R",
+                    "Interpeduncular_fossa__L",
+                    "Interpeduncular_fossa__R",
+                    "Medulla_oblongata__L",
+                    "Midbrain__L",
+                    "Midbrain__R",
+                    "Olive__L",
+                    "Olive__R",
+                    "Pons__L",
+                    "Pons__R",
+                    "Red_nucleus__L",
+                    "Red_nucleus__R",
+                    "Stria_medullaris_thalami__L",
+                    "Stria_medullaris_thalami__R",
+                    "Superior_colliculus__L",
+                    "Superior_colliculus__R"
+                ],
+                "cerebellum": [
+                    "Central_lobule",
+                    "Culmen",
+                    "Declive",
+                    "Flocculus__L",
+                    "Flocculus__R",
+                    "Folium_of_vermis",
+                    "Lingula_of_cerebellum",
+                    "Nodule_of_vermis",
+                    "Peduncle_of_flocculus__L",
+                    "Peduncle_of_flocculus__R",
+                    "Pyramid_of_medulla_oblongata__L",
+                    "Pyramid_of_medulla_oblongata__R",
+                    "Pyramis_of_vermis",
+                    "Superior_cerebellar_peduncle__L",
+                    "Superior_cerebellar_peduncle__R",
+                    "Tonsil_of_cerebellum__L",
+                    "Tonsil_of_cerebellum__R",
+                    "Tuber_of_vermis",
+                    "Uvula_of_vermis",
+                    "Wing_of_central_lobule__L",
+                    "Wing_of_central_lobule__R"
+                ]
+            },
+            "parts": []
         },
-        "Cristae": {
-          "display_name": "Cristae",
-          "system_name": "Mitochondrion",
-          "location_text": "Deep, rounded folds of the inner membrane reaching into the center.",
-          "function_text": "Greatly increase the inner surface area so the mitochondrion can pack in many more energy-making proteins.",
-          "related_parts": "Inner membrane, ATP synthase, Matrix",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+        {
+            "id": "human_skull",
+            "name": "Human Skull",
+            "category": "anatomy",
+            "unitLabel": "bone groups",
+            "subtitle": "Cranial vault, facial bones, jaw, and individual teeth",
+            "description": "Examine every interlocked bone protecting the brain, eye sockets, nose, jaw, and full set of teeth.",
+            "render": "./assets/models/renders/human_skull.png",
+            "outline": "body",
+            "scaleNote": "",
+            "hasDepthSlider": false,
+            "singleGlb": "human_skull",
+            "useAnatomyDb": true,
+            "cameraAngle": [
+                0.58,
+                0.22,
+                1.85
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "neurocranium",
+                    "name": "Braincase bones",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "facial_bones",
+                    "name": "Facial bones",
+                    "colorToken": "--sys-skin",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "mandible",
+                    "name": "Lower jaw & hyoid",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "teeth",
+                    "name": "Teeth",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "group"
+                }
+            ],
+            "meshGroups": {
+                "neurocranium": [
+                    "Ethmoid_bone",
+                    "Frontal_bone",
+                    "Incus__L",
+                    "Incus__R",
+                    "Major_alar_cartilage__L",
+                    "Major_alar_cartilage__R",
+                    "Malleus__L",
+                    "Malleus__R",
+                    "Occipital_bone",
+                    "Parietal_bone__L",
+                    "Parietal_bone__R",
+                    "Sinus_of_frontal_bone",
+                    "Sinus_of_sphenoid_bone",
+                    "Sphenoid_bone",
+                    "Stapes__L",
+                    "Stapes__R",
+                    "Temporal_bone__L",
+                    "Temporal_bone__R"
+                ],
+                "mandible": [
+                    "Hyoid_bone",
+                    "Mandible"
+                ],
+                "facial_bones": [
+                    "Inferior_nasal_concha_bone__L",
+                    "Inferior_nasal_concha_bone__R",
+                    "Lacrimal_bone__L",
+                    "Lacrimal_bone__R",
+                    "Lateral_process_of_nasal_septal_cartilage__L",
+                    "Lateral_process_of_nasal_septal_cartilage__R",
+                    "Maxilla__L",
+                    "Maxilla__R",
+                    "Nasal_bone__L",
+                    "Nasal_bone__R",
+                    "Nasal_septal_cartilage",
+                    "Palatine_bone__L",
+                    "Palatine_bone__R",
+                    "Vomer",
+                    "Zygomatic_bone__L",
+                    "Zygomatic_bone__R"
+                ],
+                "teeth": [
+                    "Lower_canine__L",
+                    "Lower_canine__R",
+                    "Lower_first_molar_tooth__L",
+                    "Lower_first_molar_tooth__R",
+                    "Lower_first_premolar__L",
+                    "Lower_first_premolar__R",
+                    "Lower_lateral_incisor__L",
+                    "Lower_lateral_incisor__R",
+                    "Lower_medial_incisor__L",
+                    "Lower_medial_incisor__R",
+                    "Lower_second_molar_tooth__L",
+                    "Lower_second_molar_tooth__R",
+                    "Lower_second_premolar__L",
+                    "Lower_second_premolar__R",
+                    "Upper_canine__L",
+                    "Upper_canine__R",
+                    "Upper_first_molar_tooth__L",
+                    "Upper_first_molar_tooth__R",
+                    "Upper_first_premolar__L",
+                    "Upper_first_premolar__R",
+                    "Upper_lateral_incisor__L",
+                    "Upper_lateral_incisor__R",
+                    "Upper_medial_incisor__L",
+                    "Upper_medial_incisor__R",
+                    "Upper_second_molar_tooth__L",
+                    "Upper_second_molar_tooth__R",
+                    "Upper_second_premolar__L",
+                    "Upper_second_premolar__R"
+                ]
+            },
+            "parts": []
         },
-        "Matrix": {
-          "display_name": "Matrix",
-          "system_name": "Mitochondrion",
-          "location_text": "Fills the deepest inner chamber surrounded by the inner membrane and cristae.",
-          "function_text": "Contains enzymes for the citric acid cycle along with the mitochondrion's own DNA and ribosomes.",
-          "related_parts": "Cristae, Mitochondrial DNA, Ribosomes",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+        {
+            "id": "human_eye",
+            "name": "Human Eye",
+            "category": "anatomy",
+            "unitLabel": "organ layers",
+            "subtitle": "Cornea, iris, lens, retina, optic nerve, and eye muscles",
+            "description": "Look through the clear cornea to inspect the iris, lens, optic nerve, and six muscles that steer your gaze.",
+            "render": "./assets/models/renders/human_eye.png",
+            "outline": "body",
+            "scaleNote": "",
+            "hasDepthSlider": false,
+            "singleGlb": "human_eye",
+            "useAnatomyDb": true,
+            "cameraAngle": [
+                0.85,
+                0.3,
+                1.75
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "outer_coat",
+                    "name": "Cornea & sclera",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "iris_lens",
+                    "name": "Iris & lens",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "retina_vitreous",
+                    "name": "Retina & vitreous",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "optic_nerve",
+                    "name": "Optic nerve",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "eye_muscles",
+                    "name": "Eye muscles & gland",
+                    "colorToken": "--sys-muscles",
+                    "defaultOn": true,
+                    "mode": "group"
+                }
+            ],
+            "meshGroups": {
+                "outer_coat": [
+                    "Cornea__R",
+                    "Sclera__R"
+                ],
+                "iris_lens": [
+                    "Iris__R",
+                    "Lens__R",
+                    "Suspensory_ligament_of_eyeball__R"
+                ],
+                "eye_muscles": [
+                    "Lacrimal_gland__R",
+                    "Inferior_oblique_muscle__R",
+                    "Inferior_rectus_muscle__R",
+                    "Lateral_rectus_muscle__R",
+                    "Levator_palpebrae_superioris__R",
+                    "Medial_rectus_muscle__R",
+                    "Superior_oblique_muscle__R",
+                    "Superior_rectus_muscle__R",
+                    "Trochlea_of_superior_oblique_muscle__R"
+                ],
+                "optic_nerve": [
+                    "Optic_nerve_II__R"
+                ],
+                "retina_vitreous": [
+                    "Posterior_segment_of_eyeball__R",
+                    "Retina__R",
+                    "Vitreous_body__R"
+                ]
+            },
+            "parts": []
         },
-        "Mitochondrial_DNA": {
-          "display_name": "Mitochondrial DNA",
-          "system_name": "Mitochondrion",
-          "location_text": "Small circular loops floating inside pockets of the inner matrix.",
-          "function_text": "Stores genetic instructions so the mitochondrion can build several of its own key energy proteins.",
-          "related_parts": "Matrix, Ribosomes",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+        {
+            "id": "human_ear",
+            "name": "Human Ear",
+            "category": "anatomy",
+            "unitLabel": "organ layers",
+            "subtitle": "Eardrum, three tiny hearing bones, cochlea, and balance labyrinth",
+            "description": "Follow sound from the eardrum across the malleus, incus, and stapes into the spiral cochlea and balance canals.",
+            "render": "./assets/models/renders/human_ear.png",
+            "outline": "body",
+            "scaleNote": "",
+            "hasDepthSlider": false,
+            "singleGlb": "human_ear",
+            "useAnatomyDb": true,
+            "cameraAngle": [
+                0.42,
+                0.34,
+                1.85
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "eardrum_tube",
+                    "name": "Eardrum & tube",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "ossicles",
+                    "name": "Hearing bones",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "inner_ear",
+                    "name": "Cochlea & nerves",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "group"
+                }
+            ],
+            "meshGroups": {
+                "ossicles": [
+                    "Incus__R",
+                    "Malleus__R",
+                    "Stapes__R"
+                ],
+                "eardrum_tube": [
+                    "Auditory_tube__R",
+                    "Tympanic_membrane__R"
+                ],
+                "inner_ear": [
+                    "Cochlea__R",
+                    "Vestibular_nerve__R",
+                    "Vestibule__R",
+                    "Vestibulocochlear_nerve_VIII__R"
+                ]
+            },
+            "parts": []
         },
-        "Ribosomes": {
-          "display_name": "Ribosomes",
-          "system_name": "Mitochondrion",
-          "location_text": "Tiny two-part granules scattered through the mitochondrial matrix.",
-          "function_text": "Read genetic messages from mitochondrial DNA to assemble protein chains right inside the organelle.",
-          "related_parts": "Mitochondrial DNA, Matrix",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+        {
+            "id": "human_lungs",
+            "name": "Lungs & Trachea",
+            "category": "anatomy",
+            "unitLabel": "organ layers",
+            "subtitle": "Voice box, windpipe, branching airways, and five lung lobes",
+            "description": "See how air travels through the larynx, trachea, and branching bronchi into the right and left lung lobes.",
+            "render": "./assets/models/renders/human_lungs.png",
+            "outline": "body",
+            "scaleNote": "",
+            "hasDepthSlider": false,
+            "singleGlb": "human_lungs",
+            "useAnatomyDb": true,
+            "cameraAngle": [
+                0.28,
+                0.16,
+                1.9
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "larynx",
+                    "name": "Voice box (larynx)",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "trachea_bronchi",
+                    "name": "Windpipe & airways",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "right_lung",
+                    "name": "Right lung lobes",
+                    "colorToken": "--sys-muscles",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "left_lung",
+                    "name": "Left lung lobes",
+                    "colorToken": "--sys-cardiovascular",
+                    "defaultOn": true,
+                    "mode": "group"
+                },
+                {
+                    "slug": "pleura",
+                    "name": "Pleural lining",
+                    "colorToken": "--sys-matrix",
+                    "defaultOn": false,
+                    "mode": "group"
+                }
+            ],
+            "meshGroups": {
+                "larynx": [
+                    "Arytenoid_cartilage__L",
+                    "Arytenoid_cartilage__R",
+                    "Corniculate_cartilage__L",
+                    "Corniculate_cartilage__R",
+                    "Cricoid_cartilage",
+                    "Hyoid_bone",
+                    "Thyroid_cartilage"
+                ],
+                "trachea_bronchi": [
+                    "Anteromedial_basal_segmental_bronchus_of_left_lung",
+                    "Anterior_basal_segmental_bronchus_of_left_lung_BVIII",
+                    "Anterior_basal_segmental_bronchus_of_right_lung_BVIII",
+                    "Anterior_segmental_bronchus_of_left_lung_BIII",
+                    "Anterior_segmental_bronchus_of_right_lung_BIII",
+                    "Apical_segmental_bronchus_of_right_lung_BI",
+                    "Apicoposterior_segmental_bronchus_of_left_lung_BIBII",
+                    "Inferior_lingular_segmental_bronchus_of_left_lung_BV",
+                    "Intermediate_bronchus__R",
+                    "Lateral_basal_segmental_bronchus_of_left_lung_BIX",
+                    "Lateral_basal_segmental_bronchus_of_right_lung_BIX",
+                    "Lateral_segmental_bronchus_of_right_lung_BIV",
+                    "Left_inferior_lobar_bronchus",
+                    "Left_main_bronchus",
+                    "Left_superior_lobar_bronchus",
+                    "Medial_basal_segmental_bronchus_of_left_lung_BVII",
+                    "Medial_basal_segmental_bronchus_of_right_lung_BVII",
+                    "Medial_segmental_bronchus_of_right_lung_BV",
+                    "Middle_lobar_bronchus__R",
+                    "Posterior_basal_segmental_bronchus_of_left_lung_BX",
+                    "Posterior_basal_segmental_bronchus_of_right_lung_BX",
+                    "Posterior_segmental_bronchus_of_right_lung_BII",
+                    "Right_inferior_lobar_bronchus",
+                    "Right_main_bronchus",
+                    "Right_superior_lobar_bronchus",
+                    "Superior_lingular_segmental_bronchus_of_left_lung_BIV",
+                    "Superior_segmental_bronchus_of_left_lung_BVI",
+                    "Superior_segmental_bronchus_of_right_lung_BVI",
+                    "Trachea"
+                ],
+                "left_lung": [
+                    "Inferior_lobe_of_left_lung",
+                    "Superior_lobe_of_left_lung"
+                ],
+                "right_lung": [
+                    "Inferior_lobe_of_right_lung",
+                    "Middle_lobe_of_right_lung",
+                    "Superior_lobe_of_right_lung"
+                ],
+                "pleura": [
+                    "Pleura"
+                ]
+            },
+            "parts": []
         },
-        "ATP_synthase": {
-          "display_name": "ATP synthase",
-          "system_name": "Mitochondrion",
-          "location_text": "Stalked molecular machines embedded along the ridges of the cristae folds.",
-          "function_text": "Spin like tiny turbines as protons flow through them, building ATP — the main energy fuel of living cells.",
-          "related_parts": "Cristae, Inner membrane, Intermembrane space",
-          "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
-          "review_status": "needs_review"
+        {
+            "id": "animal_cell",
+            "name": "Animal Cell",
+            "category": "cell",
+            "unitLabel": "organelles",
+            "subtitle": "A cutaway living animal cell showing all major organelles",
+            "description": "Explore the nucleus, rough and smooth ER, Golgi body, mitochondria, lysosomes, and centrosome inside a cut-open cell.",
+            "render": "./assets/models/renders/animal_cell.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "animal_cell",
+            "cutawayOcclusion": true,
+            "outerShellKey": "Plasma_membrane",
+            "cameraAngle": [
+                0.56,
+                1.15,
+                2.35
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Plasma_membrane",
+                    "name": "Plasma membrane",
+                    "colorToken": "--sys-skin",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Cytoplasm",
+                    "name": "Cytoplasm",
+                    "colorToken": "--sys-matrix",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nucleus",
+                    "name": "Nucleus",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nucleolus",
+                    "name": "Nucleolus",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Rough_ER",
+                    "name": "Rough ER",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Smooth_ER",
+                    "name": "Smooth ER",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Golgi_apparatus",
+                    "name": "Golgi apparatus",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Mitochondria",
+                    "name": "Mitochondria",
+                    "colorToken": "--sys-membrane",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Lysosomes",
+                    "name": "Lysosomes",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Centrosome",
+                    "name": "Centrosome",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Plasma_membrane": {
+                    "display_name": "Plasma membrane",
+                    "system_name": "Animal Cell",
+                    "location_text": "Flexible outer boundary wrapping all the way around the cell.",
+                    "function_text": "Protects the cell and controls what water, nutrients, signals, and waste enter or leave.",
+                    "related_parts": "Cytoplasm, Golgi apparatus",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Cytoplasm": {
+                    "display_name": "Cytoplasm",
+                    "system_name": "Animal Cell",
+                    "location_text": "Soft gel-like fluid filling the space inside the plasma membrane.",
+                    "function_text": "Holds all the cell organelles in place and supports thousands of chemical reactions.",
+                    "related_parts": "Plasma membrane, Mitochondria, Lysosomes",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Nucleus": {
+                    "display_name": "Nucleus",
+                    "system_name": "Animal Cell",
+                    "location_text": "Large rounded control chamber near the center of the cell.",
+                    "function_text": "Stores the cell's DNA safely inside a double wall and directs which proteins the cell makes.",
+                    "related_parts": "Nucleolus, Rough ER",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Nucleolus": {
+                    "display_name": "Nucleolus",
+                    "system_name": "Animal Cell",
+                    "location_text": "Dense dark round core sitting inside the nucleus.",
+                    "function_text": "Builds the subunits of ribosomes, the tiny protein factories sent out into the cytoplasm.",
+                    "related_parts": "Nucleus, Rough ER",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Rough_ER": {
+                    "display_name": "Rough endoplasmic reticulum",
+                    "system_name": "Animal Cell",
+                    "location_text": "Folded membrane sheets studded with tiny ribosomes right next to the nucleus.",
+                    "function_text": "Helps fold, modify, and transport newly made proteins headed for membranes or export.",
+                    "related_parts": "Nucleus, Smooth ER, Golgi apparatus",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Smooth_ER": {
+                    "display_name": "Smooth endoplasmic reticulum",
+                    "system_name": "Animal Cell",
+                    "location_text": "Branching network of smooth tubes extending outward from the rough ER.",
+                    "function_text": "Makes lipids and membrane fats, stores calcium, and helps break down harmful chemicals.",
+                    "related_parts": "Rough ER, Cytoplasm",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Golgi_apparatus": {
+                    "display_name": "Golgi apparatus",
+                    "system_name": "Animal Cell",
+                    "location_text": "Stack of curved flattened pouches with small budding sacs near the cell edge.",
+                    "function_text": "Sorts, tags, and packages proteins and fats from the ER and ships them to their destinations.",
+                    "related_parts": "Rough ER, Plasma membrane, Lysosomes",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Mitochondria": {
+                    "display_name": "Mitochondria",
+                    "system_name": "Animal Cell",
+                    "location_text": "Bean-shaped energy organelles scattered through the cytoplasm.",
+                    "function_text": "Convert fuel from food and oxygen into ATP, the energy currency that powers cell work.",
+                    "related_parts": "Cytoplasm, Rough ER",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Lysosomes": {
+                    "display_name": "Lysosomes",
+                    "system_name": "Animal Cell",
+                    "location_text": "Small round sacs filled with digestive enzymes floating in the cytoplasm.",
+                    "function_text": "Recycle worn-out cell parts and break down captured debris or invading microbes.",
+                    "related_parts": "Golgi apparatus, Cytoplasm",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Centrosome": {
+                    "display_name": "Centrosome (centrioles)",
+                    "system_name": "Animal Cell",
+                    "location_text": "Pair of tiny barrel-shaped microtubule bundles resting beside the nucleus.",
+                    "function_text": "Organizes the cell's internal tracks and helps pull chromosomes apart evenly when the cell divides.",
+                    "related_parts": "Nucleus, Cytoplasm",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                }
+            }
+        },
+        {
+            "id": "plant_cell",
+            "name": "Plant Cell",
+            "category": "cell",
+            "unitLabel": "organelles",
+            "subtitle": "Rigid cell wall, large water vacuole, and green chloroplasts",
+            "description": "Look inside a plant cell to see its sturdy cellulose wall, giant central vacuole, chloroplasts, and nucleus.",
+            "render": "./assets/models/renders/plant_cell.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "plant_cell",
+            "cutawayOcclusion": true,
+            "outerShellKey": "Cell_wall",
+            "cameraAngle": [
+                0.58,
+                1.12,
+                2.38
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Cell_wall",
+                    "name": "Cell wall",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Plasma_membrane",
+                    "name": "Plasma membrane",
+                    "colorToken": "--sys-lymphatic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Central_vacuole",
+                    "name": "Central vacuole",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nucleus",
+                    "name": "Nucleus",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Chloroplasts",
+                    "name": "Chloroplasts",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Endoplasmic_reticulum",
+                    "name": "Endoplasmic reticulum",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Golgi_apparatus",
+                    "name": "Golgi apparatus",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Mitochondria",
+                    "name": "Mitochondria",
+                    "colorToken": "--sys-membrane",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Cytoplasm",
+                    "name": "Cytoplasm",
+                    "colorToken": "--sys-matrix",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Cell_wall": {
+                    "display_name": "Cell wall",
+                    "system_name": "Plant Cell",
+                    "location_text": "Thick protective outer layer giving the plant cell its hexagonal shape.",
+                    "function_text": "Made of strong cellulose fibers that support the plant upright and prevent the cell from bursting.",
+                    "related_parts": "Plasma membrane, Chloroplasts",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Plasma_membrane": {
+                    "display_name": "Plasma membrane",
+                    "system_name": "Plant Cell",
+                    "location_text": "Thin flexible living lining pressed snugly inside the cell wall.",
+                    "function_text": "Controls which water, minerals, and sugars move into and out of the plant cell.",
+                    "related_parts": "Cell wall, Cytoplasm",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Central_vacuole": {
+                    "display_name": "Central vacuole",
+                    "system_name": "Plant Cell",
+                    "location_text": "Large clear water-filled sac taking up much of the inner room.",
+                    "function_text": "Stores water, nutrients, and salts, pushing gently outward so stems and leaves stay firm and crisp.",
+                    "related_parts": "Cytoplasm, Nucleus, Chloroplasts",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Nucleus": {
+                    "display_name": "Nucleus",
+                    "system_name": "Plant Cell",
+                    "location_text": "Rounded DNA chamber pushed toward the side by the large central vacuole.",
+                    "function_text": "Holds the plant's genetic instructions and coordinates growth, repair, and protein production.",
+                    "related_parts": "Endoplasmic reticulum, Central vacuole",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Chloroplasts": {
+                    "display_name": "Chloroplasts",
+                    "system_name": "Plant Cell",
+                    "location_text": "Green lens-shaped organelles arranged around the outer rim of the cell.",
+                    "function_text": "Capture sunlight with chlorophyll to turn carbon dioxide and water into sugar and oxygen.",
+                    "related_parts": "Cytoplasm, Mitochondria, Central vacuole",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Endoplasmic_reticulum": {
+                    "display_name": "Endoplasmic reticulum",
+                    "system_name": "Plant Cell",
+                    "location_text": "Folded membrane sheets wrapped closely around the nucleus.",
+                    "function_text": "Builds and folds new proteins and lipids needed across the plant cell.",
+                    "related_parts": "Nucleus, Golgi apparatus",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Golgi_apparatus": {
+                    "display_name": "Golgi apparatus",
+                    "system_name": "Plant Cell",
+                    "location_text": "Stacked curved pouches near the center-front of the cytoplasm.",
+                    "function_text": "Packages proteins and builds carbohydrate materials used to grow the plant cell wall.",
+                    "related_parts": "Endoplasmic reticulum, Plasma membrane",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Mitochondria": {
+                    "display_name": "Mitochondria",
+                    "system_name": "Plant Cell",
+                    "location_text": "Bean-shaped energy organelles resting in the cytoplasm.",
+                    "function_text": "Break down sugars made during photosynthesis into ATP energy day and night.",
+                    "related_parts": "Chloroplasts, Cytoplasm",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Cytoplasm": {
+                    "display_name": "Cytoplasm",
+                    "system_name": "Plant Cell",
+                    "location_text": "Thin gel layer flowing between the plasma membrane and the central vacuole.",
+                    "function_text": "Carries nutrients and moves chloroplasts around the cell to catch the best light.",
+                    "related_parts": "Plasma membrane, Central vacuole",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Cooper, The Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                }
+            }
+        },
+        {
+            "id": "neuron",
+            "name": "Neuron (Nerve Cell)",
+            "category": "cell",
+            "unitLabel": "cell parts",
+            "subtitle": "Dendrites, cell body, myelin-wrapped axon, and synaptic tips",
+            "description": "Trace how electrical nerve signals enter the dendrites, race along the myelinated axon, and pass to the next cell.",
+            "render": "./assets/models/renders/neuron.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "neuron",
+            "cutawayOcclusion": false,
+            "cameraAngle": [
+                0.16,
+                0.72,
+                2.55
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Cell_body",
+                    "name": "Cell body (soma)",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nucleus",
+                    "name": "Nucleus",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Dendrites",
+                    "name": "Dendrites",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Axon",
+                    "name": "Axon",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Myelin_sheath",
+                    "name": "Myelin sheath",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nodes_of_Ranvier",
+                    "name": "Nodes of Ranvier",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Axon_terminals",
+                    "name": "Axon terminals",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Cell_body": {
+                    "display_name": "Cell body (soma)",
+                    "system_name": "Neuron",
+                    "location_text": "Star-shaped main hub at the left side where the branches meet.",
+                    "function_text": "Combines incoming messages from the dendrites and keeps the nerve cell healthy and supplied with proteins.",
+                    "related_parts": "Nucleus, Dendrites, Axon",
+                    "source_name": "OpenStax Anatomy and Physiology 2e (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Nucleus": {
+                    "display_name": "Nucleus",
+                    "system_name": "Neuron",
+                    "location_text": "Round control center tucked inside the cut-open cell body.",
+                    "function_text": "Holds the neuron's DNA instructions for making signaling channels and neurotransmitters.",
+                    "related_parts": "Cell body",
+                    "source_name": "OpenStax Anatomy and Physiology 2e (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Dendrites": {
+                    "display_name": "Dendrites",
+                    "system_name": "Neuron",
+                    "location_text": "Tree-like branching fibers spreading outward from the cell body.",
+                    "function_text": "Act like receiving antennas that pick up chemical signals from neighboring nerve cells.",
+                    "related_parts": "Cell body, Axon terminals",
+                    "source_name": "OpenStax Anatomy and Physiology 2e (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Axon": {
+                    "display_name": "Axon",
+                    "system_name": "Neuron",
+                    "location_text": "Long slender cable extending from the cell body all the way to the terminals.",
+                    "function_text": "Carries fast electrical impulses (action potentials) away from the cell body toward target cells.",
+                    "related_parts": "Cell body, Myelin sheath, Nodes of Ranvier",
+                    "source_name": "OpenStax Anatomy and Physiology 2e (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Myelin_sheath": {
+                    "display_name": "Myelin sheath",
+                    "system_name": "Neuron",
+                    "location_text": "Glossy fatty insulating sleeves wrapped along sections of the axon.",
+                    "function_text": "Insulates the axon like plastic around a wire so nerve signals travel much faster.",
+                    "related_parts": "Axon, Nodes of Ranvier",
+                    "source_name": "OpenStax Anatomy and Physiology 2e (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Nodes_of_Ranvier": {
+                    "display_name": "Nodes of Ranvier",
+                    "system_name": "Neuron",
+                    "location_text": "Tiny bare gaps between neighboring myelin sleeves along the axon.",
+                    "function_text": "Packed with ion channels that recharge the electrical impulse so it leaps rapidly from node to node.",
+                    "related_parts": "Myelin sheath, Axon",
+                    "source_name": "OpenStax Anatomy and Physiology 2e (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Axon_terminals": {
+                    "display_name": "Axon terminals",
+                    "system_name": "Neuron",
+                    "location_text": "Branching tips ending in rounded knobs at the far right end of the axon.",
+                    "function_text": "Release chemical messengers (neurotransmitters) across the synapse to talk to the next nerve or muscle.",
+                    "related_parts": "Axon, Dendrites",
+                    "source_name": "OpenStax Anatomy and Physiology 2e (CC BY 4.0)",
+                    "review_status": "needs_review"
+                }
+            }
+        },
+        {
+            "id": "cell_nucleus",
+            "name": "Cell Nucleus",
+            "category": "cell",
+            "unitLabel": "structures",
+            "subtitle": "Double nuclear membrane, octagonal pores, chromatin, and nucleolus",
+            "description": "Zoom into the cell's genetic vault to inspect its double envelope, protein pore gates, DNA chromatin, and nucleolus.",
+            "render": "./assets/models/renders/cell_nucleus.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "cell_nucleus",
+            "cutawayOcclusion": true,
+            "outerShellKey": "Outer_nuclear_membrane",
+            "cameraAngle": [
+                0.65,
+                1.05,
+                2.25
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Outer_nuclear_membrane",
+                    "name": "Outer membrane",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Inner_nuclear_membrane",
+                    "name": "Inner membrane",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nuclear_pores",
+                    "name": "Nuclear pores",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nucleoplasm",
+                    "name": "Nucleoplasm",
+                    "colorToken": "--sys-matrix",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Chromatin",
+                    "name": "Chromatin",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Nucleolus",
+                    "name": "Nucleolus",
+                    "colorToken": "--sys-cardiovascular",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Rough_ER_collar",
+                    "name": "Rough ER collar",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Outer_nuclear_membrane": {
+                    "display_name": "Outer nuclear membrane",
+                    "system_name": "Cell Nucleus",
+                    "location_text": "Outer skin of the double nuclear envelope.",
+                    "function_text": "Protects the genome and connects directly to the rough endoplasmic reticulum outside.",
+                    "related_parts": "Inner nuclear membrane, Nuclear pores, Rough ER collar",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Inner_nuclear_membrane": {
+                    "display_name": "Inner nuclear membrane",
+                    "system_name": "Cell Nucleus",
+                    "location_text": "Second smooth membrane layer just inside the outer envelope.",
+                    "function_text": "Lines the inside of the nucleus and anchors structural support fibers that hold chromatin in place.",
+                    "related_parts": "Outer nuclear membrane, Nucleoplasm, Chromatin",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Nuclear_pores": {
+                    "display_name": "Nuclear pore complexes",
+                    "system_name": "Cell Nucleus",
+                    "location_text": "Eight-sided protein rosette rings dotting the entire nuclear envelope.",
+                    "function_text": "Act as selective security gates letting RNA and ribosome parts out while importing needed proteins.",
+                    "related_parts": "Outer nuclear membrane, Inner nuclear membrane",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Nucleoplasm": {
+                    "display_name": "Nucleoplasm",
+                    "system_name": "Cell Nucleus",
+                    "location_text": "Clear gel-like fluid filling the inside of the nucleus.",
+                    "function_text": "Cushions the DNA strands and carries building blocks needed to copy genes into RNA.",
+                    "related_parts": "Chromatin, Nucleolus",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Chromatin": {
+                    "display_name": "Chromatin",
+                    "system_name": "Cell Nucleus",
+                    "location_text": "Long coiled loops of DNA wrapped around histone proteins filling the nucleus.",
+                    "function_text": "Packs meters of genetic code neatly inside the tiny nucleus while keeping active genes easy to read.",
+                    "related_parts": "Nucleolus, Nucleoplasm, Inner nuclear membrane",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Nucleolus": {
+                    "display_name": "Nucleolus",
+                    "system_name": "Cell Nucleus",
+                    "location_text": "Dense rounded core resting inside the cut-open nucleus.",
+                    "function_text": "Reads ribosomal genes and assembles ribosome building blocks before sending them through nuclear pores.",
+                    "related_parts": "Chromatin, Nuclear pores",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Rough_ER_collar": {
+                    "display_name": "Rough ER collar",
+                    "system_name": "Cell Nucleus",
+                    "location_text": "Ribosome-studded membrane folds attached directly to the outside of the nucleus.",
+                    "function_text": "Receives messenger RNA leaving the nuclear pores so ribosomes can immediately build new proteins.",
+                    "related_parts": "Outer nuclear membrane, Nuclear pores",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                }
+            }
+        },
+        {
+            "id": "mitochondrion",
+            "name": "Mitochondrion",
+            "subtitle": "The cell's energy maker, cut open to look inside",
+            "description": "See the folded inner walls, tiny ATP energy makers, and ring-shaped DNA inside a mitochondrion.",
+            "render": "./assets/models/renders/mitochondrion.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "mitochondrion",
+            "cameraAngle": [
+                0.62,
+                1.18,
+                2.38
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Outer_membrane",
+                    "name": "Outer membrane",
+                    "colorToken": "--sys-membrane",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Intermembrane_space",
+                    "name": "Intermembrane space",
+                    "colorToken": "--sys-skin",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Inner_membrane",
+                    "name": "Inner membrane",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Cristae",
+                    "name": "Cristae",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Matrix",
+                    "name": "Matrix",
+                    "colorToken": "--sys-matrix",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Mitochondrial_DNA",
+                    "name": "DNA",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Ribosomes",
+                    "name": "Ribosomes",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "ATP_synthase",
+                    "name": "ATP synthase",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Outer_membrane": {
+                    "display_name": "Outer membrane",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Forms the smooth outer skin wrapping all the way around the mitochondrion.",
+                    "function_text": "Protects the organelle and has tiny protein doorways (porins) that let small molecules pass in and out.",
+                    "related_parts": "Intermembrane space, Inner membrane",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Intermembrane_space": {
+                    "display_name": "Intermembrane space",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Narrow gap sandwiched between the outer membrane and the inner membrane.",
+                    "function_text": "Holds protons pumped across the inner membrane so they can flow back through ATP synthase to power the cell.",
+                    "related_parts": "Outer membrane, Inner membrane, ATP synthase",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Inner_membrane": {
+                    "display_name": "Inner membrane",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Lines the inside just beneath the intermembrane space and folds inward.",
+                    "function_text": "Acts as a tight barrier that holds the electron transport proteins needed to generate cellular energy.",
+                    "related_parts": "Cristae, Intermembrane space, ATP synthase",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Cristae": {
+                    "display_name": "Cristae",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Deep, rounded folds of the inner membrane reaching into the center.",
+                    "function_text": "Greatly increase the inner surface area so the mitochondrion can pack in many more energy-making proteins.",
+                    "related_parts": "Inner membrane, ATP synthase, Matrix",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Matrix": {
+                    "display_name": "Matrix",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Fills the deepest inner chamber surrounded by the inner membrane and cristae.",
+                    "function_text": "Contains enzymes for the citric acid cycle along with the mitochondrion's own DNA and ribosomes.",
+                    "related_parts": "Cristae, Mitochondrial DNA, Ribosomes",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Mitochondrial_DNA": {
+                    "display_name": "Mitochondrial DNA",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Small circular loops floating inside pockets of the inner matrix.",
+                    "function_text": "Stores genetic instructions so the mitochondrion can build several of its own key energy proteins.",
+                    "related_parts": "Matrix, Ribosomes",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Ribosomes": {
+                    "display_name": "Ribosomes",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Tiny two-part granules scattered through the mitochondrial matrix.",
+                    "function_text": "Read genetic messages from mitochondrial DNA to assemble protein chains right inside the organelle.",
+                    "related_parts": "Mitochondrial DNA, Matrix",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "ATP_synthase": {
+                    "display_name": "ATP synthase",
+                    "system_name": "Mitochondrion",
+                    "location_text": "Stalked molecular machines embedded along the ridges of the cristae folds.",
+                    "function_text": "Spin like tiny turbines as protons flow through them, building ATP — the main energy fuel of living cells.",
+                    "related_parts": "Cristae, Inner membrane, Intermembrane space",
+                    "source_name": "Alberts et al., Molecular Biology of the Cell (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                }
+            },
+            "category": "cell",
+            "unitLabel": "cell parts",
+            "cutawayOcclusion": true,
+            "outerShellKey": "Outer_membrane"
+        },
+        {
+            "id": "plastid",
+            "name": "Plastid",
+            "subtitle": "A plant chloroplast that turns sunlight into food",
+            "description": "Look inside a green chloroplast to see stacked thylakoid discs, connecting bridges, and stored starch.",
+            "render": "./assets/models/renders/plastid.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "plastid",
+            "cameraAngle": [
+                0.55,
+                1.22,
+                2.36
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Outer_membrane",
+                    "name": "Outer membrane",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Inner_membrane",
+                    "name": "Inner membrane",
+                    "colorToken": "--sys-lymphatic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Stroma",
+                    "name": "Stroma",
+                    "colorToken": "--sys-lymphatic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Grana",
+                    "name": "Grana",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Thylakoids",
+                    "name": "Thylakoids",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Stromal_lamellae",
+                    "name": "Lamellae",
+                    "colorToken": "--sys-lymphatic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Starch_grain",
+                    "name": "Starch grain",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Plastid_DNA",
+                    "name": "DNA",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Ribosomes",
+                    "name": "Ribosomes",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Outer_membrane": {
+                    "display_name": "Outer membrane",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Smooth outer boundary enclosing the entire lens-shaped plastid.",
+                    "function_text": "Protects the chloroplast and lets small water, gas, and nutrient molecules move freely across.",
+                    "related_parts": "Inner membrane, Stroma",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Inner_membrane": {
+                    "display_name": "Inner membrane",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Second envelope layer lying just inside the outer membrane.",
+                    "function_text": "Carefully controls which proteins and sugars enter or leave the inner stroma.",
+                    "related_parts": "Outer membrane, Stroma",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Stroma": {
+                    "display_name": "Stroma",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Thick fluid space filling the inside of the plastid around the green stacks.",
+                    "function_text": "Uses carbon dioxide and energy from the thylakoids to build sugars in the Calvin cycle.",
+                    "related_parts": "Grana, Starch grain, Plastid DNA",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Thylakoids": {
+                    "display_name": "Thylakoids",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Flattened green membrane sacs stacked inside the stroma.",
+                    "function_text": "Hold green chlorophyll molecules that catch sunlight to split water, release oxygen, and capture energy.",
+                    "related_parts": "Grana, Stromal lamellae",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Grana": {
+                    "display_name": "Grana",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Neat coin-like towers made of many thylakoid discs stacked together.",
+                    "function_text": "Organize light-catching chlorophyll systems tightly together to harvest sunlight efficiently.",
+                    "related_parts": "Thylakoids, Stromal lamellae, Stroma",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Stromal_lamellae": {
+                    "display_name": "Stromal lamellae",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Flat membrane bridges running through the stroma from one granum stack to the next.",
+                    "function_text": "Keep all the grana stacks spaced apart and connect their inner chambers into one shared network.",
+                    "related_parts": "Grana, Thylakoids, Stroma",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Starch_grain": {
+                    "display_name": "Starch grain",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Smooth pale oval granules resting between grana stacks inside the stroma.",
+                    "function_text": "Temporarily store extra sugar made during sunny hours so the plant can use it at night.",
+                    "related_parts": "Stroma, Grana",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Plastid_DNA": {
+                    "display_name": "Plastid DNA",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Circular DNA rings floating in clear pockets of the stroma.",
+                    "function_text": "Carries genes needed to build key photosynthesis proteins right inside the chloroplast.",
+                    "related_parts": "Stroma, Ribosomes",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                },
+                "Ribosomes": {
+                    "display_name": "Ribosomes",
+                    "system_name": "Plastid (Chloroplast)",
+                    "location_text": "Small round protein-making particles dotted throughout the stroma.",
+                    "function_text": "Translate instructions from plastid DNA into working enzymes for photosynthesis.",
+                    "related_parts": "Plastid DNA, Stroma",
+                    "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
+                    "review_status": "needs_review"
+                }
+            },
+            "category": "cell",
+            "unitLabel": "cell parts",
+            "cutawayOcclusion": true,
+            "outerShellKey": "Outer_membrane"
+        },
+        {
+            "id": "dna_helix",
+            "name": "DNA Double Helix",
+            "category": "molecular",
+            "unitLabel": "components",
+            "subtitle": "Sugar-phosphate strands, A-T & G-C bases, and hydrogen bonds",
+            "description": "Rotate a right-handed B-DNA helix showing the major and minor grooves, four bases, and paired hydrogen bonds.",
+            "render": "./assets/models/renders/dna_helix.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "dna_helix",
+            "cutawayOcclusion": false,
+            "cameraAngle": [
+                0.55,
+                0.35,
+                2.35
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Phosphate_backbone",
+                    "name": "Phosphate backbone",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Deoxyribose_sugar",
+                    "name": "Deoxyribose sugar",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Adenine",
+                    "name": "Adenine (A)",
+                    "colorToken": "--sys-cardiovascular",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Thymine",
+                    "name": "Thymine (T)",
+                    "colorToken": "--sys-nervous",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Guanine",
+                    "name": "Guanine (G)",
+                    "colorToken": "--sys-thylakoid",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Cytosine",
+                    "name": "Cytosine (C)",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Hydrogen_bonds",
+                    "name": "Hydrogen bonds",
+                    "colorToken": "--sys-matrix",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Phosphate_backbone": {
+                    "display_name": "Phosphate backbone",
+                    "system_name": "DNA Double Helix",
+                    "location_text": "Two twisting outer rails running in opposite directions along the helix.",
+                    "function_text": "Links one sugar unit to the next with strong chemical bonds that protect the inner genetic code.",
+                    "related_parts": "Deoxyribose sugar",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Deoxyribose_sugar": {
+                    "display_name": "Deoxyribose sugar",
+                    "system_name": "DNA Double Helix",
+                    "location_text": "Five-carbon sugar rings sitting just inside each phosphate rail.",
+                    "function_text": "Connects the outer phosphate backbone to each inner nitrogen base letter (A, T, G, or C).",
+                    "related_parts": "Phosphate backbone, Adenine, Thymine, Guanine, Cytosine",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Adenine": {
+                    "display_name": "Adenine (A)",
+                    "system_name": "DNA Double Helix",
+                    "location_text": "Double-ring purine base (coral red) jutting inward from the sugar ring.",
+                    "function_text": "Always pairs across the helix with Thymine using two hydrogen bonds to spell genetic instructions.",
+                    "related_parts": "Thymine, Hydrogen bonds, Deoxyribose sugar",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Thymine": {
+                    "display_name": "Thymine (T)",
+                    "system_name": "DNA Double Helix",
+                    "location_text": "Single-ring pyrimidine base (golden amber) paired opposite Adenine.",
+                    "function_text": "Locks strictly with Adenine via two hydrogen bonds so DNA copies accurately during cell division.",
+                    "related_parts": "Adenine, Hydrogen bonds, Deoxyribose sugar",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Guanine": {
+                    "display_name": "Guanine (G)",
+                    "system_name": "DNA Double Helix",
+                    "location_text": "Double-ring purine base (emerald green) projecting inward across the helix.",
+                    "function_text": "Always pairs with Cytosine using three strong hydrogen bonds, adding extra stability to the DNA twist.",
+                    "related_parts": "Cytosine, Hydrogen bonds, Deoxyribose sugar",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Cytosine": {
+                    "display_name": "Cytosine (C)",
+                    "system_name": "DNA Double Helix",
+                    "location_text": "Single-ring pyrimidine base (sapphire blue) paired opposite Guanine.",
+                    "function_text": "Forms three hydrogen bonds strictly with Guanine to keep the two DNA strands the exact same width.",
+                    "related_parts": "Guanine, Hydrogen bonds, Deoxyribose sugar",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                },
+                "Hydrogen_bonds": {
+                    "display_name": "Hydrogen bonds",
+                    "system_name": "DNA Double Helix",
+                    "location_text": "Delicate cross-bridges linking matched bases down the center of the helix.",
+                    "function_text": "Hold the two strands together (2 bonds for A-T, 3 for G-C) yet unzip easily when cells copy DNA.",
+                    "related_parts": "Adenine, Thymine, Guanine, Cytosine",
+                    "source_name": "OpenStax Biology 2e (CC BY 4.0) & Alberts, Molecular Biology of the Cell",
+                    "review_status": "needs_review"
+                }
+            }
+        },
+        {
+            "id": "bacteriophage",
+            "name": "Bacteriophage (T4)",
+            "category": "molecular",
+            "unitLabel": "viral parts",
+            "subtitle": "A bacteria-infecting virus with cutaway head and landing legs",
+            "description": "Inspect a T4 phage's faceted capsid, tightly coiled DNA, contractile tail sheath, baseplate, and jointed tail fibers.",
+            "render": "./assets/models/renders/bacteriophage.png",
+            "outline": "cell",
+            "scaleNote": "Illustrative model, not to scale",
+            "hasDepthSlider": false,
+            "singleGlb": "bacteriophage",
+            "cutawayOcclusion": false,
+            "cameraAngle": [
+                0.62,
+                0.45,
+                2.55
+            ],
+            "tours": [],
+            "layers": [
+                {
+                    "slug": "Capsid_head",
+                    "name": "Capsid head",
+                    "colorToken": "--sys-respiratory",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Viral_DNA",
+                    "name": "Viral DNA",
+                    "colorToken": "--sys-cardiovascular",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Collar_and_whiskers",
+                    "name": "Collar & whiskers",
+                    "colorToken": "--sys-digestive",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Tail_sheath",
+                    "name": "Tail sheath",
+                    "colorToken": "--sys-genetic",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Inner_tail_tube",
+                    "name": "Inner tail tube",
+                    "colorToken": "--sys-skeleton",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Baseplate",
+                    "name": "Baseplate & pins",
+                    "colorToken": "--sys-membrane",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                },
+                {
+                    "slug": "Tail_fibers",
+                    "name": "Tail fibers",
+                    "colorToken": "--sys-muscles",
+                    "defaultOn": true,
+                    "mode": "mesh"
+                }
+            ],
+            "parts": {
+                "Capsid_head": {
+                    "display_name": "Capsid head",
+                    "system_name": "Bacteriophage T4",
+                    "location_text": "Elongated geometric protein shell at the top of the virus (cut open in front).",
+                    "function_text": "Forms a tough protective armored vault around the virus's tightly packed DNA genome.",
+                    "related_parts": "Viral DNA, Collar and whiskers",
+                    "source_name": "OpenStax Microbiology (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Viral_DNA": {
+                    "display_name": "Viral DNA",
+                    "system_name": "Bacteriophage T4",
+                    "location_text": "Tightly wound double-stranded genetic coil packed inside the capsid head.",
+                    "function_text": "Carries the blueprint injected into a host bacterium to reprogram it into building new phages.",
+                    "related_parts": "Capsid head, Inner tail tube",
+                    "source_name": "OpenStax Microbiology (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Collar_and_whiskers": {
+                    "display_name": "Collar and whiskers",
+                    "system_name": "Bacteriophage T4",
+                    "location_text": "Six-sided neck ring and fine sensing threads between the head and tail.",
+                    "function_text": "Joins the capsid head to the tail and helps fold the long tail fibers when conditions are poor for landing.",
+                    "related_parts": "Capsid head, Tail sheath",
+                    "source_name": "OpenStax Microbiology (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Tail_sheath": {
+                    "display_name": "Contractile tail sheath",
+                    "system_name": "Bacteriophage T4",
+                    "location_text": "Helically ribbed outer sleeve surrounding the central tail tube.",
+                    "function_text": "Acts like a spring-loaded piston that contracts rapidly on landing to drive the inner needle through the bacterial wall.",
+                    "related_parts": "Inner tail tube, Collar and whiskers, Baseplate",
+                    "source_name": "OpenStax Microbiology (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Inner_tail_tube": {
+                    "display_name": "Inner tail tube",
+                    "system_name": "Bacteriophage T4",
+                    "location_text": "Hollow rigid protein cylinder running straight down the middle of the sheath.",
+                    "function_text": "Serves as a microscopic syringe channel delivering viral DNA from the head into the bacterium.",
+                    "related_parts": "Tail sheath, Viral DNA, Baseplate",
+                    "source_name": "OpenStax Microbiology (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Baseplate": {
+                    "display_name": "Baseplate and tail pins",
+                    "system_name": "Bacteriophage T4",
+                    "location_text": "Six-sided docking hub at the bottom of the tail armed with short spikes.",
+                    "function_text": "Locks onto the bacterial surface and triggers sheath contraction while piercing the outer cell layer.",
+                    "related_parts": "Tail fibers, Tail sheath, Inner tail tube",
+                    "source_name": "OpenStax Microbiology (CC BY 4.0)",
+                    "review_status": "needs_review"
+                },
+                "Tail_fibers": {
+                    "display_name": "Long tail fibers",
+                    "system_name": "Bacteriophage T4",
+                    "location_text": "Six long jointed leg-like proteins radiating outward from the baseplate.",
+                    "function_text": "Walk across a bacterium's surface like sensors to recognize the right host receptors before locking down.",
+                    "related_parts": "Baseplate",
+                    "source_name": "OpenStax Microbiology (CC BY 4.0)",
+                    "review_status": "needs_review"
+                }
+            }
         }
-      }
-    },
-    {
-      "id": "plastid",
-      "name": "Plastid",
-      "subtitle": "A plant chloroplast that turns sunlight into food",
-      "description": "Look inside a green chloroplast to see stacked thylakoid discs, connecting bridges, and stored starch.",
-      "render": "./assets/models/renders/plastid.png",
-      "outline": "cell",
-      "scaleNote": "Illustrative model, not to scale",
-      "hasDepthSlider": false,
-      "singleGlb": "plastid",
-      "cameraAngle": [0.55, 1.22, 2.36],
-      "tours": [],
-      "layers": [
-        { "slug": "Outer_membrane", "name": "Outer membrane", "colorToken": "--sys-thylakoid", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Inner_membrane", "name": "Inner membrane", "colorToken": "--sys-lymphatic", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Stroma", "name": "Stroma", "colorToken": "--sys-lymphatic", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Grana", "name": "Grana", "colorToken": "--sys-thylakoid", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Thylakoids", "name": "Thylakoids", "colorToken": "--sys-thylakoid", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Stromal_lamellae", "name": "Lamellae", "colorToken": "--sys-lymphatic", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Starch_grain", "name": "Starch grain", "colorToken": "--sys-skeleton", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Plastid_DNA", "name": "DNA", "colorToken": "--sys-genetic", "defaultOn": true, "mode": "mesh" },
-        { "slug": "Ribosomes", "name": "Ribosomes", "colorToken": "--sys-nervous", "defaultOn": true, "mode": "mesh" }
-      ],
-      "parts": {
-        "Outer_membrane": {
-          "display_name": "Outer membrane",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Smooth outer boundary enclosing the entire lens-shaped plastid.",
-          "function_text": "Protects the chloroplast and lets small water, gas, and nutrient molecules move freely across.",
-          "related_parts": "Inner membrane, Stroma",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Inner_membrane": {
-          "display_name": "Inner membrane",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Second envelope layer lying just inside the outer membrane.",
-          "function_text": "Carefully controls which proteins and sugars enter or leave the inner stroma.",
-          "related_parts": "Outer membrane, Stroma",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Stroma": {
-          "display_name": "Stroma",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Thick fluid space filling the inside of the plastid around the green stacks.",
-          "function_text": "Uses carbon dioxide and energy from the thylakoids to build sugars in the Calvin cycle.",
-          "related_parts": "Grana, Starch grain, Plastid DNA",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Thylakoids": {
-          "display_name": "Thylakoids",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Flattened green membrane sacs stacked inside the stroma.",
-          "function_text": "Hold green chlorophyll molecules that catch sunlight to split water, release oxygen, and capture energy.",
-          "related_parts": "Grana, Stromal lamellae",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Grana": {
-          "display_name": "Grana",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Neat coin-like towers made of many thylakoid discs stacked together.",
-          "function_text": "Organize light-catching chlorophyll systems tightly together to harvest sunlight efficiently.",
-          "related_parts": "Thylakoids, Stromal lamellae, Stroma",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Stromal_lamellae": {
-          "display_name": "Stromal lamellae",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Flat membrane bridges running through the stroma from one granum stack to the next.",
-          "function_text": "Keep all the grana stacks spaced apart and connect their inner chambers into one shared network.",
-          "related_parts": "Grana, Thylakoids, Stroma",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Starch_grain": {
-          "display_name": "Starch grain",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Smooth pale oval granules resting between grana stacks inside the stroma.",
-          "function_text": "Temporarily store extra sugar made during sunny hours so the plant can use it at night.",
-          "related_parts": "Stroma, Grana",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Plastid_DNA": {
-          "display_name": "Plastid DNA",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Circular DNA rings floating in clear pockets of the stroma.",
-          "function_text": "Carries genes needed to build key photosynthesis proteins right inside the chloroplast.",
-          "related_parts": "Stroma, Ribosomes",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        },
-        "Ribosomes": {
-          "display_name": "Ribosomes",
-          "system_name": "Plastid (Chloroplast)",
-          "location_text": "Small round protein-making particles dotted throughout the stroma.",
-          "function_text": "Translate instructions from plastid DNA into working enzymes for photosynthesis.",
-          "related_parts": "Plastid DNA, Stroma",
-          "source_name": "Cooper, The Cell: A Molecular Approach (NCBI Bookshelf)",
-          "review_status": "needs_review"
-        }
-      }
-    }
-  ]
+    ]
 }

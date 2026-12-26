@@ -63,8 +63,8 @@
     --accent-on-solid: #FFFFFF;
     --accent-secondary: #156582;
     --accent-ring: rgba(13, 115, 107, 0.16);
-    --bio-pattern: rgba(13, 115, 107, 0.085);
-    --bio-pattern-soft: rgba(21, 101, 130, 0.055);
+    --bio-pattern: rgba(13, 115, 107, 0.19);
+    --bio-pattern-soft: rgba(21, 101, 130, 0.13);
 
     /* Luminous Clean Clinical 3D Studio (Complete Anatomy / BioDigital Daylight Look) */
     --stage-bg: #E5EFEF;
@@ -188,8 +188,8 @@
     --accent-on-solid: #FFFFFF;
     --accent-secondary: #0F766E;
     --accent-ring: rgba(29, 86, 201, 0.16);
-    --bio-pattern: rgba(29, 86, 201, 0.08);
-    --bio-pattern-soft: rgba(15, 118, 110, 0.055);
+    --bio-pattern: rgba(29, 86, 201, 0.185);
+    --bio-pattern-soft: rgba(15, 118, 110, 0.125);
 
     --stage-bg: #E5EDF6;
     --stage-bg-center: #FAFBFD;

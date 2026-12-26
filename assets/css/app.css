@@ -44,7 +44,7 @@ body.is-viewer-mode {
     overflow-x: hidden;
 }
 
-/* Subtle Low-Opacity Biological & Anatomical Scientific Illustration Backdrop */
+/* Rich Scientific Biological & Anatomical Line-Art Wallpaper Backdrop */
 .home-bio-backdrop {
     position: absolute;
     inset: 0;
@@ -53,22 +53,71 @@ body.is-viewer-mode {
     z-index: 0;
 }
 
-.bio-svg-left {
+.bio-svg {
     position: absolute;
-    top: 76px;
-    left: -36px;
-    width: 340px;
-    height: 640px;
     color: var(--bio-pattern);
+    pointer-events: none;
+}
+
+.bio-svg-tile {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--bio-pattern-soft);
+    opacity: 0.65;
+}
+
+.bio-svg-soft {
+    color: var(--bio-pattern-soft);
+}
+
+.bio-svg-left {
+    top: 72px;
+    left: -34px;
+    width: 350px;
+    height: 660px;
 }
 
 .bio-svg-right {
-    position: absolute;
-    top: 56px;
-    right: -40px;
-    width: 520px;
-    height: 640px;
-    color: var(--bio-pattern);
+    top: 52px;
+    right: -36px;
+    width: 530px;
+    height: 650px;
+}
+
+.bio-svg-top-center {
+    top: 66px;
+    left: 38%;
+    width: 340px;
+    height: 220px;
+}
+
+.bio-svg-mid-left {
+    top: 760px;
+    left: -26px;
+    width: 350px;
+    height: 540px;
+}
+
+.bio-svg-mid-right {
+    top: 980px;
+    right: -24px;
+    width: 360px;
+    height: 560px;
+}
+
+.bio-svg-lower-left {
+    bottom: 220px;
+    left: -18px;
+    width: 360px;
+    height: 420px;
+}
+
+.bio-svg-lower-right {
+    bottom: 72px;
+    right: -20px;
+    width: 400px;
+    height: 440px;
 }
 
 .home-topbar-wrap,
@@ -280,29 +329,6 @@ body.is-viewer-mode {
     border-radius: 14px;
     border-color: var(--border-strong);
     box-shadow: var(--shadow-float);
-}
-
-.home-trust-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 18px;
-    padding-top: 4px;
-}
-
-.trust-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--type-14);
-    font-weight: 500;
-    color: var(--text-secondary);
-}
-
-.trust-item .ui-icon {
-    width: 18px;
-    height: 18px;
-    color: var(--accent);
 }
 
 /* Right Column: Interactive Hero Specimen Visual Stage */
@@ -564,7 +590,64 @@ body.is-viewer-mode {
     transform: scale(0.97);
 }
 
-/* Three Large Museum Exhibit Choices */
+/* Category Filter Tabs above the 15-Exhibit Atlas Grid */
+.exhibit-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.exhibit-filter-pill {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--border-line);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: var(--type-14);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: background-color var(--dur-hover) var(--ease-enter), border-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter), transform var(--dur-press) var(--ease-enter);
+}
+
+.exhibit-filter-pill:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+.exhibit-filter-pill.is-selected {
+    background-color: var(--accent-solid);
+    border-color: var(--accent-solid);
+    color: var(--accent-on-solid);
+}
+
+.exhibit-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.exhibit-filter-pill.is-selected .exhibit-filter-count {
+    background-color: var(--accent-pressed);
+    color: var(--accent-on-solid);
+}
+
+/* Interactive 3D Atlas Exhibit Grid */
 .exhibit-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -583,8 +666,8 @@ body.is-viewer-mode {
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    animation: homeRevealUp 520ms var(--ease-panel-open) both;
-    animation-delay: calc(130ms + var(--card-idx, 0) * 75ms);
+    animation: homeRevealUp 440ms var(--ease-panel-open) both;
+    animation-delay: calc(60ms + min(var(--card-idx, 0), 8) * 38ms);
     transition: transform 240ms var(--ease-panel-open), box-shadow 240ms var(--ease-panel-open), border-color 200ms var(--ease-enter);
 }
 
@@ -1536,17 +1619,66 @@ body.is-viewer-mode {
         min-height: 40px;
     }
 
-    .home-nav-links,
-    .bio-svg-left {
+    .home-nav-links {
         display: none;
     }
 
+    /* Keep rich biological line-art visible across the entire mobile scroll */
+    .bio-svg-left {
+        top: 60px;
+        left: -58px;
+        width: 210px;
+        height: 400px;
+        opacity: 0.9;
+    }
+
     .bio-svg-right {
-        width: 340px;
-        height: 420px;
-        right: -90px;
-        top: 40px;
-        opacity: 0.75;
+        width: 300px;
+        height: 380px;
+        right: -96px;
+        top: 120px;
+        opacity: 0.95;
+    }
+
+    .bio-svg-top-center {
+        top: 380px;
+        left: auto;
+        right: -40px;
+        width: 230px;
+        height: 150px;
+        opacity: 0.85;
+    }
+
+    .bio-svg-mid-left {
+        top: 940px;
+        left: -62px;
+        width: 220px;
+        height: 340px;
+        opacity: 0.9;
+    }
+
+    .bio-svg-mid-right {
+        top: 1620px;
+        right: -54px;
+        width: 230px;
+        height: 360px;
+        opacity: 0.9;
+    }
+
+    .bio-svg-lower-left {
+        bottom: 620px;
+        left: -48px;
+        width: 220px;
+        height: 260px;
+        opacity: 0.85;
+    }
+
+    .bio-svg-lower-right {
+        bottom: 120px;
+        right: -48px;
+        width: 250px;
+        height: 270px;
+        opacity: 0.9;
     }
 
     .home-main {
