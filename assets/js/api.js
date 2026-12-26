@@ -1,10 +1,27 @@
 /**
- * AnatomeX Frontend API Client with Local Offline Cache & CSRF Handling
- * Rule 8 & 52: Works offline with cached catalog, and exposes explicit empty, error,
- * offline, and retry states for every data request.
+ * AnatomeX Frontend API Client with Local Offline Cache, CSRF Handling & Localhost ?slow=1 Testing
+ * Rules 8, 19, 20 & 52:
+ * - Zero fake delays for real visitors.
+ * - ?slow=1 (strictly on localhost / 127.0.0.1) delays requests so every loading state can be verified.
+ * - ?fail=1 (strictly on localhost / 127.0.0.1) simulates request failure to verify error message + Retry.
  */
 
 const CACHE_KEY = 'anatomex_catalog_v1';
+
+export const IS_LOCAL_HOST = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+
+export function isSlowMode() {
+    return IS_LOCAL_HOST && new URLSearchParams(window.location.search).get('slow') === '1';
+}
+
+export function isFailMode() {
+    return IS_LOCAL_HOST && new URLSearchParams(window.location.search).get('fail') === '1';
+}
+
+export function maybeSlowDelay(ms = 1500) {
+    if (!isSlowMode()) return Promise.resolve();
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export class AnatomyApiClient {
     constructor() {
@@ -35,6 +52,16 @@ export class AnatomyApiClient {
             }
         }
 
+        if (isSlowMode()) {
+            await maybeSlowDelay(options.slowMs || 1500);
+        }
+
+        if (isFailMode() && !options.ignoreFailMode) {
+            const err = new Error('Could not load this content right now.');
+            err.code = 'SIMULATED_FAIL';
+            throw err;
+        }
+
         let response;
         try {
             response = await fetch(path, {
@@ -55,7 +82,7 @@ export class AnatomyApiClient {
         try {
             payload = await response.json();
         } catch (parseErr) {
-            const err = new Error(`Unexpected server response (HTTP ${response.status}).`);
+            const err = new Error('Unexpected response from server.');
             err.code = 'PARSE_ERROR';
             throw err;
         }
@@ -65,7 +92,7 @@ export class AnatomyApiClient {
         }
 
         if (!response.ok || (payload && payload.ok === false)) {
-            const err = new Error((payload && payload.error) || `Request failed (${response.status}).`);
+            const err = new Error((payload && payload.error) || 'Request could not be completed.');
             err.status = response.status;
             err.code = response.status === 401 ? 'UNAUTHORIZED' : 'API_ERROR';
             throw err;
@@ -76,7 +103,7 @@ export class AnatomyApiClient {
 
     async initSession() {
         try {
-            const data = await this.request('./api/auth.php');
+            const data = await this.request('./api/auth.php', { ignoreFailMode: true, slowMs: 900 });
             this.csrfToken = data.csrf_token || '';
             this.user = data.user || null;
             this.dbReady = Boolean(data.db_ready);
@@ -88,7 +115,7 @@ export class AnatomyApiClient {
 
     async fetchCatalog() {
         try {
-            const data = await this.request('./api/structures.php');
+            const data = await this.request('./api/structures.php', { slowMs: 1800 });
             try {
                 localStorage.setItem(CACHE_KEY, JSON.stringify(data));
             } catch (_) {
@@ -96,13 +123,15 @@ export class AnatomyApiClient {
             }
             return { ...data, source: 'live' };
         } catch (err) {
-            const cachedRaw = localStorage.getItem(CACHE_KEY);
-            if (cachedRaw) {
-                try {
-                    const cached = JSON.parse(cachedRaw);
-                    return { ...cached, source: 'cache', warning: err.message };
-                } catch (_) {
-                    // Fall through
+            if (!isFailMode()) {
+                const cachedRaw = localStorage.getItem(CACHE_KEY);
+                if (cachedRaw) {
+                    try {
+                        const cached = JSON.parse(cachedRaw);
+                        return { ...cached, source: 'cache', warning: err.message };
+                    } catch (_) {
+                        // Fall through
+                    }
                 }
             }
             throw err;
@@ -110,13 +139,14 @@ export class AnatomyApiClient {
     }
 
     async fetchStructure(meshKey) {
-        return this.request(`./api/structures.php?mesh_key=${encodeURIComponent(meshKey)}`);
+        return this.request(`./api/structures.php?mesh_key=${encodeURIComponent(meshKey)}`, { slowMs: 1400 });
     }
 
     async login(email, password) {
         const res = await this.request('./api/auth.php', {
             method: 'POST',
-            body: { action: 'login', email, password }
+            body: { action: 'login', email, password },
+            slowMs: 1600
         });
         this.user = res.user;
         return res;
@@ -125,7 +155,8 @@ export class AnatomyApiClient {
     async register(name, email, password) {
         const res = await this.request('./api/auth.php', {
             method: 'POST',
-            body: { action: 'register', name, email, password }
+            body: { action: 'register', name, email, password },
+            slowMs: 1600
         });
         this.user = res.user;
         return res;
@@ -134,20 +165,22 @@ export class AnatomyApiClient {
     async logout() {
         const res = await this.request('./api/auth.php', {
             method: 'POST',
-            body: { action: 'logout' }
+            body: { action: 'logout' },
+            ignoreFailMode: true
         });
         this.user = null;
         return res;
     }
 
     async getBookmarks() {
-        return this.request('./api/bookmarks.php');
+        return this.request('./api/bookmarks.php', { slowMs: 1500 });
     }
 
     async saveBookmark(payload) {
         return this.request('./api/bookmarks.php', {
             method: 'POST',
-            body: { action: 'save', ...payload }
+            body: { action: 'save', ...payload },
+            slowMs: 1500
         });
     }
 
@@ -155,36 +188,39 @@ export class AnatomyApiClient {
         const body = typeof idOrKey === 'number'
             ? { action: 'delete', id: idOrKey }
             : { action: 'delete', mesh_key: String(idOrKey) };
-        return this.request('./api/bookmarks.php', { method: 'POST', body });
+        return this.request('./api/bookmarks.php', { method: 'POST', body, slowMs: 1200 });
     }
 
     async getNotes(meshKey = '') {
         const qs = meshKey ? `?mesh_key=${encodeURIComponent(meshKey)}` : '';
-        return this.request(`./api/notes.php${qs}`);
+        return this.request(`./api/notes.php${qs}`, { slowMs: 1500 });
     }
 
     async saveNote(payload) {
         return this.request('./api/notes.php', {
             method: 'POST',
-            body: { action: 'save', ...payload }
+            body: { action: 'save', ...payload },
+            slowMs: 1500
         });
     }
 
     async deleteNote(id) {
         return this.request('./api/notes.php', {
             method: 'POST',
-            body: { action: 'delete', id }
+            body: { action: 'delete', id },
+            slowMs: 1200
         });
     }
 
     async saveQuizAttempt(payload) {
         return this.request('./api/quiz.php', {
             method: 'POST',
-            body: payload
+            body: payload,
+            slowMs: 1200
         });
     }
 
     async getQuizAttempts() {
-        return this.request('./api/quiz.php');
+        return this.request('./api/quiz.php', { slowMs: 1500 });
     }
 }

@@ -1,16 +1,22 @@
 /**
  * AnatomeX Redesigned Application Controller — "A Quiet Science Museum"
- * Drives Home Screen (models.json catalog, search, continue session, quiz)
- * and 3D Exhibit Viewer (PC & Phone 3-height bottom sheets, free-space centering,
- * plain-English controls, first-visit hints, and non-technical error handling).
+ * Implements Final Master Prompt Sections A, B & C:
+ * - Zero-layout-shift overlay Info Panel (320 ms cubic-bezier(0.22, 1, 0.36, 1) open, 220 ms close),
+ *   immediate skeleton on open followed by 40 ms staggered line reveal, smooth cross-fade when already open,
+ *   cancellation safety on rapid clicks or halfway close.
+ * - Phone 1:1 finger-tracking bottom sheet settling with spring physics.
+ * - Complete loading states (Rules 13-20): app-start outline animation, slim model progress + low->medium
+ *   cross-fade, Home card image shimmer, Info text skeleton, Search row skeletons, Menu/Sheet row skeletons
+ *   strictly while data loads, Saved/Notes/Quiz-history list skeletons, inline button spinner + disabled,
+ *   thin top page-change bar, failure message + Retry, and localhost-only ?slow=1 verification mode.
  */
 
-import { AnatomyViewer, formatReadableMeshName } from './viewer.js?v=20261225r3';
-import { SmartLabelManager } from './labels.js?v=20261225r3';
-import { AnatomyApiClient } from './api.js?v=20261225r3';
-import { JourneyController } from './journeys.js?v=20261225r3';
-import { QuizController } from './quiz.js?v=20261225r3';
-import { icon } from './icons.js?v=20261225r3';
+import { AnatomyViewer, formatReadableMeshName } from './viewer.js?v=20261226r2';
+import { SmartLabelManager } from './labels.js?v=20261226r2';
+import { AnatomyApiClient, isSlowMode, isFailMode, maybeSlowDelay } from './api.js?v=20261226r2';
+import { JourneyController } from './journeys.js?v=20261226r2';
+import { QuizController } from './quiz.js?v=20261226r2';
+import { icon } from './icons.js?v=20261226r2';
 
 const LAST_VISIT_KEY = 'anatomex_last_visit_v2';
 const HINTS_SEEN_KEY = 'anatomex_hints_seen_v2';
@@ -31,6 +37,53 @@ function fmtClock(sec) {
     return `${m}:${s}`;
 }
 
+function waitMs(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function buildInfoSkeletonHtml() {
+    return `
+        <div class="ui-skeleton-stack" aria-label="Loading part details">
+            <div class="ui-skeleton" style="width: 62%; height: 28px;"></div>
+            <div style="display: flex; gap: var(--space-8); padding-top: var(--space-4);">
+                <div class="ui-skeleton" style="width: 96px; height: 42px;"></div>
+                <div class="ui-skeleton" style="width: 88px; height: 42px;"></div>
+            </div>
+            <div style="padding-top: var(--space-12);" class="ui-skeleton-stack">
+                <div class="ui-skeleton" style="width: 38%; height: 20px;"></div>
+                <div class="ui-skeleton" style="width: 100%;"></div>
+                <div class="ui-skeleton" style="width: 92%;"></div>
+            </div>
+            <div style="padding-top: var(--space-12);" class="ui-skeleton-stack">
+                <div class="ui-skeleton" style="width: 34%; height: 20px;"></div>
+                <div class="ui-skeleton" style="width: 95%;"></div>
+                <div class="ui-skeleton" style="width: 74%;"></div>
+            </div>
+        </div>
+    `;
+}
+
+function buildRowSkeletonsHtml(count = 4, withSwitch = false) {
+    const widths = ['58%', '72%', '49%', '66%', '54%'];
+    let rows = '';
+    for (let i = 0; i < count; i++) {
+        const w = widths[i % widths.length];
+        rows += `
+            <div class="ui-skeleton-row" aria-hidden="true">
+                <div style="display: flex; align-items: center; gap: var(--space-12); flex: 1;">
+                    ${withSwitch ? `<div class="ui-skeleton" style="width: 14px; height: 14px; border-radius: 999px; flex-shrink: 0;"></div>` : ''}
+                    <div style="display: flex; flex-direction: column; gap: var(--space-8); flex: 1;">
+                        <div class="ui-skeleton" style="width: ${w}; height: 18px;"></div>
+                        ${!withSwitch ? `<div class="ui-skeleton" style="width: 32%; height: 14px;"></div>` : ''}
+                    </div>
+                </div>
+                <div class="ui-skeleton" style="width: ${withSwitch ? '48px' : '72px'}; height: ${withSwitch ? '26px' : '16px'}; border-radius: ${withSwitch ? '999px' : '8px'};"></div>
+            </div>
+        `;
+    }
+    return `<div class="ui-list" role="status" aria-label="Loading rows">${rows}</div>`;
+}
+
 class AnatomeXRedesignApp {
     constructor() {
         this.api = new AnatomyApiClient();
@@ -38,10 +91,16 @@ class AnatomeXRedesignApp {
         this.modelsById = new Map();
         this.currentModel = null;
 
+        this.modelsLoading = true;
+        this.catalogLoading = true;
+        this.catalogPromise = null;
+        this.modelDataLoading = false;
+
         this.dbStructures = [];
         this.dbStructureMap = new Map();
         this.bookmarks = [];
         this.notes = [];
+        this.quizAttempts = [];
 
         this.viewer = null;
         this.labels = null;
@@ -53,10 +112,14 @@ class AnatomeXRedesignApp {
         this.activeToolMode = null; // 'cut' | 'pull' | 'tour' | 'quiz' | null
         this.phoneSheetKind = null; // 'layers' | 'tools' | 'search' | 'quiz' | 'info' | null
         this.phoneSheetSnap = null; // 'peek' | 'half' | 'full' | null
+        this.savedTab = 'bookmarks'; // 'bookmarks' | 'notes' | 'quiz'
 
         this.authMode = 'login';
+        this._partSelectSeq = 0;
+        this._savedLoadSeq = 0;
         this._loaderTimeout = null;
         this._toastTimer = null;
+        this._topBarTimer = null;
 
         this._restoreTheme();
         this._mountIcons();
@@ -84,6 +147,25 @@ class AnatomeXRedesignApp {
         });
     }
 
+    _startTopPageBar() {
+        const bar = document.getElementById('top-page-loader');
+        if (!bar) return;
+        clearTimeout(this._topBarTimer);
+        bar.classList.remove('is-done');
+        bar.classList.add('is-active');
+    }
+
+    _finishTopPageBar() {
+        const bar = document.getElementById('top-page-loader');
+        if (!bar) return;
+        clearTimeout(this._topBarTimer);
+        bar.classList.remove('is-active');
+        bar.classList.add('is-done');
+        this._topBarTimer = setTimeout(() => {
+            bar.classList.remove('is-done');
+        }, 240);
+    }
+
     showToast(text, kind = 'default') {
         const el = document.getElementById('app-toast');
         el.className = `ui-toast is-open ${kind === 'error' ? 'is-error' : (kind === 'success' ? 'is-success' : '')}`;
@@ -94,30 +176,55 @@ class AnatomeXRedesignApp {
         }, 3200);
     }
 
+    async _loadModelsCatalog() {
+        this.modelsLoading = true;
+        if (isSlowMode()) {
+            await maybeSlowDelay(1500);
+        }
+        if (isFailMode() && !new URLSearchParams(window.location.search).get('model')) {
+            throw new Error('Could not load the exhibit catalog right now.');
+        }
+        const res = await fetch('./models.json?v=20261226r1');
+        if (!res.ok) throw new Error('Could not load the exhibit catalog right now.');
+        const data = await res.json();
+        this.models = Array.isArray(data.models) ? data.models : [];
+        this.modelsById.clear();
+        for (const m of this.models) {
+            this.modelsById.set(m.id, m);
+        }
+        this.modelsLoading = false;
+    }
+
     async _boot() {
-        // 1. Load models.json catalog (Rule 21)
+        const appStartLoader = document.getElementById('app-start-loader');
+
+        // 1. Load models.json catalog with App-Start Outline Animation (Rule 13 & Rule 19)
         try {
-            const res = await fetch('./models.json?v=20261225r1');
-            const data = await res.json();
-            this.models = Array.isArray(data.models) ? data.models : [];
-            for (const m of this.models) {
-                this.modelsById.set(m.id, m);
-            }
+            await this._loadModelsCatalog();
             this._renderHomeExhibits();
         } catch (_) {
-            this.showToast('Some details are not available right now.', 'error');
+            this.modelsLoading = false;
+            this._renderHomeFailure();
+        } finally {
+            if (appStartLoader) {
+                appStartLoader.classList.add('is-hidden');
+            }
         }
 
         // 2. Restore "Continue where you stopped" if present (Rule 19)
         this._refreshContinueButton();
 
-        // 3. Load session & anatomical database catalog quietly in background (Rule 39: never show DB errors)
-        this.api.initSession().then(() => {
+        // 3. Load session & anatomical database catalog quietly in background
+        this.sessionLoading = true;
+        this.sessionPromise = this.api.initSession().then(() => {
             this._syncAuthButtons();
-            if (this.api.user) this._refreshSavedData();
+            if (this.api.user) this._refreshSavedData().catch(() => {});
+        }).finally(() => {
+            this.sessionLoading = false;
         });
 
-        this.api.fetchCatalog().then((res) => {
+        this.catalogLoading = true;
+        this.catalogPromise = this.api.fetchCatalog().then((res) => {
             this.dbStructures = Array.isArray(res.structures) ? res.structures : [];
             this.dbStructureMap.clear();
             for (const st of this.dbStructures) {
@@ -125,6 +232,8 @@ class AnatomeXRedesignApp {
             }
         }).catch(() => {
             // Silently fall back to built-in model structure names
+        }).finally(() => {
+            this.catalogLoading = false;
         });
 
         // Support deep-linking straight to viewer via ?model=human_body
@@ -135,13 +244,38 @@ class AnatomeXRedesignApp {
         }
     }
 
+    _renderHomeFailure() {
+        const grid = document.getElementById('exhibit-grid');
+        grid.innerHTML = `
+            <div class="ui-error-box" style="grid-column: 1 / -1;">
+                <div>
+                    <strong>Could not load the 3D exhibits right now.</strong>
+                    <p style="color: var(--text-secondary); margin-top: var(--space-4);">Check your connection and try loading the exhibit list again.</p>
+                </div>
+                <button type="button" id="btn-retry-home-catalog" class="ui-btn ui-btn-primary">Retry</button>
+            </div>
+        `;
+        grid.querySelector('#btn-retry-home-catalog')?.addEventListener('click', async () => {
+            this._startTopPageBar();
+            try {
+                await this._loadModelsCatalog();
+                this._renderHomeExhibits();
+                this._refreshContinueButton();
+            } catch (_) {
+                this._renderHomeFailure();
+            } finally {
+                this._finishTopPageBar();
+            }
+        });
+    }
+
     _renderHomeExhibits() {
         const grid = document.getElementById('exhibit-grid');
         grid.innerHTML = this.models.map((m) => `
             <button type="button" class="exhibit-choice" data-open-model="${esc(m.id)}">
-                <div class="exhibit-stage">
+                <div class="exhibit-stage is-img-loading">
                     <span class="exhibit-floor-shadow" aria-hidden="true"></span>
-                    <img class="exhibit-render" src="${esc(m.render)}" alt="3D render of ${esc(m.name)}" loading="eager">
+                    <img class="exhibit-render" src="${esc(m.render)}?v=20261226r1" alt="3D render of ${esc(m.name)}" loading="eager">
                 </div>
                 <div class="exhibit-placard">
                     <div class="exhibit-title-row">
@@ -152,6 +286,23 @@ class AnatomeXRedesignApp {
                 </div>
             </button>
         `).join('');
+
+        // Section C Rule 15: Home card image shimmer until render loads (delayed only under localhost ?slow=1)
+        grid.querySelectorAll('.exhibit-stage').forEach((stageEl) => {
+            const img = stageEl.querySelector('img');
+            const reveal = async () => {
+                if (isSlowMode()) {
+                    await maybeSlowDelay(1800);
+                }
+                stageEl.classList.remove('is-img-loading');
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                reveal();
+            } else {
+                img.addEventListener('load', reveal, { once: true });
+                img.addEventListener('error', () => stageEl.classList.remove('is-img-loading'), { once: true });
+            }
+        });
 
         grid.querySelectorAll('[data-open-model]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -206,9 +357,7 @@ class AnatomeXRedesignApp {
                 ts: Date.now()
             };
             localStorage.setItem(LAST_VISIT_KEY, JSON.stringify(payload));
-        } catch (_) {
-            // Ignore storage errors
-        }
+        } catch (_) {}
     }
 
     _ensureViewerInitialized() {
@@ -285,12 +434,14 @@ class AnatomeXRedesignApp {
         const model = this.modelsById.get(modelId);
         if (!model) return;
 
+        this._startTopPageBar();
         this.currentModel = model;
         this.activeToolMode = null;
         this.pcInfoOpen = false;
+        this.modelDataLoading = true;
+        this._partSelectSeq++;
         this._closePhoneSheet(false);
 
-        // Transition Home -> Viewer (Rule 40: 350ms screen change)
         const homeEl = document.getElementById('home-screen');
         const viewerEl = document.getElementById('viewer-screen');
         homeEl.hidden = true;
@@ -306,7 +457,6 @@ class AnatomeXRedesignApp {
             scaleNoteEl.hidden = true;
         }
 
-        // Hide Guided tour button if model has no tours
         const tourBtn = document.getElementById('tool-tour');
         tourBtn.hidden = !(Array.isArray(model.tours) && model.tours.length > 0);
 
@@ -314,20 +464,34 @@ class AnatomeXRedesignApp {
         document.getElementById('active-mode-bar').classList.remove('is-open');
         this._syncToolbarSelection();
 
-        // Show self-drawing outline loader (body vs cell — Rule 45)
+        // Section C Rule 16: Show menu row skeletons ONLY while model data is loading!
+        this._renderLayersControls(document.getElementById('pc-layers-body'));
+
+        // Section C Rule 14: Self-drawing outline + slim progress line (no MB or filenames)
         this._showModelLoader(model.outline === 'cell' ? 'cell' : 'body');
 
         this._ensureViewerInitialized();
         this.viewer.resize();
-        this._updateFreeSpaceLayout();
+        this._syncStageToolbarCenter();
+        this._syncViewerCameraInsets({ durationMs: 0, syncWithCameraFlight: false });
 
         try {
+            if (isSlowMode()) {
+                await maybeSlowDelay(650);
+            }
             await this.viewer.openModel(model);
+            this.modelDataLoading = false;
             this._hideModelLoader();
+            this._finishTopPageBar();
+
             this._renderLayersControls(document.getElementById('pc-layers-body'));
+            if (this.phoneSheetKind === 'layers') {
+                this._renderLayersControls(document.getElementById('phone-sheet-body'));
+            } else if (this.phoneSheetKind === 'tools') {
+                this._renderPhoneToolsSheet(document.getElementById('phone-sheet-body'));
+            }
             this._saveLastVisit(null);
 
-            // Rule 34: Show 3 short skippable hints on first visit only
             if (!localStorage.getItem(HINTS_SEEN_KEY) && !startQuiz) {
                 this._showHintsCard();
             }
@@ -336,24 +500,37 @@ class AnatomeXRedesignApp {
                 this._activateToolMode('quiz');
             }
         } catch (_) {
+            this.modelDataLoading = false;
+            this._finishTopPageBar();
             this._showLoaderRetryState();
+            this._renderLayersControls(document.getElementById('pc-layers-body'));
         }
     }
 
-    returnToHome() {
+    async returnToHome() {
+        this._startTopPageBar();
         if (this.journeys) this.journeys.stop(false);
         if (this.quiz) this.quiz.stop(false);
         this.activeToolMode = null;
+        this._partSelectSeq++;
         this._closePhoneSheet(false);
+
+        if (isSlowMode()) {
+            await maybeSlowDelay(900);
+        }
 
         document.body.classList.remove('is-viewer-mode');
         document.getElementById('viewer-screen').hidden = true;
         document.getElementById('home-screen').hidden = false;
         this._refreshContinueButton();
+        this._finishTopPageBar();
     }
 
     _showModelLoader(kind = 'body') {
         const overlay = document.getElementById('model-loader');
+        const upgBar = document.getElementById('stage-upgrade-bar');
+        if (upgBar) upgBar.classList.remove('is-active');
+
         document.getElementById('loader-svg-body').style.display = kind === 'body' ? 'block' : 'none';
         document.getElementById('loader-svg-cell').style.display = kind === 'cell' ? 'block' : 'none';
         document.getElementById('loader-message').textContent = 'Preparing the model';
@@ -362,7 +539,6 @@ class AnatomeXRedesignApp {
         document.getElementById('btn-loader-retry').hidden = true;
         overlay.classList.remove('is-hidden');
 
-        // Rule 48: After 15 seconds, show friendly message and Retry button
         clearTimeout(this._loaderTimeout);
         this._loaderTimeout = setTimeout(() => {
             if (!overlay.classList.contains('is-hidden')) {
@@ -373,6 +549,24 @@ class AnatomeXRedesignApp {
 
     _handleLoaderProgress(p) {
         const overlay = document.getElementById('model-loader');
+        const upgBar = document.getElementById('stage-upgrade-bar');
+        const upgFill = document.getElementById('stage-upgrade-fill');
+
+        // Background low -> detailed model upgrade slim line (Section C Rule 14: no MB or filenames)
+        if (p.isUpgrade && overlay.classList.contains('is-hidden')) {
+            if (!upgBar || !upgFill) return;
+            if (p.active) {
+                upgBar.classList.add('is-active');
+                upgFill.style.width = `${Math.max(18, Math.min(100, p.percent || 50))}%`;
+            } else {
+                upgFill.style.width = '100%';
+                setTimeout(() => {
+                    upgBar.classList.remove('is-active');
+                }, 260);
+            }
+            return;
+        }
+
         if (overlay.classList.contains('is-hidden')) return;
         if (p.error) {
             this._showLoaderRetryState();
@@ -390,7 +584,7 @@ class AnatomeXRedesignApp {
 
     _showLoaderRetryState() {
         clearTimeout(this._loaderTimeout);
-        document.getElementById('loader-message').textContent = 'This model is taking longer than usual to load.';
+        document.getElementById('loader-message').textContent = 'Could not load this model right now.';
         document.getElementById('loader-progress-wrap').hidden = true;
         const retryBtn = document.getElementById('btn-loader-retry');
         retryBtn.hidden = false;
@@ -402,25 +596,37 @@ class AnatomeXRedesignApp {
     }
 
     /**
-     * Rules 22 & 31: Keep 3D model and floating stage bars centered in the free space
-     * so open side panels or mobile bottom sheets never cover the model.
+     * Section B Rule 5: Keep floating stage toolbar stably anchored ONLY to left drawer state + window width.
+     * NEVER mutate CSS variables or reposition DOM bars when #pc-info-panel opens/closes!
      */
-    _updateFreeSpaceLayout() {
+    _syncStageToolbarCenter() {
+        const w = window.innerWidth;
+        const isPhone = w <= 900;
+        const leftInset = (!isPhone && !this.pcLayersCollapsed) ? 324 : 0;
+        const freeCenterX = leftInset + (w - leftInset) * 0.5;
+        document.documentElement.style.setProperty('--free-center-x', `${Math.round(freeCenterX)}px`);
+    }
+
+    /**
+     * Section B Rule 5 & 7: Shift camera projection via WebGL viewOffset without ever resizing canvas or changing layout.
+     */
+    _syncViewerCameraInsets({ durationMs = 260, syncWithCameraFlight = false } = {}) {
+        if (!this.viewer) return;
         const w = window.innerWidth;
         const h = window.innerHeight;
         const isPhone = w <= 900;
 
         let leftInset = 0;
         let rightInset = 0;
-        let topInset = 64;
+        const topInset = 64;
         let bottomInset = isPhone ? 64 : 88;
 
         if (!isPhone) {
-            if (!this.pcLayersCollapsed) {
-                leftInset = 324;
-            }
-            if (this.pcInfoOpen) {
-                rightInset = 348;
+            if (!this.pcLayersCollapsed) leftInset = 324;
+            if (this.pcInfoOpen) rightInset = 360;
+            const toolbarEl = document.getElementById('pc-toolbar');
+            if (toolbarEl) {
+                toolbarEl.style.setProperty('--toolbar-shift-x', this.pcInfoOpen ? '180px' : '0px');
             }
         } else if (this.phoneSheetSnap) {
             if (this.phoneSheetSnap === 'peek') bottomInset = Math.round(h * 0.34);
@@ -428,27 +634,25 @@ class AnatomeXRedesignApp {
             else if (this.phoneSheetSnap === 'full') bottomInset = Math.round(h * 0.72);
         }
 
-        const freeCenterX = leftInset + (w - leftInset - rightInset) * 0.5;
-        document.documentElement.style.setProperty('--free-center-x', `${Math.round(freeCenterX)}px`);
-
-        if (this.viewer) {
-            this.viewer.setFreeSpaceInsets({
-                top: topInset,
-                bottom: bottomInset,
-                left: leftInset,
-                right: rightInset
-            });
-        }
+        this.viewer.setFreeSpaceInsets(
+            { top: topInset, bottom: bottomInset, left: leftInset, right: rightInset },
+            { durationMs, syncWithCameraFlight }
+        );
     }
 
     /**
-     * Render "Show or hide" controls (4-stop Body depth slider + staggered layer switches)
-     * into either PC left panel or Phone Layers bottom sheet.
+     * Render "Show or hide" controls (or row skeletons strictly while model data is loading — Rule 16).
      */
     _renderLayersControls(container) {
-        if (!container || !this.currentModel || !this.viewer) return;
-        const model = this.currentModel;
+        if (!container || !this.currentModel) return;
 
+        // Section C Rule 16: Menus and sheets show row skeletons ONLY while their data is loading!
+        if (this.modelDataLoading || !this.viewer) {
+            container.innerHTML = buildRowSkeletonsHtml(5, true);
+            return;
+        }
+
+        const model = this.currentModel;
         let depthHtml = '';
         if (model.hasDepthSlider) {
             const stops = model.depthStops || ['Skin', 'Muscles', 'Organs', 'Bones'];
@@ -475,6 +679,8 @@ class AnatomeXRedesignApp {
             const isOn = this.viewer.isLayerVisible(layer.slug);
             const isSeeThrough = this.viewer.isLayerSeeThrough(layer.slug);
             const isOnlyThis = this.viewer.isolatedLayer === layer.slug;
+            const sysSt = !this.viewer.meshLayerStates ? this.viewer.systemStates.get(layer.slug) : null;
+            const rowLoading = Boolean(sysSt && sysSt.loading && !sysSt.loadedQuality);
             const delayMs = Math.min(idx * 25, 200);
 
             return `
@@ -484,12 +690,17 @@ class AnatomeXRedesignApp {
                             <span class="ui-system-dot" style="background-color: var(${esc(layer.colorToken)});"></span>
                             <span>${esc(layer.name)}</span>
                         </label>
+                        ${rowLoading ? `<span class="ui-spinner" aria-label="Loading layer"></span>` : ''}
                         <label class="ui-switch">
                             <input id="sw-${esc(layer.slug)}-${container.id}" type="checkbox" ${isOn ? 'checked' : ''} data-toggle-layer="${esc(layer.slug)}" aria-label="Show ${esc(layer.name)}">
                             <span class="ui-switch-track"><span class="ui-switch-thumb"></span></span>
                         </label>
                     </div>
-                    ${isOn ? `
+                    ${rowLoading ? `
+                        <div style="padding: var(--space-4) var(--space-8) var(--space-4) 26px;">
+                            <div class="ui-skeleton" style="width: 72%; height: 14px;"></div>
+                        </div>
+                    ` : (isOn ? `
                         <div class="ui-row-subactions">
                             <button type="button" class="ui-btn ui-btn-compact ${isSeeThrough ? 'is-selected' : ''}" data-seethrough-layer="${esc(layer.slug)}">
                                 ${icon('seeThrough')}
@@ -500,7 +711,7 @@ class AnatomeXRedesignApp {
                                 <span>Show only this</span>
                             </button>
                         </div>
-                    ` : ''}
+                    ` : '')}
                 </div>
             `;
         }).join('');
@@ -516,7 +727,6 @@ class AnatomeXRedesignApp {
 
         container.innerHTML = `${depthHtml}<div class="ui-list">${rowsHtml}</div>${resetRowHtml}`;
 
-        // Bind events
         const syncAllLayerViews = () => {
             this._renderLayersControls(document.getElementById('pc-layers-body'));
             if (this.phoneSheetKind === 'layers') {
@@ -525,20 +735,26 @@ class AnatomeXRedesignApp {
         };
 
         container.querySelector('.js-depth-slider')?.addEventListener('change', async (e) => {
-            await this.viewer.setDepthStop(Number(e.target.value));
+            const p = this.viewer.setDepthStop(Number(e.target.value));
+            syncAllLayerViews();
+            await p;
             syncAllLayerViews();
         });
 
         container.querySelectorAll('[data-depth-stop]').forEach((btn) => {
             btn.addEventListener('click', async () => {
-                await this.viewer.setDepthStop(Number(btn.dataset.depthStop));
+                const p = this.viewer.setDepthStop(Number(btn.dataset.depthStop));
+                syncAllLayerViews();
+                await p;
                 syncAllLayerViews();
             });
         });
 
         container.querySelectorAll('[data-toggle-layer]').forEach((chk) => {
             chk.addEventListener('change', async () => {
-                await this.viewer.setLayerVisibility(chk.dataset.toggleLayer, chk.checked);
+                const p = this.viewer.setLayerVisibility(chk.dataset.toggleLayer, chk.checked);
+                syncAllLayerViews();
+                await p;
                 syncAllLayerViews();
             });
         });
@@ -552,82 +768,147 @@ class AnatomeXRedesignApp {
 
         container.querySelectorAll('[data-only-layer]').forEach((btn) => {
             btn.addEventListener('click', async () => {
-                await this.viewer.toggleShowOnlyLayer(btn.dataset.onlyLayer);
+                const p = this.viewer.toggleShowOnlyLayer(btn.dataset.onlyLayer);
+                syncAllLayerViews();
+                await p;
                 syncAllLayerViews();
             });
         });
 
         container.querySelector('.js-reset-layers')?.addEventListener('click', async () => {
+            this.modelDataLoading = true;
+            syncAllLayerViews();
             await this.viewer.openModel(this.currentModel);
+            this.modelDataLoading = false;
             syncAllLayerViews();
         });
     }
 
     /**
-     * Rule 26: Info panel opens ONLY after tapping a part:
-     * Name, What it does, Where it is, Nearby parts, Save, Note, Close.
+     * Section B Rules 5-10 & 12:
+     * - Panel lies ON TOP of canvas; never resizes canvas or alters page layout.
+     * - Opens at once with a skeleton (320 ms cubic-bezier(0.22, 1, 0.36, 1)), then fades in lines 40 ms apart.
+     * - Clicking another part while open keeps panel open and cross-fades content.
+     * - Rapid clicks or closing halfway cleanly cancel pending token without jump or freeze.
      */
     async _handlePartSelected(entry) {
+        const seq = ++this._partSelectSeq;
         const pcPanel = document.getElementById('pc-info-panel');
 
         if (!entry) {
             this.pcInfoOpen = false;
             pcPanel.classList.add('is-closed');
             if (this.phoneSheetKind === 'info') {
-                this._closePhoneSheet();
+                this._closePhoneSheet(false);
             }
-            this._updateFreeSpaceLayout();
+            // Close motion = 220 ms
+            this._syncViewerCameraInsets({ durationMs: 220, syncWithCameraFlight: false });
             return;
         }
 
         this._saveLastVisit(entry);
         const isPhone = window.innerWidth <= 900;
+        const wasAlreadyOpen = isPhone ? (this.phoneSheetKind === 'info') : this.pcInfoOpen;
 
-        if (!isPhone) {
-            this.pcInfoOpen = true;
-            pcPanel.classList.remove('is-closed');
-            this._updateFreeSpaceLayout();
-        } else {
-            this._openPhoneSheet('info', 'half', entry.displayName);
-        }
-
-        const targetContainer = isPhone
-            ? document.getElementById('phone-sheet-body')
-            : document.getElementById('pc-info-body');
-
-        // Look up record in model.parts first (for cell organelles), then MySQL catalog
-        let record = (this.currentModel && this.currentModel.parts && this.currentModel.parts[entry.meshKey]) || this.dbStructureMap.get(entry.meshKey);
-
-        if (!record && !this.api.isOffline && this.currentModel.id === 'human_body') {
-            // Rule 47: Skeleton placeholders only for text panels
-            targetContainer.innerHTML = `
-                <div style="display: flex; flex-direction: column; gap: var(--space-12);">
-                    <div class="ui-skeleton" style="width: 65%; height: 26px;"></div>
-                    <div class="ui-skeleton" style="width: 100%;"></div>
-                    <div class="ui-skeleton" style="width: 88%;"></div>
-                </div>
-            `;
-            try {
-                const res = await this.api.fetchStructure(entry.meshKey);
-                if (res && res.structure) {
-                    record = res.structure;
-                    this.dbStructureMap.set(entry.meshKey, record);
-                }
-            } catch (_) {
-                // Rule 39: Friendly plain-English fallback, never expose raw DB error
-            }
-        }
-
-        const partName = (record && record.display_name) || entry.displayName;
         const sysSlug = this.currentModel.singleGlb ? entry.meshKey : entry.systemSlug;
         const sysName = this.currentModel.singleGlb
             ? this.currentModel.name
             : this._resolveLayerFriendlyName(entry.systemSlug);
         const sysColor = this._resolveLayerColorToken(sysSlug);
 
-        // Update badge in PC header
-        const badgeEl = document.getElementById('pc-info-system-badge');
-        badgeEl.innerHTML = `<span class="ui-system-dot" style="background-color: var(${esc(sysColor)});"></span><span>${esc(sysName)}</span>`;
+        document.getElementById('pc-info-system-badge').innerHTML =
+            `<span class="ui-system-dot" style="background-color: var(${esc(sysColor)});"></span><span>${esc(sysName)}</span>`;
+
+        if (!isPhone) {
+            this.pcInfoOpen = true;
+            pcPanel.classList.remove('is-closed');
+            // Unify view-offset shift into the active 700 ms camera flight (Rule 7)
+            this._syncViewerCameraInsets({ durationMs: 700, syncWithCameraFlight: true });
+        } else {
+            if (!wasAlreadyOpen) {
+                this._openPhoneSheet('info', 'half', entry.displayName, true);
+            } else {
+                document.getElementById('phone-sheet-title').textContent = entry.displayName;
+                this._syncViewerCameraInsets({ durationMs: 700, syncWithCameraFlight: true });
+            }
+        }
+
+        const contentWrap = isPhone
+            ? this._ensurePhoneInfoWrap()
+            : document.getElementById('pc-info-content');
+
+        // Look up cached record
+        let record = (this.currentModel && this.currentModel.parts && this.currentModel.parts[entry.meshKey]) || this.dbStructureMap.get(entry.meshKey);
+        const needsNetworkFetch = (!record && !this.api.isOffline && this.currentModel.id === 'human_body') || isSlowMode();
+
+        if (!wasAlreadyOpen) {
+            // Rule 8: Open panel at once with a skeleton (and zero heavy DOM build during the opening slide — Rule 12)
+            contentWrap.classList.remove('is-crossfading');
+            contentWrap.innerHTML = buildInfoSkeletonHtml();
+
+            const minSlideSkeletonWait = waitMs(this.viewer?.reducedMotion ? 60 : 200);
+            if (needsNetworkFetch) {
+                if (!record && !this.api.isOffline && this.currentModel.id === 'human_body') {
+                    try {
+                        const [res] = await Promise.all([this.api.fetchStructure(entry.meshKey), minSlideSkeletonWait]);
+                        if (res && res.structure) {
+                            record = res.structure;
+                            this.dbStructureMap.set(entry.meshKey, record);
+                        }
+                    } catch (_) {}
+                } else {
+                    await Promise.all([maybeSlowDelay(1400), minSlideSkeletonWait]);
+                }
+            } else {
+                await minSlideSkeletonWait;
+            }
+        } else {
+            // Rule 9: Panel is ALREADY open — keep panel open and cross-fade content!
+            contentWrap.classList.add('is-crossfading');
+            await waitMs(125);
+            if (seq !== this._partSelectSeq) return;
+
+            if (needsNetworkFetch) {
+                contentWrap.innerHTML = buildInfoSkeletonHtml();
+                contentWrap.classList.remove('is-crossfading');
+                if (!record && !this.api.isOffline && this.currentModel.id === 'human_body') {
+                    try {
+                        const res = await this.api.fetchStructure(entry.meshKey);
+                        if (res && res.structure) {
+                            record = res.structure;
+                            this.dbStructureMap.set(entry.meshKey, record);
+                        }
+                    } catch (_) {}
+                } else {
+                    await maybeSlowDelay(1400);
+                }
+                if (seq !== this._partSelectSeq) return;
+                contentWrap.classList.add('is-crossfading');
+                await waitMs(100);
+            }
+        }
+
+        if (seq !== this._partSelectSeq) return;
+        this._populateInfoContent(contentWrap, entry, record, { isPhone, sysName, sysColor });
+        requestAnimationFrame(() => {
+            if (seq === this._partSelectSeq) {
+                contentWrap.classList.remove('is-crossfading');
+            }
+        });
+    }
+
+    _ensurePhoneInfoWrap() {
+        const sheetBody = document.getElementById('phone-sheet-body');
+        let wrap = sheetBody.querySelector('.info-content-wrap');
+        if (!wrap) {
+            sheetBody.innerHTML = `<div class="info-content-wrap"></div>`;
+            wrap = sheetBody.querySelector('.info-content-wrap');
+        }
+        return wrap;
+    }
+
+    _populateInfoContent(targetContainer, entry, record, { isPhone, sysName, sysColor }) {
+        const partName = (record && record.display_name) || entry.displayName;
         if (isPhone) {
             document.getElementById('phone-sheet-title').textContent = partName;
         }
@@ -643,8 +924,9 @@ class AnatomeXRedesignApp {
         const isSaved = this.bookmarks.some((b) => b.mesh_key === entry.meshKey);
         const partNotes = this.notes.filter((n) => n.mesh_key === entry.meshKey);
 
+        // Rule 8: Fade in text lines 40 ms apart (--line-idx: 0, 1, 2, 3, 4, 5)
         targetContainer.innerHTML = `
-            <div class="info-block" style="padding-top: 0;">
+            <div class="info-block info-stagger-line" style="padding-top: 0; --line-idx: 0;">
                 ${!isPhone ? `<h3 style="font-size: var(--type-28);">${esc(partName)}</h3>` : ''}
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8);">
                     ${isPhone ? `<span class="ui-status-tag" style="background: var(--bg-subtle);"><span class="ui-system-dot" style="background-color: var(${esc(sysColor)});"></span><span>${esc(sysName)}</span></span>` : ''}
@@ -677,18 +959,18 @@ class AnatomeXRedesignApp {
                 </div>
             </div>
 
-            <div class="info-block">
+            <div class="info-block info-stagger-line" style="--line-idx: 1;">
                 <h4 class="info-heading">What it does</h4>
                 <p>${esc(whatItDoes)}</p>
             </div>
 
-            <div class="info-block">
+            <div class="info-block info-stagger-line" style="--line-idx: 2;">
                 <h4 class="info-heading">Where it is</h4>
                 <p>${esc(whereItIs)}</p>
             </div>
 
             ${nearby.length > 0 ? `
-                <div class="info-block">
+                <div class="info-block info-stagger-line" style="--line-idx: 3;">
                     <h4 class="info-heading">Nearby parts</h4>
                     <div class="nearby-pills">
                         ${nearby.map((np) => `<button type="button" class="ui-btn ui-btn-compact" data-nearby-part="${esc(np)}">${esc(np)}</button>`).join('')}
@@ -697,13 +979,13 @@ class AnatomeXRedesignApp {
             ` : ''}
 
             ${partNotes.length > 0 ? `
-                <div class="info-block">
+                <div class="info-block info-stagger-line" style="--line-idx: 4;">
                     <h4 class="info-heading">Your saved notes</h4>
                     ${partNotes.map((n) => `<p style="color: var(--text-secondary);">${esc(n.body)}</p>`).join('')}
                 </div>
             ` : ''}
 
-            <div style="padding-top: var(--space-12); font-size: var(--type-14); color: var(--text-secondary);">
+            <div class="info-stagger-line" style="padding-top: var(--space-12); font-size: var(--type-14); color: var(--text-secondary); --line-idx: 5;">
                 For education only, not medical advice.
             </div>
         `;
@@ -733,10 +1015,12 @@ class AnatomeXRedesignApp {
             noteBlock.hidden = true;
         });
 
+        // Section C Rule 18: Inline spinner AND disabled while saving note
         targetContainer.querySelector('.js-submit-note')?.addEventListener('click', async (e) => {
             const btn = e.currentTarget;
             const bodyVal = targetContainer.querySelector('#part-note-textarea').value.trim();
             if (!bodyVal) return;
+            btn.disabled = true;
             btn.classList.add('is-loading');
             btn.innerHTML = `<span class="ui-spinner"></span><span>Saving</span>`;
             try {
@@ -748,20 +1032,23 @@ class AnatomeXRedesignApp {
                 });
                 await this._refreshSavedData();
                 this.showToast('Note saved.', 'success');
-                this._handlePartSelected(entry);
+                this._populateInfoContent(targetContainer, entry, record, { isPhone, sysName, sysColor });
             } catch (_) {
+                btn.disabled = false;
                 btn.classList.remove('is-loading');
                 btn.textContent = 'Save note';
                 this.showToast('Could not save your note right now.', 'error');
             }
         });
 
+        // Section C Rule 18: Inline spinner AND disabled while saving bookmark
         targetContainer.querySelector('.js-btn-save-part')?.addEventListener('click', async (e) => {
             if (!this.api.user) {
                 this._openDialog('dialog-auth');
                 return;
             }
             const btn = e.currentTarget;
+            btn.disabled = true;
             btn.classList.add('is-loading');
             btn.innerHTML = `<span class="ui-spinner"></span><span>Saving</span>`;
             try {
@@ -778,10 +1065,12 @@ class AnatomeXRedesignApp {
                     this.showToast('Saved to your list.', 'success');
                 }
                 await this._refreshSavedData();
-                this._handlePartSelected(entry);
+                this._populateInfoContent(targetContainer, entry, record, { isPhone, sysName, sysColor });
             } catch (_) {
+                btn.disabled = false;
+                btn.classList.remove('is-loading');
+                btn.innerHTML = `${icon('save')}<span>${isSaved ? 'Saved' : 'Save'}</span>`;
                 this.showToast('Could not update saved list right now.', 'error');
-                this._handlePartSelected(entry);
             }
         });
     }
@@ -970,7 +1259,7 @@ class AnatomeXRedesignApp {
     async _startModelQuiz() {
         try {
             await this.quiz.start({ systemFilter: 'visible', questionCount: 5 });
-        } catch (err) {
+        } catch (_) {
             this.showToast('Turn on at least one layer to start a quiz.', 'error');
             this._exitActiveToolMode();
         }
@@ -1061,7 +1350,7 @@ class AnatomeXRedesignApp {
     }
 
     /* =========================================================================
-       SEARCH (Home global search + Viewer search + Phone search sheet — Rule 36)
+       SEARCH (Home + Viewer + Phone Search Sheet with Row Skeletons — Rule 15)
        ========================================================================= */
     _queryParts(queryStr, modelFilterId = null) {
         const q = queryStr.trim().toLowerCase();
@@ -1069,7 +1358,6 @@ class AnatomeXRedesignApp {
 
         const results = [];
 
-        // 1. Search parts defined in models.json (Mitochondrion, Plastid, etc.)
         for (const m of this.models) {
             if (modelFilterId && m.id !== modelFilterId) continue;
             if (m.parts) {
@@ -1088,7 +1376,6 @@ class AnatomeXRedesignApp {
             }
         }
 
-        // 2. Search Human Body structures from MySQL catalog (or loaded mesh registry)
         if (!modelFilterId || modelFilterId === 'human_body') {
             const seenHuman = new Set();
             for (const st of this.dbStructures) {
@@ -1129,6 +1416,7 @@ class AnatomeXRedesignApp {
     _bindSearchDropdown(inputEl, resultsEl, getModelFilter) {
         let currentItems = [];
         let activeIdx = 0;
+        let queryToken = 0;
 
         const choose = async (item) => {
             resultsEl.classList.remove('is-open');
@@ -1144,12 +1432,27 @@ class AnatomeXRedesignApp {
             this._renderLayersControls(document.getElementById('pc-layers-body'));
         };
 
-        inputEl.addEventListener('input', () => {
+        inputEl.addEventListener('input', async () => {
+            const token = ++queryToken;
             const q = inputEl.value.trim();
             if (!q) {
                 resultsEl.classList.remove('is-open');
                 return;
             }
+
+            // Section C Rule 15: Search row skeletons while catalog is loading or under ?slow=1
+            if (this.catalogLoading || isSlowMode()) {
+                resultsEl.innerHTML = buildRowSkeletonsHtml(4, false);
+                resultsEl.classList.add('is-open');
+                if (this.catalogLoading && this.catalogPromise) {
+                    await this.catalogPromise;
+                }
+                if (isSlowMode()) {
+                    await maybeSlowDelay(1300);
+                }
+                if (token !== queryToken) return;
+            }
+
             currentItems = this._queryParts(q, getModelFilter());
             activeIdx = 0;
 
@@ -1199,9 +1502,9 @@ class AnatomeXRedesignApp {
     }
 
     /* =========================================================================
-       PHONE 3-HEIGHT BOTTOM SHEETS (Rules 29-33: peek, half, full + drag + outside tap)
+       PHONE 1:1 FINGER-TRACKING SPRING BOTTOM SHEET (Section B Rule 11)
        ========================================================================= */
-    _openPhoneSheet(kind, snap = 'half', customTitle = null) {
+    _openPhoneSheet(kind, snap = 'half', customTitle = null, syncWithCameraFlight = false) {
         this.phoneSheetKind = kind;
         this.phoneSheetSnap = snap;
 
@@ -1223,9 +1526,9 @@ class AnatomeXRedesignApp {
         };
         titleEl.textContent = titles[kind] || 'Details';
 
-        sheet.classList.remove('is-closing');
+        sheet.classList.remove('is-closing', 'is-dragging');
+        sheet.style.transform = '';
         sheet.setAttribute('data-snap', snap);
-        // Show subtle tap-outside scrim only at 'full' height so 3D model remains interactive at peek/half!
         scrim.classList.toggle('is-open', snap === 'full');
 
         if (kind === 'layers') {
@@ -1236,10 +1539,17 @@ class AnatomeXRedesignApp {
             this._renderPhoneSearchSheet(bodyEl);
         } else if (kind === 'quiz') {
             this.activeToolMode = 'quiz';
-            this._startModelQuiz();
+            if (this.modelDataLoading) {
+                bodyEl.innerHTML = buildRowSkeletonsHtml(3, false);
+            } else {
+                this._startModelQuiz();
+            }
         }
 
-        this._updateFreeSpaceLayout();
+        this._syncViewerCameraInsets({
+            durationMs: syncWithCameraFlight ? 700 : 320,
+            syncWithCameraFlight
+        });
     }
 
     _closePhoneSheet(updateLayout = true) {
@@ -1248,16 +1558,24 @@ class AnatomeXRedesignApp {
         this.phoneSheetKind = null;
         this.phoneSheetSnap = null;
 
+        sheet.classList.remove('is-dragging');
+        sheet.style.transform = '';
         sheet.removeAttribute('data-snap');
         scrim.classList.remove('is-open');
         document.querySelectorAll('[data-phone-sheet]').forEach((btn) => btn.classList.remove('is-selected'));
 
         if (updateLayout) {
-            this._updateFreeSpaceLayout();
+            this._syncViewerCameraInsets({ durationMs: 220, syncWithCameraFlight: false });
         }
     }
 
     _renderPhoneToolsSheet(container) {
+        // Section C Rule 16: Row skeletons ONLY while model data is loading
+        if (this.modelDataLoading || !this.viewer) {
+            container.innerHTML = buildRowSkeletonsHtml(4, false);
+            return;
+        }
+
         const namesOn = this.labels ? this.labels.enabled : true;
         const hasTours = Array.isArray(this.currentModel?.tours) && this.currentModel.tours.length > 0;
 
@@ -1304,20 +1622,28 @@ class AnatomeXRedesignApp {
                     <input id="phone-search-input" class="ui-search-input" type="search" placeholder="Type a part name..." autocomplete="off">
                 </div>
                 <div id="phone-search-list" class="ui-list">
-                    <p style="color: var(--text-secondary);">Type above to search parts in ${esc(this.currentModel?.name || 'this model')}.</p>
+                    ${this.catalogLoading ? buildRowSkeletonsHtml(4, false) : `<p style="color: var(--text-secondary);">Type above to search parts in ${esc(this.currentModel?.name || 'this model')}.</p>`}
                 </div>
             </div>
         `;
         const inp = container.querySelector('#phone-search-input');
         const list = container.querySelector('#phone-search-list');
+        let queryToken = 0;
         setTimeout(() => inp.focus(), 60);
 
-        inp.addEventListener('input', () => {
-            const items = this._queryParts(inp.value, this.currentModel?.id || null);
+        inp.addEventListener('input', async () => {
+            const token = ++queryToken;
             if (!inp.value.trim()) {
                 list.innerHTML = `<p style="color: var(--text-secondary);">Type above to search parts.</p>`;
                 return;
             }
+            if (this.catalogLoading || isSlowMode()) {
+                list.innerHTML = buildRowSkeletonsHtml(4, false);
+                if (this.catalogLoading && this.catalogPromise) await this.catalogPromise;
+                if (isSlowMode()) await maybeSlowDelay(1300);
+                if (token !== queryToken) return;
+            }
+            const items = this._queryParts(inp.value, this.currentModel?.id || null);
             if (items.length === 0) {
                 list.innerHTML = `<p style="color: var(--text-secondary);">No matching part found. Try another word.</p>`;
                 return;
@@ -1342,18 +1668,30 @@ class AnatomeXRedesignApp {
         });
     }
 
+    _getSnapOffsetPx(snap) {
+        const vh = window.innerHeight;
+        if (snap === 'full') return 0;
+        if (snap === 'half') return Math.round(vh * 0.28);
+        if (snap === 'peek') return Math.round(vh * 0.50);
+        return Math.round(vh * 0.86);
+    }
+
     _bindSheetDragAndDismiss() {
         const sheet = document.getElementById('phone-sheet');
         const grabber = document.getElementById('phone-sheet-grabber');
+        const header = document.getElementById('phone-sheet-header');
         const scrim = document.getElementById('phone-sheet-scrim');
 
         document.getElementById('btn-close-phone-sheet').addEventListener('click', (e) => {
             e.stopPropagation();
-            this._closePhoneSheet();
+            if (this.phoneSheetKind === 'info' && this.viewer) {
+                this.viewer.clearSelection(true);
+            } else {
+                this._closePhoneSheet();
+            }
         });
         scrim.addEventListener('click', () => this._closePhoneSheet());
 
-        // Tap outside on 3D canvas dismisses hints or closes non-info phone sheets
         document.getElementById('atlas-canvas').addEventListener('pointerdown', () => {
             if (document.getElementById('hints-card').classList.contains('is-open')) {
                 this._dismissHintsCard();
@@ -1363,43 +1701,111 @@ class AnatomeXRedesignApp {
             }
         });
 
+        // Section B Rule 11: Live 1:1 finger tracking + velocity spring snap
+        let activePointerId = null;
         let startY = 0;
-        let dragging = false;
+        let baseOffsetPx = 0;
+        let currentTranslatePx = 0;
+        let hasMoved = false;
+        let lastY = 0;
+        let lastTime = 0;
+        let velocityY = 0; // px / ms
 
-        grabber.addEventListener('pointerdown', (e) => {
-            dragging = true;
+        const beginDrag = (e) => {
+            if (!this.phoneSheetSnap) return;
+            if (e.target.closest('button')) return;
+            activePointerId = e.pointerId;
             startY = e.clientY;
-            grabber.setPointerCapture(e.pointerId);
-        });
+            lastY = e.clientY;
+            lastTime = performance.now();
+            velocityY = 0;
+            hasMoved = false;
+            baseOffsetPx = this._getSnapOffsetPx(this.phoneSheetSnap);
+            currentTranslatePx = baseOffsetPx;
+            e.currentTarget.setPointerCapture(e.pointerId);
+        };
 
-        grabber.addEventListener('pointerup', (e) => {
-            if (!dragging) return;
-            dragging = false;
+        const moveDrag = (e) => {
+            if (e.pointerId !== activePointerId) return;
             const dy = e.clientY - startY;
-            const order = ['full', 'half', 'peek'];
-            const currIdx = order.indexOf(this.phoneSheetSnap || 'half');
-
-            if (dy > 48) {
-                if (currIdx >= 2) {
-                    this._closePhoneSheet();
-                    return;
-                }
-                this.phoneSheetSnap = order[currIdx + 1];
-            } else if (dy < -48) {
-                this.phoneSheetSnap = order[Math.max(0, currIdx - 1)];
-            } else {
-                // Tap on grabber cycles peek -> half -> full -> half
-                this.phoneSheetSnap = this.phoneSheetSnap === 'half' ? 'full' : (this.phoneSheetSnap === 'full' ? 'peek' : 'half');
+            if (!hasMoved && Math.abs(dy) > 3) {
+                hasMoved = true;
+                sheet.classList.add('is-dragging');
             }
+            if (!hasMoved) return;
+
+            const now = performance.now();
+            const dt = Math.max(1, now - lastTime);
+            const instVy = (e.clientY - lastY) / dt;
+            velocityY = velocityY * 0.45 + instVy * 0.55;
+            lastY = e.clientY;
+            lastTime = now;
+
+            const rawY = baseOffsetPx + dy;
+            // Gentle rubber-band resistance when pulling above the 'full' top stop
+            currentTranslatePx = rawY < 0 ? rawY * 0.22 : rawY;
+            sheet.style.transform = `translate3d(0, ${currentTranslatePx.toFixed(1)}px, 0)`;
+        };
+
+        const endDrag = (e) => {
+            if (e.pointerId !== activePointerId) return;
+            activePointerId = null;
+
+            if (!hasMoved) {
+                // Tap on grabber cycles half -> full -> peek -> half with spring
+                if (e.currentTarget === grabber) {
+                    this.phoneSheetSnap = this.phoneSheetSnap === 'half'
+                        ? 'full'
+                        : (this.phoneSheetSnap === 'full' ? 'peek' : 'half');
+                    sheet.setAttribute('data-snap', this.phoneSheetSnap);
+                    scrim.classList.toggle('is-open', this.phoneSheetSnap === 'full');
+                    this._syncViewerCameraInsets({ durationMs: 320, syncWithCameraFlight: false });
+                }
+                return;
+            }
+
+            // Release inline drag transform so CSS 360ms var(--ease-spring) settles smoothly!
+            sheet.classList.remove('is-dragging');
+            sheet.style.transform = '';
+
+            const projectedY = currentTranslatePx + velocityY * 155;
+            const fullY = 0;
+            const halfY = this._getSnapOffsetPx('half');
+            const peekY = this._getSnapOffsetPx('peek');
+            const closeThreshold = peekY + Math.round(window.innerHeight * 0.11);
+
+            if (projectedY > closeThreshold || (velocityY > 0.85 && currentTranslatePx > halfY)) {
+                if (this.phoneSheetKind === 'info' && this.viewer) {
+                    this.viewer.clearSelection(true);
+                } else {
+                    this._closePhoneSheet();
+                }
+                return;
+            }
+
+            const candidates = [
+                { snap: 'full', dist: Math.abs(projectedY - fullY) },
+                { snap: 'half', dist: Math.abs(projectedY - halfY) },
+                { snap: 'peek', dist: Math.abs(projectedY - peekY) }
+            ];
+            candidates.sort((a, b) => a.dist - b.dist);
+            this.phoneSheetSnap = candidates[0].snap;
 
             sheet.setAttribute('data-snap', this.phoneSheetSnap);
             scrim.classList.toggle('is-open', this.phoneSheetSnap === 'full');
-            this._updateFreeSpaceLayout();
-        });
+            this._syncViewerCameraInsets({ durationMs: 340, syncWithCameraFlight: false });
+        };
+
+        for (const handleEl of [grabber, header]) {
+            handleEl.addEventListener('pointerdown', beginDrag);
+            handleEl.addEventListener('pointermove', moveDrag);
+            handleEl.addEventListener('pointerup', endDrag);
+            handleEl.addEventListener('pointercancel', endDrag);
+        }
     }
 
     /* =========================================================================
-       HINTS, AUTH, SAVED DIALOG & GLOBAL EVENTS
+       HINTS, AUTH, SAVED / NOTES / QUIZ HISTORY DIALOG (Section C Rules 17-19)
        ========================================================================= */
     _showHintsCard() {
         document.getElementById('hints-card').classList.add('is-open');
@@ -1425,20 +1831,44 @@ class AnatomeXRedesignApp {
 
     async _refreshSavedData() {
         if (!this.api.user) return;
-        try {
-            const [bRes, nRes] = await Promise.all([this.api.getBookmarks(), this.api.getNotes()]);
-            this.bookmarks = bRes.bookmarks || [];
-            this.notes = nRes.notes || [];
-        } catch (_) {}
+        const [bRes, nRes, qRes] = await Promise.all([
+            this.api.getBookmarks(),
+            this.api.getNotes(),
+            this.api.getQuizAttempts()
+        ]);
+        this.bookmarks = bRes.bookmarks || [];
+        this.notes = nRes.notes || [];
+        this.quizAttempts = qRes.attempts || [];
     }
 
-    async _openSavedDialog() {
+    async _openSavedDialog(tab = this.savedTab) {
+        this.savedTab = tab || 'bookmarks';
         this._openDialog('dialog-saved');
+
+        const tabsWrap = document.getElementById('saved-dialog-tabs');
         const body = document.getElementById('saved-dialog-body');
 
+        tabsWrap.querySelectorAll('[data-saved-tab]').forEach((btn) => {
+            const active = btn.dataset.savedTab === this.savedTab;
+            btn.classList.toggle('is-selected', active);
+            btn.setAttribute('aria-selected', String(active));
+        });
+
+        if (this.sessionLoading && this.sessionPromise) {
+            tabsWrap.hidden = false;
+            body.innerHTML = buildRowSkeletonsHtml(4, false);
+            await this.sessionPromise;
+        }
+
         if (!this.api.user) {
+            if (isSlowMode()) {
+                tabsWrap.hidden = false;
+                body.innerHTML = buildRowSkeletonsHtml(4, false);
+                await maybeSlowDelay(1400);
+            }
+            tabsWrap.hidden = true;
             body.innerHTML = `
-                <p style="color: var(--text-secondary);">Sign in to keep a list of saved parts and personal study notes across sessions.</p>
+                <p style="color: var(--text-secondary);">Sign in to keep saved parts, personal study notes, and your quiz history across sessions.</p>
                 <div>
                     <button type="button" class="ui-btn ui-btn-primary" id="btn-saved-go-signin">Sign in or create account</button>
                 </div>
@@ -1450,75 +1880,138 @@ class AnatomeXRedesignApp {
             return;
         }
 
-        body.innerHTML = `
-            <div class="ui-skeleton" style="width: 60%;"></div>
-            <div class="ui-skeleton" style="width: 100%;"></div>
-        `;
-        await this._refreshSavedData();
+        tabsWrap.hidden = false;
+        const loadSeq = ++this._savedLoadSeq;
 
-        if (this.bookmarks.length === 0 && this.notes.length === 0) {
-            body.innerHTML = `<p style="color: var(--text-secondary);">You have not saved any parts or notes yet. Tap any part on a 3D model and choose Save or Note.</p>`;
+        // Section C Rule 17: List skeletons for Saved parts, Notes, and Quiz history
+        body.innerHTML = buildRowSkeletonsHtml(4, false);
+
+        try {
+            await this._refreshSavedData();
+            if (loadSeq !== this._savedLoadSeq) return;
+            this._renderSavedTabContent(body);
+        } catch (_) {
+            if (loadSeq !== this._savedLoadSeq) return;
+            // Section C Rule 19: Failure message and Retry
+            body.innerHTML = `
+                <div class="ui-error-box">
+                    <div>
+                        <strong>Could not load your saved items right now.</strong>
+                        <p style="color: var(--text-secondary); margin-top: var(--space-4);">Please try again in a moment.</p>
+                    </div>
+                    <button type="button" id="btn-retry-saved" class="ui-btn ui-btn-primary">Retry</button>
+                </div>
+            `;
+            body.querySelector('#btn-retry-saved')?.addEventListener('click', () => this._openSavedDialog(this.savedTab));
+        }
+    }
+
+    _renderSavedTabContent(body) {
+        if (this.savedTab === 'bookmarks') {
+            if (this.bookmarks.length === 0) {
+                body.innerHTML = `<p style="color: var(--text-secondary);">No saved parts yet. Tap any part on a 3D model and choose Save.</p>`;
+                return;
+            }
+            body.innerHTML = `
+                <div class="ui-list">
+                    ${this.bookmarks.map((b) => `
+                        <div class="ui-list-row">
+                            <div class="ui-list-row-main">
+                                <button type="button" class="ui-btn ui-btn-quiet" style="justify-content: flex-start; flex: 1;" data-open-saved-part="${esc(b.mesh_key)}" data-open-saved-sys="${esc(b.system_slug)}">
+                                    <span>${esc(b.label)}</span>
+                                </button>
+                                <button type="button" class="ui-btn ui-btn-quiet ui-btn-compact" data-remove-bm="${b.id}">Remove</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            body.querySelectorAll('[data-open-saved-part]').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    document.getElementById('dialog-saved').classList.remove('is-open');
+                    const sys = btn.dataset.openSavedSys;
+                    const modelId = (sys === 'mitochondrion' || sys === 'plastid') ? sys : 'human_body';
+                    if (!this.currentModel || this.currentModel.id !== modelId || document.getElementById('viewer-screen').hidden) {
+                        await this.openExhibit(modelId);
+                    }
+                    await this.viewer.selectStructure(btn.dataset.openSavedPart, { fly: true, notify: true, systemHint: sys });
+                });
+            });
+            body.querySelectorAll('[data-remove-bm]').forEach((btn) => {
+                btn.addEventListener('click', async (e) => {
+                    const rmBtn = e.currentTarget;
+                    rmBtn.disabled = true;
+                    rmBtn.classList.add('is-loading');
+                    rmBtn.innerHTML = `<span class="ui-spinner"></span>`;
+                    await this.api.deleteBookmark(Number(rmBtn.dataset.removeBm));
+                    this._openSavedDialog('bookmarks');
+                });
+            });
             return;
         }
 
-        body.innerHTML = `
-            ${this.bookmarks.length > 0 ? `
-                <div>
-                    <h3 style="font-size: var(--type-18); margin-bottom: var(--space-8);">Saved parts</h3>
-                    <div class="ui-list">
-                        ${this.bookmarks.map((b) => `
-                            <div class="ui-list-row">
-                                <div class="ui-list-row-main">
-                                    <button type="button" class="ui-btn ui-btn-quiet" style="justify-content: flex-start; flex: 1;" data-open-saved-part="${esc(b.mesh_key)}" data-open-saved-sys="${esc(b.system_slug)}">
-                                        <span>${esc(b.label)}</span>
-                                    </button>
-                                    <button type="button" class="ui-btn ui-btn-quiet ui-btn-compact" data-remove-bm="${b.id}">Remove</button>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            ` : ''}
-            ${this.notes.length > 0 ? `
-                <div>
-                    <h3 style="font-size: var(--type-18); margin-bottom: var(--space-8);">Your notes</h3>
-                    <div class="ui-list">
-                        ${this.notes.map((n) => `
-                            <div class="ui-list-row" style="padding: var(--space-12) 0;">
+        if (this.savedTab === 'notes') {
+            if (this.notes.length === 0) {
+                body.innerHTML = `<p style="color: var(--text-secondary);">No study notes yet. Tap any part on a 3D model and choose Note.</p>`;
+                return;
+            }
+            body.innerHTML = `
+                <div class="ui-list">
+                    ${this.notes.map((n) => `
+                        <div class="ui-list-row" style="padding: var(--space-12) var(--space-8);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-12);">
                                 <strong>${esc(n.structure_label)}</strong>
-                                <p style="color: var(--text-secondary); margin-top: var(--space-4);">${esc(n.body)}</p>
+                                <button type="button" class="ui-btn ui-btn-quiet ui-btn-compact" data-remove-note="${n.id}">Delete</button>
                             </div>
-                        `).join('')}
-                    </div>
+                            <p style="color: var(--text-secondary); margin-top: var(--space-4);">${esc(n.body)}</p>
+                        </div>
+                    `).join('')}
                 </div>
-            ` : ''}
+            `;
+            body.querySelectorAll('[data-remove-note]').forEach((btn) => {
+                btn.addEventListener('click', async (e) => {
+                    const delBtn = e.currentTarget;
+                    delBtn.disabled = true;
+                    delBtn.classList.add('is-loading');
+                    delBtn.innerHTML = `<span class="ui-spinner"></span>`;
+                    await this.api.deleteNote(Number(delBtn.dataset.removeNote));
+                    this._openSavedDialog('notes');
+                });
+            });
+            return;
+        }
+
+        // Quiz history tab
+        if (this.quizAttempts.length === 0) {
+            body.innerHTML = `<p style="color: var(--text-secondary);">No saved quiz attempts yet. Complete a 3D quiz while signed in to track your scores here.</p>`;
+            return;
+        }
+        body.innerHTML = `
+            <div class="ui-list">
+                ${this.quizAttempts.map((q) => `
+                    <div class="ui-list-row" style="padding: var(--space-12) var(--space-8);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-12);">
+                            <strong>${Number(q.correct_answers)} / ${Number(q.total_questions)} correct (${Math.round(Number(q.score_percent))}%)</strong>
+                            <span style="font-size: var(--type-14); color: var(--text-secondary);">${fmtClock(Number(q.duration_seconds || 0))}</span>
+                        </div>
+                        <span style="font-size: var(--type-14); color: var(--text-secondary); margin-top: var(--space-4);">
+                            ${esc(this._resolveLayerFriendlyName(q.system_filter || 'all'))} · ${esc(String(q.created_at || '').slice(0, 16))}
+                        </span>
+                    </div>
+                `).join('')}
+            </div>
         `;
-
-        body.querySelectorAll('[data-open-saved-part]').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                document.getElementById('dialog-saved').classList.remove('is-open');
-                const sys = btn.dataset.openSavedSys;
-                const modelId = (sys === 'mitochondrion' || sys === 'plastid') ? sys : 'human_body';
-                if (!this.currentModel || this.currentModel.id !== modelId || document.getElementById('viewer-screen').hidden) {
-                    await this.openExhibit(modelId);
-                }
-                await this.viewer.selectStructure(btn.dataset.openSavedPart, { fly: true, notify: true, systemHint: sys });
-            });
-        });
-
-        body.querySelectorAll('[data-remove-bm]').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                await this.api.deleteBookmark(Number(btn.dataset.removeBm));
-                this._openSavedDialog();
-            });
-        });
     }
 
     _bindGlobalControls() {
-        // Home Logo & Theme switch
         document.getElementById('home-logo-link').addEventListener('click', (e) => {
             e.preventDefault();
             this.returnToHome();
+        });
+
+        // Show thin top page-change bar when navigating to Credits (Rule 19)
+        document.querySelectorAll('a[href="./credits.html"]').forEach((link) => {
+            link.addEventListener('click', () => this._startTopPageBar());
         });
 
         document.getElementById('btn-theme-switch').addEventListener('click', () => {
@@ -1528,12 +2021,10 @@ class AnatomeXRedesignApp {
             this._syncThemeLabel();
         });
 
-        // Home quiz button (Rule 19)
         document.getElementById('btn-home-quiz').addEventListener('click', () => {
             this.openExhibit('human_body', { startQuiz: true });
         });
 
-        // Search bars (Home & PC Viewer)
         this._bindSearchDropdown(
             document.getElementById('home-search-input'),
             document.getElementById('home-search-results'),
@@ -1545,7 +2036,6 @@ class AnatomeXRedesignApp {
             () => (this.currentModel ? this.currentModel.id : null)
         );
 
-        // Viewer Top Bar & reliable delegated dismissal for first-visit hints
         document.getElementById('btn-viewer-back').addEventListener('click', () => this.returnToHome());
         document.getElementById('btn-viewer-help').addEventListener('click', () => this._showHintsCard());
         document.addEventListener('click', (e) => {
@@ -1559,16 +2049,18 @@ class AnatomeXRedesignApp {
             this.pcLayersCollapsed = true;
             document.getElementById('pc-layers-panel').classList.add('is-collapsed');
             document.getElementById('btn-reopen-layers').hidden = false;
-            this._updateFreeSpaceLayout();
+            this._syncStageToolbarCenter();
+            this._syncViewerCameraInsets({ durationMs: 260, syncWithCameraFlight: false });
         });
         document.getElementById('btn-reopen-layers').addEventListener('click', () => {
             this.pcLayersCollapsed = false;
             document.getElementById('pc-layers-panel').classList.remove('is-collapsed');
             document.getElementById('btn-reopen-layers').hidden = true;
-            this._updateFreeSpaceLayout();
+            this._syncStageToolbarCenter();
+            this._syncViewerCameraInsets({ durationMs: 260, syncWithCameraFlight: false });
         });
 
-        // PC Info Panel Close
+        // PC Info Panel Close (220 ms)
         document.getElementById('btn-close-pc-info').addEventListener('click', () => {
             if (this.viewer) this.viewer.clearSelection(true);
         });
@@ -1593,7 +2085,7 @@ class AnatomeXRedesignApp {
         document.getElementById('tool-tour').addEventListener('click', () => this._activateToolMode('tour'));
         document.getElementById('tool-quiz').addEventListener('click', () => this._activateToolMode('quiz'));
 
-        // Phone Bottom Bar (4 buttons: Layers, Tools, Search, Quiz)
+        // Phone Bottom Bar
         document.querySelectorAll('[data-phone-sheet]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const target = btn.dataset.phoneSheet;
@@ -1606,11 +2098,19 @@ class AnatomeXRedesignApp {
         });
         this._bindSheetDragAndDismiss();
 
-        window.addEventListener('resize', () => this._updateFreeSpaceLayout());
+        window.addEventListener('resize', () => {
+            this._syncStageToolbarCenter();
+            this._syncViewerCameraInsets({ durationMs: 0, syncWithCameraFlight: false });
+        });
 
-        // Saved & Sign In dialogs
-        document.getElementById('btn-home-saved').addEventListener('click', () => this._openSavedDialog());
-        document.getElementById('btn-viewer-saved').addEventListener('click', () => this._openSavedDialog());
+        // Saved, Notes & Quiz History dialog + tabs
+        document.getElementById('btn-home-saved').addEventListener('click', () => this._openSavedDialog('bookmarks'));
+        document.getElementById('btn-viewer-saved').addEventListener('click', () => this._openSavedDialog('bookmarks'));
+        document.querySelectorAll('[data-saved-tab]').forEach((tabBtn) => {
+            tabBtn.addEventListener('click', () => {
+                this._openSavedDialog(tabBtn.dataset.savedTab);
+            });
+        });
 
         document.getElementById('btn-home-signin').addEventListener('click', async () => {
             if (this.api.user) {
@@ -1618,6 +2118,7 @@ class AnatomeXRedesignApp {
                 await this.api.logout();
                 this.bookmarks = [];
                 this.notes = [];
+                this.quizAttempts = [];
                 this._syncAuthButtons();
                 this.showToast(`Signed out (${prevName}).`);
                 return;
@@ -1644,6 +2145,7 @@ class AnatomeXRedesignApp {
             });
         });
 
+        // Section C Rule 18: Inline spinner AND disabled while signing in or creating account
         document.getElementById('form-auth').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = document.getElementById('btn-submit-auth');
@@ -1654,8 +2156,9 @@ class AnatomeXRedesignApp {
             const email = document.getElementById('input-auth-email').value.trim();
             const pass = document.getElementById('input-auth-pass').value;
 
+            submitBtn.disabled = true;
             submitBtn.classList.add('is-loading');
-            submitBtn.innerHTML = `<span class="ui-spinner"></span><span>Please wait</span>`;
+            submitBtn.innerHTML = `<span class="ui-spinner"></span><span>${this.authMode === 'register' ? 'Creating account' : 'Signing in'}</span>`;
             try {
                 if (this.authMode === 'register') {
                     await this.api.register(name, email, pass);
@@ -1663,13 +2166,14 @@ class AnatomeXRedesignApp {
                     await this.api.login(email, pass);
                 }
                 this._syncAuthButtons();
-                await this._refreshSavedData();
+                await this._refreshSavedData().catch(() => {});
                 document.getElementById('dialog-auth').classList.remove('is-open');
                 this.showToast(`Welcome, ${this.api.user.name}.`, 'success');
             } catch (err) {
                 errEl.textContent = err.message || 'Could not sign in right now.';
                 errEl.hidden = false;
             } finally {
+                submitBtn.disabled = false;
                 submitBtn.classList.remove('is-loading');
                 submitBtn.textContent = this.authMode === 'register' ? 'Create account' : 'Sign in';
             }

@@ -182,7 +182,10 @@ a:hover {
     transform: none;
 }
 
-.ui-btn.is-loading {
+.ui-btn.is-loading,
+.ui-btn.is-loading:disabled {
+    opacity: 0.82;
+    cursor: wait;
     pointer-events: none;
 }
 
@@ -492,27 +495,32 @@ a:hover {
     box-shadow: var(--shadow-float);
     display: flex;
     flex-direction: column;
-    transform: translateY(104%);
-    transition: transform var(--dur-sheet) var(--ease-enter);
+    transform: translate3d(0, 104%, 0);
+    transition: transform 360ms var(--ease-spring);
+    will-change: transform;
     z-index: 75;
     padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.ui-sheet.is-dragging {
+    transition: none !important;
+}
+
 .ui-sheet[data-snap="peek"] {
-    transform: translateY(58vh);
+    transform: translate3d(0, 58vh, 0);
 }
 
 .ui-sheet[data-snap="half"] {
-    transform: translateY(34vh);
+    transform: translate3d(0, 34vh, 0);
 }
 
 .ui-sheet[data-snap="full"] {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
 }
 
 .ui-sheet.is-closing {
-    transition: transform var(--dur-sheet) var(--ease-leave);
-    transform: translateY(104%);
+    transition: transform var(--dur-panel-close) var(--ease-leave);
+    transform: translate3d(0, 104%, 0);
 }
 
 .ui-sheet-grabber {
@@ -819,18 +827,95 @@ a:hover {
     color: var(--status-error);
 }
 
+/* Skeleton & Shimmer States (Section C Rules 15-19) */
 .ui-skeleton {
     height: 18px;
     border-radius: var(--radius-control);
     background-color: var(--bg-subtle);
-    animation: uiFadePulse 900ms ease-in-out infinite alternate;
+    position: relative;
+    overflow: hidden;
 }
 
-@keyframes uiFadePulse {
-    from {
-        opacity: 0.45;
+.ui-skeleton::after,
+.ui-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--bg-hover);
+    transform: translateX(-100%);
+    animation: uiSlideShimmer 1.25s ease-in-out infinite;
+}
+
+@keyframes uiSlideShimmer {
+    0% {
+        transform: translateX(-100%);
+        opacity: 0.35;
     }
-    to {
-        opacity: 0.95;
+    50% {
+        opacity: 0.85;
     }
+    100% {
+        transform: translateX(100%);
+        opacity: 0.35;
+    }
+}
+
+/* Thin Top Page-Change Bar (Section C Rule 19) */
+.ui-top-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: var(--accent-solid);
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 280ms var(--ease-panel-open), opacity 180ms var(--ease-leave);
+    z-index: 140;
+}
+
+.ui-top-loader.is-active {
+    opacity: 1;
+    transform: scaleX(0.76);
+}
+
+.ui-top-loader.is-done {
+    opacity: 0;
+    transform: scaleX(1);
+}
+
+/* Row & List Skeletons (Section C Rules 15-17) */
+.ui-skeleton-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+}
+
+.ui-skeleton-row {
+    min-height: var(--touch-min);
+    padding: var(--space-12) var(--space-16);
+    border-bottom: 1px solid var(--border-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+}
+
+.ui-skeleton-row:last-child {
+    border-bottom: 0;
+}
+
+.ui-error-box {
+    padding: var(--space-16);
+    border: 1px solid var(--border-line);
+    border-left: 4px solid var(--status-error);
+    border-radius: var(--radius-control);
+    background-color: var(--bg-surface);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
 }

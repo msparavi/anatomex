@@ -1,6 +1,11 @@
-/* AnatomeX Design System Tokens — "A Quiet Science Museum"
- * Rules 8-14, 40-41: Every color, font, size, space, radius, shadow, and motion value
- * across the entire application is defined in this single file.
+/* AnatomeX Design System Tokens
+ * Section A (Rules 1-3): Cool crisp museum palette changed strictly in tokens.css.
+ * Verified WCAG 2.1 Text Contrast Ratios:
+ * - #12212B on #F4F7F8 = 15.10:1 (AAA) | on #FFFFFF = 16.23:1 (AAA) | on #E3F0F5 = 14.03:1 (AAA)
+ * - #4F606B on #F4F7F8 =  5.87:1 (AA)  | on #FFFFFF =  6.31:1 (AA)
+ * - #FFFFFF on #13678A =  6.28:1 (AA)  | on #0E5270 =  7.92:1 (AAA)
+ * - #13678A on #FFFFFF =  6.28:1 (AA)  | on #F4F7F8 =  5.84:1 (AA)  | on #E3F0F5 =  5.43:1 (AA)
+ * - #EDF3F7 on #0D1419 = 16.40:1 (AAA)
  */
 
 @font-face {
@@ -52,62 +57,62 @@
 }
 
 :root {
-    /* Rule 8: Light Palette (Default — Quiet Science Museum) */
-    --bg-page: #F7F5F0;
+    /* Section A Rule 1 & 2: Light Palette */
+    --bg-page: #F4F7F8;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #EFECE4;
-    --bg-hover: #EAE5DA;
-    --bg-pressed: #E0D9CB;
-    --bg-scrim: rgba(16, 20, 22, 0.46);
+    --bg-subtle: #E8EFF2;
+    --bg-hover: #E0E9ED;
+    --bg-pressed: #D2DFE5;
+    --bg-scrim: rgba(13, 20, 25, 0.48);
 
-    --text-primary: #17211E;
-    --text-secondary: #55625E;
+    --text-primary: #12212B;
+    --text-secondary: #4F606B;
 
-    --border-line: #E3DED4;
-    --border-strong: #C4BDB0;
+    --border-line: #DCE4E8;
+    --border-strong: #B9C8D0;
 
-    --accent: #B4462B;
-    --accent-solid: #B4462B;
-    --accent-hover: #A13D25;
-    --accent-pressed: #933620;
-    --accent-soft: #F5E6E1;
+    --accent: #13678A;
+    --accent-solid: #13678A;
+    --accent-hover: #105A78;
+    --accent-pressed: #0E5270;
+    --accent-soft: #E3F0F5;
     --accent-on-solid: #FFFFFF;
 
-    /* Rule 9: 3D Stage (Always Dark Exhibit Backdrop) */
-    --stage-bg: #101416;
-    --stage-text: #F2EFE8;
-    --stage-surface: #1B2124;
-    --stage-surface-hover: #252D31;
-    --stage-line: #313B40;
+    /* Section A Rule 2: 3D Stage */
+    --stage-bg: #0D1419;
+    --stage-text: #EDF3F7;
+    --stage-surface: #162129;
+    --stage-surface-hover: #1E2D37;
+    --stage-line: #2B3D4A;
 
-    /* Rule 10: Semantic Status Colors (All >= 4.5:1 contrast) */
-    --status-success: #2F6B45;
-    --status-success-bg: #E6F0EA;
-    --status-warning: #8A5A00;
+    /* Semantic Status Colors (All >= 4.5:1 contrast) */
+    --status-success: #1F6B45;
+    --status-success-bg: #E4F2EB;
+    --status-warning: #805300;
     --status-warning-bg: #F6EFE0;
-    --status-error: #A32020;
-    --status-error-bg: #F8E8E8;
+    --status-error: #A12020;
+    --status-error-bg: #F9E8E8;
 
-    /* Rule 10: One Muted Color per Body System & Organelle Layer */
-    --sys-skeleton: #9A8A72;
+    /* Muted Color per Body System & Organelle Layer */
+    --sys-skeleton: #8F8573;
     --sys-muscles: #B05248;
-    --sys-cardiovascular: #9B363E;
-    --sys-nervous: #AA7E26;
-    --sys-respiratory: #457796;
-    --sys-digestive: #B36940;
-    --sys-urinary: #87593A;
-    --sys-lymphatic: #4A8260;
-    --sys-skin: #AC846C;
-    --sys-membrane: #B85335;
-    --sys-thylakoid: #2F7A4D;
-    --sys-matrix: #7A543E;
-    --sys-genetic: #3D7F99;
+    --sys-cardiovascular: #9E353F;
+    --sys-nervous: #AD822B;
+    --sys-respiratory: #3E789C;
+    --sys-digestive: #B36A42;
+    --sys-urinary: #875B3D;
+    --sys-lymphatic: #448262;
+    --sys-skin: #A8836C;
+    --sys-membrane: #B56E52;
+    --sys-thylakoid: #3B7D56;
+    --sys-matrix: #7D6352;
+    --sys-genetic: #2F7898;
 
-    /* Rule 12: Local Fonts */
+    /* Local Fonts */
     --font-heading: 'Source Serif 4', Georgia, serif;
     --font-body: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-    /* Rule 13: Exact Type Scale (14, 16, 18, 22, 28, 40 px — nothing below 14 px) */
+    /* Exact Type Scale: 14, 16, 18, 22, 28, 40 px */
     --type-14: 0.875rem;
     --type-16: 1rem;
     --type-18: 1.125rem;
@@ -119,7 +124,7 @@
     --leading-snug: 1.35;
     --leading-body: 1.55;
 
-    /* Rule 14: Exact Spacing Scale (4, 8, 12, 16, 24, 32, 48, 64 px) */
+    /* Exact Spacing Scale: 4, 8, 12, 16, 24, 32, 48, 64 px */
     --space-4: 4px;
     --space-8: 8px;
     --space-12: 12px;
@@ -129,75 +134,80 @@
     --space-48: 48px;
     --space-64: 64px;
 
-    /* Rule 14: Radius — 8 px for controls, 16 px for panels and sheets */
+    /* Radius: 8 px for controls, 16 px for panels and sheets */
     --radius-control: 8px;
     --radius-panel: 16px;
     --radius-round: 999px;
 
-    /* Rule 14: Two Shadows Only */
-    --shadow-soft: 0 2px 10px rgba(23, 33, 30, 0.08);
-    --shadow-float: 0 14px 36px rgba(23, 33, 30, 0.18);
+    /* Two Shadows Only */
+    --shadow-soft: 0 2px 10px rgba(18, 33, 43, 0.07);
+    --shadow-float: 0 14px 36px rgba(18, 33, 43, 0.16);
 
-    /* Rule 32: Touch target minimum */
+    /* Touch Target Minimum */
     --touch-min: 48px;
 
     /* Layout Measures */
     --topbar-h: 64px;
     --panel-left-w: 308px;
-    --panel-right-w: 332px;
+    --panel-right-w: 344px;
 
-    /* Rule 40-41: Motion Timings & Directional Easings */
+    /* Section B & Motion Timings */
     --dur-press: 100ms;
     --dur-hover: 150ms;
+    --dur-panel-close: 220ms;
     --dur-panel: 250ms;
     --dur-sheet: 300ms;
+    --dur-panel-open: 320ms;
     --dur-screen: 350ms;
-    --dur-camera: 800ms;
+    --dur-camera: 700ms;
 
+    --ease-panel-open: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+    --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
 }
 
-/* Rule 11: Optional Dark Mode with Tested >= 4.5:1 Contrast Pairs */
+/* Optional Dark Mode — Tested >= 4.5:1 Contrast Pairs */
 [data-theme="dark"] {
-    --bg-page: #121618;
-    --bg-surface: #1A2023;
-    --bg-subtle: #232B2F;
-    --bg-hover: #2B353A;
-    --bg-pressed: #344046;
-    --bg-scrim: rgba(6, 8, 9, 0.68);
+    --bg-page: #0D1419;
+    --bg-surface: #152028;
+    --bg-subtle: #1D2B35;
+    --bg-hover: #243541;
+    --bg-pressed: #2C404E;
+    --bg-scrim: rgba(5, 9, 12, 0.7);
 
-    --text-primary: #F2EFE8;
-    --text-secondary: #B4BFBA;
+    --text-primary: #EDF3F7;
+    --text-secondary: #A9BBC6;
 
-    --border-line: #2E373C;
-    --border-strong: #4A5860;
+    --border-line: #273844;
+    --border-strong: #3F5666;
 
-    --accent: #E58268;
-    --accent-solid: #B4462B;
-    --accent-hover: #C85235;
-    --accent-pressed: #933620;
-    --accent-soft: #36221D;
+    --accent: #63C3E8;
+    --accent-solid: #13678A;
+    --accent-hover: #1778A1;
+    --accent-pressed: #0E5270;
+    --accent-soft: #173444;
     --accent-on-solid: #FFFFFF;
 
-    --status-success: #79C796;
-    --status-success-bg: #1B3325;
-    --status-warning: #E3B359;
-    --status-warning-bg: #362A14;
-    --status-error: #F08585;
-    --status-error-bg: #3B1C1C;
+    --status-success: #7AD1A1;
+    --status-success-bg: #163324;
+    --status-warning: #E8B85F;
+    --status-warning-bg: #362A13;
+    --status-error: #F28B8B;
+    --status-error-bg: #3B1B1B;
 
-    --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.35);
-    --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+    --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.38);
+    --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.58);
 }
 
-/* Rule 44: Respect prefers-reduced-motion with simple short fades */
 @media (prefers-reduced-motion: reduce) {
     :root {
         --dur-press: 80ms;
         --dur-hover: 80ms;
-        --dur-panel: 120ms;
+        --dur-panel-close: 100ms;
+        --dur-panel: 100ms;
         --dur-sheet: 120ms;
+        --dur-panel-open: 120ms;
         --dur-screen: 120ms;
         --dur-camera: 120ms;
     }

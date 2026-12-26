@@ -151,6 +151,29 @@ body.is-viewer-mode {
     overflow: hidden;
 }
 
+/* Section C Rule 15: Home cards image shimmer while loading */
+.exhibit-stage.is-img-loading::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--stage-surface);
+    z-index: 2;
+}
+
+.exhibit-stage.is-img-loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--stage-surface-hover);
+    transform: translateX(-100%);
+    animation: uiSlideShimmer 1.25s ease-in-out infinite;
+    z-index: 3;
+}
+
+.exhibit-stage.is-img-loading .exhibit-render {
+    opacity: 0;
+}
+
 .exhibit-floor-shadow {
     position: absolute;
     bottom: 12px;
@@ -169,8 +192,9 @@ body.is-viewer-mode {
     width: auto;
     height: auto;
     object-fit: contain;
+    opacity: 1;
     transform: perspective(760px) rotateY(0deg) scale(1);
-    transition: transform var(--dur-hover) var(--ease-enter);
+    transition: transform var(--dur-hover) var(--ease-enter), opacity 220ms var(--ease-panel-open);
 }
 
 /* Rule 42: Home choices turn slightly on hover */
@@ -349,12 +373,12 @@ body.is-viewer-mode {
 
 .stage-leader-line {
     fill: none;
-    stroke: #758288;
+    stroke: #6E8290;
     stroke-width: 1.4;
 }
 
 .stage-leader-line.is-selected {
-    stroke: #E58268;
+    stroke: #63C3E8;
     stroke-width: 2;
 }
 
@@ -363,7 +387,18 @@ body.is-viewer-mode {
 }
 
 .stage-leader-dot.is-selected {
-    fill: #E58268;
+    fill: #63C3E8;
+}
+
+.stage-labels-layer,
+.stage-leaders-svg {
+    transition: opacity 160ms var(--ease-panel-open);
+}
+
+.is-camera-flying .stage-labels-layer,
+.is-camera-flying .stage-leaders-svg {
+    opacity: 0.12;
+    pointer-events: none;
 }
 
 .stage-labels-layer {
@@ -462,20 +497,51 @@ body.is-viewer-mode {
     }
 }
 
-/* PC Right Info Panel — Opens ONLY after tapping a part (Rule 26) */
+/* Section B Rules 5-6, 8-9: PC Right Info Panel lies ON TOP of canvas.
+ * Animates ONLY transform & opacity: Open = 320ms cubic-bezier(0.22, 1, 0.36, 1); Close = 220ms.
+ */
 .pc-info-panel {
     position: fixed;
     top: calc(var(--topbar-h) + var(--space-16));
     right: var(--space-16);
     bottom: var(--space-24);
     width: var(--panel-right-w);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    will-change: transform, opacity;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 32;
 }
 
 .pc-info-panel.is-closed {
-    transform: translateX(calc(100% + var(--space-24)));
+    transform: translate3d(calc(100% + var(--space-24)), 0, 0);
     opacity: 0;
     pointer-events: none;
+    transition: transform 220ms var(--ease-leave), opacity 220ms var(--ease-leave);
+}
+
+/* Rule 8 & 9: Staggered 40ms line fade-in & smooth content cross-fade */
+.info-content-wrap {
+    transition: opacity 120ms var(--ease-leave), transform 120ms var(--ease-leave);
+}
+
+.info-content-wrap.is-crossfading {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+}
+
+.info-stagger-line {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    animation: infoLineFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(var(--line-idx, 0) * 40ms);
+}
+
+@keyframes infoLineFadeIn {
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
 }
 
 .info-block {
@@ -502,12 +568,13 @@ body.is-viewer-mode {
     gap: var(--space-8);
 }
 
-/* PC Bottom Tool Bar — Centered in Free Space, Icon + Word (Rule 25) */
+/* PC Bottom Tool Bar — Centered in Free Space via transform only (zero layout shift!) */
 .pc-toolbar {
     position: fixed;
     bottom: var(--space-24);
     left: var(--free-center-x, 50%);
-    transform: translateX(-50%);
+    transform: translate3d(calc(-50% - var(--toolbar-shift-x, 0px)), 0, 0);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     background-color: var(--bg-surface);
     border: 1px solid var(--border-line);
     border-radius: var(--radius-panel);
@@ -597,6 +664,59 @@ body.is-viewer-mode {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+/* Section C Rule 13: App-Start Self-Drawing Outline Overlay */
+.app-start-loader {
+    position: fixed;
+    inset: 0;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-24);
+    z-index: 130;
+    opacity: 1;
+    transition: opacity 240ms var(--ease-panel-open);
+}
+
+.app-start-loader.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.app-start-loader .self-draw-svg {
+    width: 88px;
+    height: 148px;
+    color: var(--accent);
+}
+
+/* Section C Rule 14: Slim Stage Progress Line during Low -> Detailed Cross-Fade */
+.stage-upgrade-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: transparent;
+    overflow: hidden;
+    z-index: 38;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease-panel-open);
+}
+
+.stage-upgrade-bar.is-active {
+    opacity: 1;
+}
+
+.stage-upgrade-fill {
+    height: 100%;
+    width: 20%;
+    background-color: var(--accent-solid);
+    transition: width 180ms var(--ease-panel-open);
 }
 
 /* Rule 45-48: Self-Drawing Outline Loader ("Preparing the model" + slim line + Retry) */
@@ -771,15 +891,15 @@ body.is-viewer-mode {
     }
 
     .ui-sheet[data-snap="peek"] {
-        transform: translateY(50vh);
+        transform: translate3d(0, 50vh, 0);
     }
 
     .ui-sheet[data-snap="half"] {
-        transform: translateY(28vh);
+        transform: translate3d(0, 28vh, 0);
     }
 
     .ui-sheet[data-snap="full"] {
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0);
     }
 
     .viewer-screen,

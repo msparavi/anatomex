@@ -133,6 +133,8 @@ export class AnatomyMaterialLibrary {
     constructor() {
         this.maps = createProceduralMaps();
         this.cache = new Map();
+        this.highlightCache = new Map();
+        this.dimCache = new Map();
         this.clippingPlanes = [];
     }
 
@@ -498,36 +500,79 @@ export class AnatomyMaterialLibrary {
         return mat;
     }
 
-    createHighlightMaterial(baseMaterial, mode = 'selected') {
+    /**
+     * Pre-cached O(1) opaque highlight and dimmed materials using the exact same opaque shader
+     * signature as baseMaterial — eliminates the 589ms WebGL shader compile & transparent sort stall!
+     */
+    getSharedHighlightMaterial(baseMaterial, mode = 'selected') {
+        const key = `${baseMaterial.uuid}_${mode}`;
+        if (this.highlightCache.has(key)) {
+            return this.highlightCache.get(key);
+        }
         const clone = baseMaterial.clone();
+        if (!baseMaterial.transparent) {
+            clone.transparent = false;
+            clone.opacity = 1.0;
+            clone.depthWrite = true;
+        } else {
+            clone.opacity = Math.min(0.95, (baseMaterial.opacity ?? 0.8) + 0.12);
+        }
         clone.clippingPlanes = this.clippingPlanes;
         if (mode === 'selected') {
-            clone.color = clone.color.clone().lerp(new THREE.Color(0xF0A98C), 0.36);
-            clone.emissive = new THREE.Color(0x8C341E);
-            clone.emissiveIntensity = 0.28;
+            clone.color = clone.color.clone().lerp(new THREE.Color(0x52B9E0), 0.38);
+            clone.emissive = new THREE.Color(0x0E5270);
+            clone.emissiveIntensity = 0.32;
         } else if (mode === 'hover') {
-            clone.color = clone.color.clone().lerp(new THREE.Color(0xF0A98C), 0.16);
-            clone.emissive = new THREE.Color(0x7A2E1B);
+            clone.color = clone.color.clone().lerp(new THREE.Color(0x52B9E0), 0.18);
+            clone.emissive = new THREE.Color(0x0E5270);
             clone.emissiveIntensity = 0.14;
         } else if (mode === 'quiz_correct') {
-            clone.emissive = new THREE.Color(0x2fa866);
-            clone.emissiveIntensity = 0.48;
+            clone.emissive = new THREE.Color(0x1F6B45);
+            clone.emissiveIntensity = 0.45;
         } else if (mode === 'quiz_wrong') {
-            clone.emissive = new THREE.Color(0xd94343);
-            clone.emissiveIntensity = 0.48;
+            clone.emissive = new THREE.Color(0xA12020);
+            clone.emissiveIntensity = 0.45;
         }
+        this.highlightCache.set(key, clone);
         return clone;
+    }
+
+    getSharedDimmedMaterial(baseMaterial) {
+        if (this.dimCache.has(baseMaterial.uuid)) {
+            return this.dimCache.get(baseMaterial.uuid);
+        }
+        // Keep transparent: false (100% opaque blend toward #0D1419 dark stage) so GPU early-Z works
+        // and Three.js never recompiles shaders or sorts 1,600 transparent meshes!
+        const dim = baseMaterial.clone();
+        if (!baseMaterial.transparent) {
+            dim.transparent = false;
+            dim.opacity = 1.0;
+            dim.depthWrite = true;
+        }
+        dim.color = baseMaterial.color.clone().lerp(new THREE.Color(0x0D1419), 0.56);
+        if ('envMapIntensity' in dim) {
+            dim.envMapIntensity = (baseMaterial.envMapIntensity || 0.75) * 0.38;
+        }
+        dim.clippingPlanes = this.clippingPlanes;
+        this.dimCache.set(baseMaterial.uuid, dim);
+        return dim;
+    }
+
+    createHighlightMaterial(baseMaterial, mode = 'selected') {
+        return this.getSharedHighlightMaterial(baseMaterial, mode);
     }
 
     setClippingPlanes(planes) {
         this.clippingPlanes = planes;
         const targetSide = planes.length > 0 ? THREE.DoubleSide : THREE.FrontSide;
-        for (const mat of this.cache.values()) {
-            mat.clippingPlanes = planes;
-            if (!mat.userData.isXRay) {
-                mat.side = targetSide;
+        for (const map of [this.cache, this.highlightCache, this.dimCache]) {
+            for (const mat of map.values()) {
+                mat.clippingPlanes = planes;
+                if (!mat.userData.isXRay && !mat.transparent) {
+                    mat.side = targetSide;
+                }
+                mat.needsUpdate = true;
             }
-            mat.needsUpdate = true;
         }
     }
 }
