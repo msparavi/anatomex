@@ -26,7 +26,38 @@ body {
     font-size: var(--type-16);
     line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+}
+
+/* Sleek Custom Scrollbars (eliminates chunky gray OS scrollbar chrome) */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: var(--radius-round);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-secondary);
+}
+
+*::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
 }
 
 h1,
@@ -34,7 +65,8 @@ h2,
 h3,
 .serif-heading {
     font-family: var(--font-heading);
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     line-height: var(--leading-tight);
     color: var(--text-primary);
     margin: 0;
@@ -109,25 +141,29 @@ a:hover {
     border: 1px solid var(--border-line);
     background-color: var(--bg-surface);
     color: var(--text-primary);
-    font-size: var(--type-16);
-    font-weight: 700;
+    font-size: var(--type-14);
+    font-weight: 600;
+    letter-spacing: -0.005em;
     text-decoration: none;
     cursor: pointer;
     user-select: none;
     white-space: nowrap;
-    transition: transform var(--dur-press) var(--ease-enter), opacity var(--dur-hover) var(--ease-enter);
+    transition: transform var(--dur-press) var(--ease-enter), background-color var(--dur-hover) var(--ease-enter), border-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter), box-shadow var(--dur-hover) var(--ease-enter), opacity var(--dur-hover) var(--ease-enter);
 }
 
 .ui-btn:hover:not(:disabled):not([aria-disabled="true"]),
 .ui-btn.is-hover {
-    background-color: var(--bg-hover);
+    background-color: var(--bg-surface-tinted);
     border-color: var(--border-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft);
 }
 
 .ui-btn:active:not(:disabled):not([aria-disabled="true"]),
 .ui-btn.is-pressed {
     background-color: var(--bg-pressed);
-    transform: scale(0.98);
+    transform: translateY(0) scale(0.98);
+    box-shadow: none;
 }
 
 .ui-btn.is-selected,
@@ -141,6 +177,7 @@ a:hover {
     background-color: var(--accent-solid);
     border-color: var(--accent-solid);
     color: var(--accent-on-solid);
+    box-shadow: var(--shadow-soft);
 }
 
 .ui-btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
@@ -148,24 +185,28 @@ a:hover {
     background-color: var(--accent-hover);
     border-color: var(--accent-hover);
     color: var(--accent-on-solid);
+    transform: translateY(-1px);
 }
 
 .ui-btn-primary:active:not(:disabled):not([aria-disabled="true"]),
 .ui-btn-primary.is-pressed {
     background-color: var(--accent-pressed);
     border-color: var(--accent-pressed);
-    transform: scale(0.98);
+    transform: translateY(0) scale(0.98);
 }
 
 .ui-btn-quiet {
     background-color: transparent;
     border-color: transparent;
+    box-shadow: none;
 }
 
 .ui-btn-quiet:hover:not(:disabled):not([aria-disabled="true"]),
 .ui-btn-quiet.is-hover {
     background-color: var(--bg-subtle);
     border-color: transparent;
+    transform: none;
+    box-shadow: none;
 }
 
 .ui-btn-compact {
@@ -229,25 +270,25 @@ a:hover {
 }
 
 .ui-switch-track {
-    width: 48px;
-    height: 28px;
+    width: 46px;
+    height: 26px;
     border-radius: var(--radius-round);
     background-color: var(--bg-pressed);
     border: 1px solid var(--border-strong);
     padding: 3px;
     display: flex;
     align-items: center;
-    transition: opacity var(--dur-hover) var(--ease-enter);
+    transition: background-color var(--dur-hover) var(--ease-enter), border-color var(--dur-hover) var(--ease-enter);
 }
 
 .ui-switch-thumb {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     border-radius: var(--radius-round);
     background-color: var(--bg-surface);
     box-shadow: var(--shadow-soft);
     transform: translateX(0);
-    transition: transform var(--dur-hover) var(--ease-enter);
+    transition: transform 240ms var(--ease-thumb);
 }
 
 .ui-switch:hover .ui-switch-track,
@@ -296,24 +337,25 @@ a:hover {
     display: flex;
     align-items: center;
     gap: var(--space-12);
-    min-height: 52px;
+    min-height: 54px;
     padding: 0 var(--space-16);
     background-color: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-control);
+    border: 1px solid var(--border-line);
+    border-radius: 12px;
     box-shadow: var(--shadow-soft);
+    transition: border-color var(--dur-hover) var(--ease-enter), box-shadow var(--dur-hover) var(--ease-enter);
 }
 
 .ui-search-field:hover,
 .ui-search-field.is-hover {
-    border-color: var(--text-secondary);
+    border-color: var(--border-strong);
 }
 
 .ui-search-field:focus-within,
 .ui-search-field.is-focus {
     border-color: var(--accent);
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    box-shadow: 0 0 0 4px var(--accent-ring), var(--shadow-soft);
+    outline: none;
 }
 
 .ui-search-input {
@@ -335,47 +377,368 @@ a:hover {
     cursor: not-allowed;
 }
 
+.ui-search-lead-icon {
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    transition: color var(--dur-hover) var(--ease-enter);
+}
+
+.ui-search-field:focus-within .ui-search-lead-icon {
+    color: var(--accent);
+}
+
+.ui-search-clear-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-round);
+    border: 0;
+    background-color: var(--bg-subtle);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter);
+}
+
+.ui-search-clear-btn .ui-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.ui-search-clear-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.ui-search-kbd {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    padding: 2px 7px;
+    line-height: 1.4;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.ui-search-field:focus-within .ui-search-kbd {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .ui-search-kbd {
+        display: none;
+    }
+}
+
+@keyframes uiSearchPop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
 .ui-search-results {
     position: absolute;
-    top: calc(100% + var(--space-8));
+    top: calc(100% + 8px);
     left: 0;
     right: 0;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-line);
-    border-radius: var(--radius-panel);
+    border-radius: 16px;
     box-shadow: var(--shadow-float);
-    max-height: 340px;
-    overflow-y: auto;
-    z-index: 60;
+    max-height: 410px;
+    overflow: hidden;
     display: none;
+    flex-direction: column;
+    z-index: 65;
 }
 
 .ui-search-results.is-open {
-    display: block;
+    display: flex;
+    animation: uiSearchPop 170ms var(--ease-panel-open) both;
+}
+
+.ui-search-scroll {
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ui-search-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+}
+
+.ui-search-clear-history {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ui-search-clear-history:hover {
+    background-color: var(--accent-soft);
+}
+
+.ui-search-row-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 11px;
+    transition: background-color var(--dur-hover) var(--ease-enter);
+}
+
+.ui-search-row-wrap:hover,
+.ui-search-row-wrap.is-selected {
+    background-color: var(--accent-soft);
 }
 
 .ui-search-option {
     width: 100%;
-    min-height: var(--touch-min);
-    padding: var(--space-12) var(--space-16);
+    min-height: 50px;
+    padding: 8px 10px;
     border: 0;
-    border-bottom: 1px solid var(--border-line);
+    border-radius: 11px;
     background: transparent;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-12);
+    gap: 12px;
     text-align: left;
     cursor: pointer;
-}
-
-.ui-search-option:last-child {
-    border-bottom: 0;
+    flex: 1;
+    min-width: 0;
 }
 
 .ui-search-option:hover,
 .ui-search-option.is-selected {
+    background-color: var(--accent-soft);
+}
+
+.ui-search-row-wrap .ui-search-option:hover,
+.ui-search-row-wrap .ui-search-option.is-selected {
+    background-color: transparent;
+}
+
+.ui-search-opt-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+}
+
+.ui-search-opt-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
     background-color: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ui-search-opt-badge .ui-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.ui-search-opt-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.ui-search-opt-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ui-search-opt-sub {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ui-search-mark {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 0 2px;
+}
+
+.ui-search-opt-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.ui-search-tag {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    padding: 3px 9px;
+    border-radius: var(--radius-round);
+    white-space: nowrap;
+}
+
+.ui-search-row-wrap.is-selected .ui-search-tag,
+.ui-search-option.is-selected .ui-search-tag {
+    background-color: var(--bg-surface);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.ui-search-opt-arrow {
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-3px);
+    display: inline-flex;
+    transition: opacity 140ms var(--ease-enter), transform 140ms var(--ease-enter);
+}
+
+.ui-search-row-wrap:hover .ui-search-opt-arrow,
+.ui-search-row-wrap.is-selected .ui-search-opt-arrow,
+.ui-search-option:hover .ui-search-opt-arrow,
+.ui-search-option.is-selected .ui-search-opt-arrow {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.ui-search-remove-btn {
+    width: 32px;
+    height: 32px;
+    margin-right: 6px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.ui-search-remove-btn .ui-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.ui-search-remove-btn:hover {
+    background-color: var(--bg-surface);
+    color: var(--status-error);
+}
+
+.ui-search-suggest-wrap {
+    padding: 6px 10px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ui-search-suggest-pill {
+    appearance: none;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--border-line);
+    background-color: var(--bg-subtle);
+    color: var(--text-primary);
+    font-size: var(--type-14);
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color var(--dur-hover) var(--ease-enter), border-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter);
+}
+
+.ui-search-suggest-pill:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.ui-search-empty {
+    padding: 24px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+}
+
+.ui-search-empty strong {
+    color: var(--text-primary);
+    font-size: var(--type-16);
+}
+
+.ui-search-footer {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border-line);
+    background-color: var(--bg-surface-tinted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.ui-search-footer-keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ui-search-footer kbd {
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    color: var(--text-primary);
 }
 
 /* ==========================================================================
@@ -464,7 +827,8 @@ a:hover {
 }
 
 /* ==========================================================================
-   6. BOTTOM SHEET (Rule 30: peek, half, full heights; drag handle, close X)
+   6. BOTTOM SHEET BASE (Structural styling only — height & snap points are
+      controlled by ONE single rule in app.css per Section E Rule 25)
    ========================================================================== */
 .ui-sheet-scrim {
     position: fixed;
@@ -485,9 +849,6 @@ a:hover {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: 86vh;
-    max-height: 86vh;
     background-color: var(--bg-surface);
     border-top: 1px solid var(--border-line);
     border-top-left-radius: var(--radius-panel);
@@ -495,32 +856,12 @@ a:hover {
     box-shadow: var(--shadow-float);
     display: flex;
     flex-direction: column;
-    transform: translate3d(0, 104%, 0);
-    transition: transform 360ms var(--ease-spring);
-    will-change: transform;
+    will-change: transform, opacity;
     z-index: 75;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .ui-sheet.is-dragging {
     transition: none !important;
-}
-
-.ui-sheet[data-snap="peek"] {
-    transform: translate3d(0, 58vh, 0);
-}
-
-.ui-sheet[data-snap="half"] {
-    transform: translate3d(0, 34vh, 0);
-}
-
-.ui-sheet[data-snap="full"] {
-    transform: translate3d(0, 0, 0);
-}
-
-.ui-sheet.is-closing {
-    transition: transform var(--dur-panel-close) var(--ease-leave);
-    transform: translate3d(0, 104%, 0);
 }
 
 .ui-sheet-grabber {
@@ -683,31 +1024,37 @@ a:hover {
 .ui-depth-stops {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-4);
+    gap: 3px;
+    padding: 3px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    border-radius: 12px;
 }
 
 .ui-depth-stop {
-    min-height: 44px;
-    padding: var(--space-4);
+    min-height: 38px;
+    padding: var(--space-4) 2px;
     border: 1px solid transparent;
-    border-radius: var(--radius-control);
+    border-radius: 9px;
     background: transparent;
     font-size: var(--type-14);
-    font-weight: 700;
+    font-weight: 500;
     color: var(--text-secondary);
     cursor: pointer;
     text-align: center;
+    transition: background-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter), box-shadow var(--dur-hover) var(--ease-enter);
 }
 
 .ui-depth-stop:hover {
-    background-color: var(--bg-subtle);
     color: var(--text-primary);
 }
 
 .ui-depth-stop.is-selected {
-    background-color: var(--accent-soft);
-    border-color: var(--accent);
+    background-color: var(--bg-surface);
+    border-color: var(--border-line);
     color: var(--accent);
+    font-weight: 600;
+    box-shadow: var(--shadow-soft);
 }
 
 /* ==========================================================================
@@ -758,7 +1105,7 @@ a:hover {
     align-items: center;
     gap: var(--space-12);
     font-size: var(--type-16);
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-primary);
     cursor: pointer;
     flex: 1;
@@ -770,7 +1117,7 @@ a:hover {
     height: 14px;
     border-radius: var(--radius-round);
     flex-shrink: 0;
-    border: 1px solid rgba(0, 0, 0, 0.14);
+    border: 1px solid var(--dot-ring);
 }
 
 .ui-row-subactions {

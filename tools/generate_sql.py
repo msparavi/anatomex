@@ -130,7 +130,7 @@ def main():
         "",
         "CREATE TABLE IF NOT EXISTS `quiz_attempts` (",
         "  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,",
-        "  `user_id` INT UNSIGNED DEFAULT NULL,",
+        "  `user_id` INT UNSIGNED NOT NULL,",
         "  `system_filter` VARCHAR(60) NOT NULL DEFAULT 'all',",
         "  `total_questions` SMALLINT UNSIGNED NOT NULL,",
         "  `correct_answers` SMALLINT UNSIGNED NOT NULL,",
@@ -140,7 +140,17 @@ def main():
         "  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,",
         "  PRIMARY KEY (`id`),",
         "  KEY `idx_quiz_user` (`user_id`),",
-        "  CONSTRAINT `fk_quiz_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL",
+        "  CONSTRAINT `fk_quiz_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE",
+        ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
+        "",
+        "CREATE TABLE IF NOT EXISTS `login_attempts` (",
+        "  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,",
+        "  `ip_address` VARCHAR(45) NOT NULL,",
+        "  `email_key` VARCHAR(190) NOT NULL DEFAULT '',",
+        "  `attempted_at` INT UNSIGNED NOT NULL,",
+        "  PRIMARY KEY (`id`),",
+        "  KEY `idx_login_ip_time` (`ip_address`, `attempted_at`),",
+        "  KEY `idx_login_email_time` (`email_key`, `attempted_at`)",
         ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;",
         "",
         "SET FOREIGN_KEY_CHECKS = 1;",
@@ -190,8 +200,8 @@ def main():
                 mk = f"{slug}__{mk}"
             global_keys.add(mk)
             total_structures += 1
-            if rec["review_status"] == "verified":
-                total_verified += 1
+            # Section B Rule 6: Always seed as needs_review (never auto-verified)
+            review_status = "needs_review"
 
             row_sql = (
                 f"({sql_esc(mk)}, {sql_esc(rec['mesh_name'])}, {sql_esc(rec['display_name'])}, "
@@ -199,7 +209,7 @@ def main():
                 f"{sql_esc(rec.get('region', 'General'))}, {sql_esc(rec.get('location_text', ''))}, "
                 f"{sql_esc(rec.get('function_text', ''))}, {sql_esc(rec.get('related_parts', ''))}, "
                 f"{sql_esc(rec.get('source_name', ''))}, {sql_esc(rec.get('source_url', ''))}, "
-                f"{sql_esc(rec.get('review_status', 'needs_review'))})"
+                f"{sql_esc(review_status)})"
             )
             batch.append(row_sql)
             if len(batch) >= 120:

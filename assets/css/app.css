@@ -1,6 +1,8 @@
-/* AnatomeX Application Layout — Home & 3D Exhibit Viewer
- * Built exclusively on tokens.css and components.css ("A Quiet Science Museum").
- * Zero gradients, zero glow, zero glass, zero box-inside-box, >= 14px type, >= 48px touch targets.
+/* AnatomeX Application Layout — "A Quiet Science Museum"
+ * Built strictly on tokens.css and components.css (ZERO hard-coded colors anywhere).
+ * Supports Design Option A ("Quiet Gallery", Palette A Ivory & Deep Teal) and
+ * Design Option B ("Curator's Atlas", Palette B Obsidian & Warm Brass + docked museum rail).
+ * Section E Rule 25: ONE single rule for phone sheet height, snap points, and scroll padding.
  */
 
 html,
@@ -15,7 +17,7 @@ body.is-viewer-mode {
     overflow: hidden;
 }
 
-/* Screen Transitions (Rule 40-41: 350ms transform + opacity only) */
+/* Screen Transitions (transform + opacity only) */
 .screen-view {
     transition: opacity var(--dur-screen) var(--ease-enter), transform var(--dur-screen) var(--ease-enter);
 }
@@ -30,17 +32,60 @@ body.is-viewer-mode {
 }
 
 /* ==========================================================================
-   HOME SCREEN (Rules 17-21, 42)
+   HOME SCREEN — Flagship Medical Student Homepage + Biological SVG Backdrop
    ========================================================================== */
 .home-screen {
+    position: relative;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     background-color: var(--bg-page);
+    background-image: radial-gradient(ellipse 90% 420px at 50% 0%, var(--bg-hero-tint) 0%, var(--bg-page) 100%);
+    overflow-x: hidden;
+}
+
+/* Subtle Low-Opacity Biological & Anatomical Scientific Illustration Backdrop */
+.home-bio-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.bio-svg-left {
+    position: absolute;
+    top: 76px;
+    left: -36px;
+    width: 340px;
+    height: 640px;
+    color: var(--bio-pattern);
+}
+
+.bio-svg-right {
+    position: absolute;
+    top: 56px;
+    right: -40px;
+    width: 520px;
+    height: 640px;
+    color: var(--bio-pattern);
+}
+
+.home-topbar-wrap,
+.home-main,
+.home-footer {
+    position: relative;
+    z-index: 2;
+}
+
+.home-topbar-wrap {
+    width: 100%;
+    border-bottom: 1px solid var(--border-line);
+    background-color: var(--bg-surface);
 }
 
 .home-topbar {
-    height: var(--topbar-h);
+    height: 68px;
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
@@ -51,22 +96,76 @@ body.is-viewer-mode {
     gap: var(--space-16);
 }
 
+.home-nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+.home-nav-link {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-control);
+    font-size: var(--type-14);
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: color var(--dur-hover) var(--ease-enter), background-color var(--dur-hover) var(--ease-enter);
+}
+
+.home-nav-link:hover {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+}
+
 .brand-wordmark {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-12);
+    gap: 10px;
     font-family: var(--font-heading);
     font-size: var(--type-22);
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
     text-decoration: none;
     min-height: var(--touch-min);
 }
 
-.brand-wordmark .ui-icon {
-    width: 24px;
-    height: 24px;
+.brand-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border-line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--accent);
+    flex-shrink: 0;
+}
+
+.brand-emblem .ui-icon {
+    width: 19px;
+    height: 19px;
+    color: var(--accent);
+}
+
+.brand-subtitle-pill {
+    font-family: var(--font-body);
+    font-size: var(--type-14);
+    font-weight: 500;
+    color: var(--text-secondary);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    padding: 3px 10px;
+    border-radius: var(--radius-round);
+    line-height: 1.25;
 }
 
 .home-topbar-actions {
@@ -77,38 +176,395 @@ body.is-viewer-mode {
 
 .home-main {
     flex: 1;
-    max-width: 1160px;
+    max-width: 1200px;
     width: 100%;
     margin: 0 auto;
-    padding: var(--space-32) var(--space-24) var(--space-48);
+    padding: 36px var(--space-24) var(--space-64);
     display: flex;
     flex-direction: column;
-    gap: var(--space-32);
+    gap: 44px;
+}
+
+@keyframes homeRevealUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.home-reveal {
+    animation: homeRevealUp 460ms var(--ease-panel-open) both;
+    animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Flagship 2-Column Hero Grid */
+.home-hero-grid {
+    position: relative;
+    z-index: 25;
+    display: grid;
+    grid-template-columns: minmax(0, 1.24fr) minmax(320px, 0.86fr);
+    gap: 40px;
+    align-items: center;
+}
+
+.home-hero-left {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
 }
 
 .home-hero-header {
-    max-width: 680px;
+    max-width: 640px;
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.home-eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    box-shadow: var(--shadow-soft);
+    font-size: var(--type-14);
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-round);
+    background-color: var(--accent-solid);
 }
 
 .home-headline {
-    font-size: var(--type-40);
-    letter-spacing: -0.01em;
+    font-size: 2.75rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.09;
+    color: var(--text-primary);
+}
+
+.headline-accent {
+    color: var(--accent);
 }
 
 .home-lead {
-    font-size: var(--type-18);
+    font-size: 1.08rem;
     color: var(--text-secondary);
+    line-height: 1.58;
+    max-width: 560px;
 }
 
-.home-search-wrap {
-    max-width: 640px;
+.home-search-block {
+    position: relative;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 600px;
     width: 100%;
 }
 
-/* Three Large Museum Exhibit Choices (Rules 18, 21, 42) */
+.home-search-elevated {
+    min-height: 56px;
+    border-radius: 14px;
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-float);
+}
+
+.home-trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding-top: 4px;
+}
+
+.trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--type-14);
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.trust-item .ui-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+}
+
+/* Right Column: Interactive Hero Specimen Visual Stage */
+.home-hero-right {
+    display: flex;
+    justify-content: center;
+}
+
+.hero-specimen-frame {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    min-height: 416px;
+    border-radius: 22px;
+    background-color: var(--stage-bg);
+    background-image: radial-gradient(ellipse 76% 74% at 50% 42%, var(--stage-bg-center) 0%, var(--stage-bg) 100%);
+    border: 1px solid var(--border-line);
+    box-shadow: var(--shadow-float);
+    padding: 20px 20px 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 260ms var(--ease-panel-open), box-shadow 260ms var(--ease-panel-open), border-color 200ms var(--ease-enter);
+}
+
+.hero-specimen-frame:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+}
+
+.hero-specimen-rings {
+    position: absolute;
+    width: 310px;
+    height: 310px;
+    border-radius: var(--radius-round);
+    border: 1px dashed var(--border-strong);
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.hero-specimen-img {
+    position: relative;
+    height: 312px;
+    width: auto;
+    object-fit: contain;
+    z-index: 2;
+    transition: transform 320ms var(--ease-panel-open);
+}
+
+.hero-specimen-frame:hover .hero-specimen-img {
+    transform: scale(1.035);
+}
+
+.hero-callout {
+    position: absolute;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    box-shadow: var(--shadow-soft);
+    font-size: var(--type-14);
+    font-weight: 600;
+    color: var(--text-primary);
+    pointer-events: none;
+    transition: transform 260ms var(--ease-panel-open);
+}
+
+.hero-callout-top {
+    top: 26px;
+    left: 16px;
+}
+
+.hero-callout-mid {
+    top: 132px;
+    right: 14px;
+}
+
+.hero-callout-bot {
+    bottom: 102px;
+    left: 16px;
+}
+
+.hero-specimen-frame:hover .hero-callout-top {
+    transform: translateY(-2px);
+}
+
+.hero-specimen-frame:hover .hero-callout-mid {
+    transform: translateX(2px);
+}
+
+.callout-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-round);
+    background-color: var(--accent-solid);
+}
+
+.callout-dot-vessel {
+    background-color: var(--sys-cardiovascular);
+}
+
+.callout-dot-muscle {
+    background-color: var(--sys-muscles);
+}
+
+.hero-specimen-bar {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 4;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    border-radius: 14px;
+    padding: 10px 12px 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-soft);
+}
+
+.hero-specimen-label {
+    font-size: var(--type-14);
+    color: var(--text-secondary);
+    line-height: 1.25;
+}
+
+.hero-specimen-name {
+    font-size: var(--type-16);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.hero-launch-pill {
+    min-height: 40px;
+    padding: 0 14px;
+}
+
+/* Section 2: Exhibits Header */
+.home-exhibits-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.home-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 4px;
+}
+
+.home-section-title {
+    font-size: var(--type-28);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.home-section-sub {
+    font-size: var(--type-16);
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+/* Section 3: Quiet Medical Study Capabilities Strip */
+.home-study-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding: 28px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-soft);
+}
+
+.study-pillar {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.study-pillar-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.study-pillar-title {
+    font-size: var(--type-16);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.study-pillar-text {
+    font-size: var(--type-14);
+    color: var(--text-secondary);
+    line-height: 1.52;
+}
+
+.home-search-wrap {
+    width: 100%;
+}
+
+.home-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.quick-chips-label {
+    font-size: var(--type-14);
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-right: 2px;
+}
+
+.quick-chip {
+    appearance: none;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-round);
+    border: 1px solid var(--border-line);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: var(--type-14);
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: transform var(--dur-press) var(--ease-enter), background-color var(--dur-hover) var(--ease-enter), border-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter);
+}
+
+.quick-chip:hover {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.quick-chip:active {
+    transform: scale(0.97);
+}
+
+/* Three Large Museum Exhibit Choices */
 .exhibit-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -127,31 +583,35 @@ body.is-viewer-mode {
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    transition: transform var(--dur-hover) var(--ease-enter), opacity var(--dur-hover) var(--ease-enter);
+    animation: homeRevealUp 520ms var(--ease-panel-open) both;
+    animation-delay: calc(130ms + var(--card-idx, 0) * 75ms);
+    transition: transform 240ms var(--ease-panel-open), box-shadow 240ms var(--ease-panel-open), border-color 200ms var(--ease-enter);
 }
 
 .exhibit-choice:hover {
     border-color: var(--border-strong);
-    transform: translateY(-3px);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-float);
 }
 
 .exhibit-choice:active {
-    transform: scale(0.99);
+    transform: translateY(-1px) scale(0.99);
 }
 
 .exhibit-stage {
     position: relative;
     width: 100%;
-    height: 248px;
+    height: 204px;
     background-color: var(--stage-bg);
+    background-image: radial-gradient(ellipse 74% 70% at 50% 45%, var(--stage-bg-center) 0%, var(--stage-bg) 100%);
+    border-bottom: 1px solid var(--border-line);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-16);
+    padding: var(--space-12);
     overflow: hidden;
 }
 
-/* Section C Rule 15: Home cards image shimmer while loading */
 .exhibit-stage.is-img-loading::before {
     content: '';
     position: absolute;
@@ -180,15 +640,15 @@ body.is-viewer-mode {
     width: 56%;
     height: 18px;
     border-radius: var(--radius-round);
-    background-color: #000000;
+    background-color: var(--stage-shadow);
     filter: blur(10px);
     opacity: 0.72;
 }
 
 .exhibit-render {
     position: relative;
-    max-width: 92%;
-    max-height: 216px;
+    max-width: 90%;
+    max-height: 184px;
     width: auto;
     height: auto;
     object-fit: contain;
@@ -197,17 +657,31 @@ body.is-viewer-mode {
     transition: transform var(--dur-hover) var(--ease-enter), opacity 220ms var(--ease-panel-open);
 }
 
-/* Rule 42: Home choices turn slightly on hover */
 .exhibit-choice:hover .exhibit-render {
     transform: perspective(760px) rotateY(-8deg) rotateZ(-1.2deg) scale(1.04);
 }
 
 .exhibit-placard {
-    padding: var(--space-24);
+    padding: 16px 20px 14px;
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: 6px;
     flex: 1;
+}
+
+.exhibit-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--type-14);
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.exhibit-index {
+    color: var(--accent-secondary);
+    font-weight: 600;
 }
 
 .exhibit-title-row {
@@ -219,14 +693,16 @@ body.is-viewer-mode {
 
 .exhibit-title {
     font-family: var(--font-heading);
-    font-size: var(--type-22);
-    font-weight: 600;
+    font-size: 1.32rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: var(--text-primary);
 }
 
 .exhibit-arrow {
     color: var(--accent);
-    transition: transform var(--dur-hover) var(--ease-enter);
+    display: inline-flex;
+    transition: transform 220ms var(--ease-panel-open);
 }
 
 .exhibit-choice:hover .exhibit-arrow {
@@ -234,11 +710,28 @@ body.is-viewer-mode {
 }
 
 .exhibit-subtitle {
-    font-size: var(--type-16);
+    font-size: var(--type-14);
+    line-height: 1.5;
     color: var(--text-secondary);
 }
 
-/* Home Secondary Actions (Rule 19) */
+.exhibit-card-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--type-14);
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.exhibit-cta {
+    display: none;
+}
+
+/* Home Secondary Actions */
 .home-secondary-bar {
     display: flex;
     flex-wrap: wrap;
@@ -247,22 +740,15 @@ body.is-viewer-mode {
     padding-top: var(--space-8);
 }
 
-#btn-continue-session {
-    max-width: 100%;
-    white-space: normal;
-    text-align: left;
-    padding-top: var(--space-8);
-    padding-bottom: var(--space-8);
-}
-
-/* Home Footer (Rule 20) */
+/* Home Footer */
 .home-footer {
     border-top: 1px solid var(--border-line);
+    background-color: var(--bg-surface-tinted);
     padding: var(--space-24);
 }
 
 .home-footer-inner {
-    max-width: 1160px;
+    max-width: 1180px;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
@@ -286,7 +772,118 @@ body.is-viewer-mode {
 }
 
 /* ==========================================================================
-   VIEWER SCREEN (Rules 22-50)
+   DESIGN OPTION B — "Curator's Atlas" (Asymmetric Editorial Home + Docked Rail)
+   Activated via [data-design="option-b"] (and paired with Palette B dark theme)
+   ========================================================================== */
+[data-design="option-b"] .home-main {
+    padding-top: var(--space-32);
+    padding-bottom: var(--space-48);
+    gap: var(--space-24);
+}
+
+[data-design="option-b"] .home-hero-header {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+    align-items: center;
+}
+
+[data-design="option-b"] .home-search-block {
+    margin: 0 auto;
+    align-items: center;
+}
+
+[data-design="option-b"] .home-quick-chips {
+    justify-content: center;
+}
+
+[data-design="option-b"] .home-search-wrap {
+    margin: 0 auto;
+    max-width: 680px;
+}
+
+[data-design="option-b"] .exhibit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+}
+
+[data-design="option-b"] .exhibit-choice:first-child {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: stretch;
+}
+
+[data-design="option-b"] .exhibit-choice:first-child .exhibit-stage {
+    height: 244px;
+    border-right: 1px solid var(--border-line);
+}
+
+[data-design="option-b"] .exhibit-choice:first-child .exhibit-render {
+    max-height: 212px;
+}
+
+[data-design="option-b"] .exhibit-choice:first-child .exhibit-placard {
+    padding: var(--space-24) var(--space-32);
+    justify-content: center;
+    gap: var(--space-12);
+}
+
+[data-design="option-b"] .exhibit-choice:first-child .exhibit-title {
+    font-size: var(--type-28);
+}
+
+[data-design="option-b"] .exhibit-choice:first-child .exhibit-arrow,
+[data-design="option-b"] .exhibit-choice:first-child .exhibit-card-footer {
+    display: none;
+}
+
+[data-design="option-b"] .exhibit-choice:first-child .exhibit-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    align-self: flex-start;
+    margin-top: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    border-radius: var(--radius-control);
+    background-color: var(--accent-solid);
+    color: var(--accent-on-solid);
+    font-size: var(--type-16);
+    font-weight: 700;
+}
+
+[data-design="option-b"] .home-secondary-bar {
+    justify-content: center;
+}
+
+[data-design="option-b"] .pc-layers-panel {
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-top: 0;
+    border-bottom: 0;
+    box-shadow: none;
+}
+
+[data-design="option-b"] .pc-info-panel {
+    top: var(--topbar-h);
+    right: 0;
+    bottom: 0;
+    border-radius: 0;
+    border-right: 0;
+    border-top: 0;
+    border-bottom: 0;
+}
+
+[data-design="option-b"] .pc-toolbar {
+    bottom: var(--space-16);
+    border-radius: var(--radius-control);
+}
+
+/* ==========================================================================
+   VIEWER SCREEN (Rules 17-30)
    ========================================================================== */
 .viewer-screen {
     position: fixed;
@@ -342,7 +939,7 @@ body.is-viewer-mode {
     gap: var(--space-8);
 }
 
-/* Full-Bleed Dark 3D Stage */
+/* Full-Bleed Dark 3D Stage (NEVER resized when panels/sheets open) */
 .viewer-stage {
     position: fixed;
     top: var(--topbar-h);
@@ -361,7 +958,7 @@ body.is-viewer-mode {
     touch-action: none;
 }
 
-/* 3D Spatial Labels on Dark Stage (Rules 9, 13, 49, 50) */
+/* 3D Spatial Labels on Dark Stage (Zero hard-coded colors) */
 .stage-leaders-svg {
     position: absolute;
     inset: 0;
@@ -373,12 +970,12 @@ body.is-viewer-mode {
 
 .stage-leader-line {
     fill: none;
-    stroke: #6E8290;
-    stroke-width: 1.4;
+    stroke: var(--stage-leader);
+    stroke-width: 1.5;
 }
 
 .stage-leader-line.is-selected {
-    stroke: #63C3E8;
+    stroke: var(--stage-leader-selected);
     stroke-width: 2;
 }
 
@@ -387,18 +984,7 @@ body.is-viewer-mode {
 }
 
 .stage-leader-dot.is-selected {
-    fill: #63C3E8;
-}
-
-.stage-labels-layer,
-.stage-leaders-svg {
-    transition: opacity 160ms var(--ease-panel-open);
-}
-
-.is-camera-flying .stage-labels-layer,
-.is-camera-flying .stage-leaders-svg {
-    opacity: 0.12;
-    pointer-events: none;
+    fill: var(--stage-leader-selected);
 }
 
 .stage-labels-layer {
@@ -437,6 +1023,118 @@ body.is-viewer-mode {
     color: var(--accent-on-solid);
 }
 
+/* Interactive Model Zoom-In / Zoom-Out Line Control */
+.stage-zoom-control {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translate3d(calc(-1 * var(--zoom-shift-x, 0px)), -50%, 0);
+    transition: transform var(--dur-panel-open) var(--ease-panel-open), opacity var(--dur-hover) var(--ease-enter);
+    z-index: 28;
+    width: 48px;
+    padding: 6px;
+    border-radius: 14px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-line);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+}
+
+.zoom-step-btn {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter), transform var(--dur-press) var(--ease-enter);
+}
+
+.zoom-step-btn:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+.zoom-step-btn:active {
+    transform: scale(0.92);
+}
+
+.zoom-line-wrap {
+    position: relative;
+    width: 36px;
+    height: 144px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.zoom-line-rail {
+    position: relative;
+    width: 4px;
+    height: 100%;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-pressed);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.zoom-line-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36%;
+    border-radius: var(--radius-round);
+    background-color: var(--accent-solid);
+}
+
+.zoom-line-thumb {
+    position: absolute;
+    left: 50%;
+    bottom: 36%;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-round);
+    background-color: var(--bg-surface);
+    border: 2.5px solid var(--accent-solid);
+    box-shadow: var(--shadow-soft);
+    transform: translate(-50%, 50%);
+    pointer-events: none;
+    transition: transform 120ms var(--ease-enter);
+}
+
+.zoom-line-wrap:hover .zoom-line-thumb,
+.zoom-line-wrap.is-dragging .zoom-line-thumb {
+    transform: translate(-50%, 50%) scale(1.18);
+}
+
+.zoom-line-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.zoom-percent-readout {
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    line-height: 1;
+    padding: 2px 0 3px;
+}
+
 /* Hover Tooltip Readout on Stage */
 .stage-hover-tip {
     position: absolute;
@@ -453,7 +1151,7 @@ body.is-viewer-mode {
     opacity: 1;
 }
 
-/* PC Left Collapsible Panel: "Show or hide" (Rule 24) */
+/* PC Left Collapsible Panel: "Show or hide" */
 .pc-layers-panel {
     position: fixed;
     top: calc(var(--topbar-h) + var(--space-16));
@@ -464,12 +1162,12 @@ body.is-viewer-mode {
 }
 
 .pc-layers-panel .ui-panel-body {
-    padding: var(--space-16);
+    padding: var(--space-16) var(--space-16) var(--space-24);
     overflow-x: hidden;
 }
 
 .pc-layers-panel.is-collapsed {
-    transform: translateX(calc(-100% - var(--space-24)));
+    transform: translate3d(calc(-100% - var(--space-24)), 0, 0);
     opacity: 0;
     pointer-events: none;
 }
@@ -481,7 +1179,7 @@ body.is-viewer-mode {
     z-index: 29;
 }
 
-/* Staggered list entrance (Rule 42) */
+/* Staggered list entrance */
 .stagger-item {
     animation: rowEnter var(--dur-panel) var(--ease-enter) both;
 }
@@ -497,7 +1195,7 @@ body.is-viewer-mode {
     }
 }
 
-/* Section B Rules 5-6, 8-9: PC Right Info Panel lies ON TOP of canvas.
+/* Section E Rule 22: PC Right Info Panel lies ON TOP of canvas.
  * Animates ONLY transform & opacity: Open = 320ms cubic-bezier(0.22, 1, 0.36, 1); Close = 220ms.
  */
 .pc-info-panel {
@@ -509,18 +1207,22 @@ body.is-viewer-mode {
     transform: translate3d(0, 0, 0);
     opacity: 1;
     will-change: transform, opacity;
-    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--dur-panel-open) var(--ease-panel-open), opacity var(--dur-panel-open) var(--ease-panel-open);
     z-index: 32;
+}
+
+.pc-info-panel .ui-panel-body {
+    overflow-x: hidden;
 }
 
 .pc-info-panel.is-closed {
     transform: translate3d(calc(100% + var(--space-24)), 0, 0);
     opacity: 0;
     pointer-events: none;
-    transition: transform 220ms var(--ease-leave), opacity 220ms var(--ease-leave);
+    transition: transform var(--dur-panel-close) var(--ease-leave), opacity var(--dur-panel-close) var(--ease-leave);
 }
 
-/* Rule 8 & 9: Staggered 40ms line fade-in & smooth content cross-fade */
+/* Staggered 40ms line fade-in & smooth content cross-fade (Rule 24) */
 .info-content-wrap {
     transition: opacity 120ms var(--ease-leave), transform 120ms var(--ease-leave);
 }
@@ -533,7 +1235,7 @@ body.is-viewer-mode {
 .info-stagger-line {
     opacity: 0;
     transform: translate3d(0, 6px, 0);
-    animation: infoLineFadeIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: infoLineFadeIn 240ms var(--ease-panel-open) forwards;
     animation-delay: calc(var(--line-idx, 0) * 40ms);
 }
 
@@ -568,13 +1270,24 @@ body.is-viewer-mode {
     gap: var(--space-8);
 }
 
+/* Prevent long nearby part names from causing horizontal scrollbar in Info Panel */
+.nearby-pills .ui-btn {
+    white-space: normal;
+    text-align: left;
+    height: auto;
+    min-height: 44px;
+    padding: var(--space-8) var(--space-12);
+    max-width: 100%;
+    line-height: var(--leading-snug);
+}
+
 /* PC Bottom Tool Bar — Centered in Free Space via transform only (zero layout shift!) */
 .pc-toolbar {
     position: fixed;
     bottom: var(--space-24);
     left: var(--free-center-x, 50%);
     transform: translate3d(calc(-50% - var(--toolbar-shift-x, 0px)), 0, 0);
-    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform var(--dur-panel-open) var(--ease-panel-open);
     background-color: var(--bg-surface);
     border: 1px solid var(--border-line);
     border-radius: var(--radius-panel);
@@ -587,17 +1300,18 @@ body.is-viewer-mode {
 }
 
 .pc-toolbar .ui-btn {
-    padding: 0 10px;
+    padding: 0 var(--space-8);
     gap: 6px;
     font-size: var(--type-14);
 }
 
-/* Active Mode Control Bar with Clear "Exit" Button (Rule 28) */
+/* Active Mode Control Bar with Clear "Exit" Button */
 .active-mode-bar {
     position: fixed;
     bottom: calc(var(--space-64) + var(--space-32));
     left: var(--free-center-x, 50%);
-    transform: translateX(-50%);
+    transform: translate3d(calc(-50% - var(--toolbar-shift-x, 0px)), 0, 0);
+    transition: transform var(--dur-panel-open) var(--ease-panel-open);
     width: min(520px, calc(100vw - 32px));
     background-color: var(--bg-surface);
     border: 1px solid var(--border-strong);
@@ -614,13 +1328,13 @@ body.is-viewer-mode {
     display: flex;
 }
 
-/* First-Visit Hints Placard — Top of free stage so 3D exhibit stays unobstructed (Rules 34-35) */
+/* First-Visit Hints Placard */
 .hints-card {
     position: fixed;
     top: calc(var(--topbar-h) + var(--space-16));
     left: var(--free-center-x, 50%);
     transform: translateX(-50%);
-    width: min(520px, calc(100vw - 32px));
+    width: min(500px, calc(100vw - 32px));
     background-color: var(--bg-surface);
     border: 1px solid var(--border-line);
     border-radius: var(--radius-panel);
@@ -666,7 +1380,7 @@ body.is-viewer-mode {
     flex-shrink: 0;
 }
 
-/* Section C Rule 13: App-Start Self-Drawing Outline Overlay */
+/* App-Start Self-Drawing Outline Overlay */
 .app-start-loader {
     position: fixed;
     inset: 0;
@@ -693,7 +1407,7 @@ body.is-viewer-mode {
     color: var(--accent);
 }
 
-/* Section C Rule 14: Slim Stage Progress Line during Low -> Detailed Cross-Fade */
+/* Slim Stage Progress Line during Low -> Detailed Cross-Fade */
 .stage-upgrade-bar {
     position: absolute;
     top: 0;
@@ -719,7 +1433,7 @@ body.is-viewer-mode {
     transition: width 180ms var(--ease-panel-open);
 }
 
-/* Rule 45-48: Self-Drawing Outline Loader ("Preparing the model" + slim line + Retry) */
+/* Self-Drawing Outline Loader ("Preparing the model" + slim line + Retry) */
 .model-loader-overlay {
     position: absolute;
     inset: 0;
@@ -775,13 +1489,16 @@ body.is-viewer-mode {
     transition: width var(--dur-hover) var(--ease-enter);
 }
 
-/* Phone Bottom Navigation Bar (Rule 29) */
-.phone-bottom-bar {
+/* Desktop hides phone bottom bar & sheet */
+.phone-bottom-bar,
+.ui-sheet,
+.ui-sheet-scrim {
     display: none;
 }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS (Phone <= 900px, tested down to 360px)
+   RESPONSIVE BREAKPOINTS (Phone <= 900px, tested 360px - 900px + landscape)
+   Section E Rule 25: ONE single rule for phone sheet height & snap points!
    ========================================================================== */
 @media (max-width: 900px) {
     .home-topbar {
@@ -804,22 +1521,106 @@ body.is-viewer-mode {
         gap: var(--space-8);
     }
 
+    .brand-subtitle-pill {
+        display: none;
+    }
+
+    .viewer-model-title {
+        font-family: var(--font-body);
+        font-size: var(--type-18);
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+
+    .quick-chip {
+        min-height: 40px;
+    }
+
+    .home-nav-links,
+    .bio-svg-left {
+        display: none;
+    }
+
+    .bio-svg-right {
+        width: 340px;
+        height: 420px;
+        right: -90px;
+        top: 40px;
+        opacity: 0.75;
+    }
+
     .home-main {
         padding: var(--space-24) var(--space-16) var(--space-48);
-        gap: var(--space-24);
+        gap: 28px;
+    }
+
+    .home-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
     }
 
     .home-headline {
-        font-size: var(--type-28);
+        font-size: 2rem;
     }
 
     .home-lead {
         font-size: var(--type-16);
     }
 
-    .exhibit-grid {
+    .hero-specimen-frame {
+        min-height: 316px;
+        max-width: 100%;
+        padding: 16px 16px 84px;
+    }
+
+    .hero-specimen-img {
+        height: 212px;
+    }
+
+    .hero-callout-top {
+        top: 16px;
+        left: 12px;
+    }
+
+    .hero-callout-mid {
+        display: none;
+    }
+
+    .hero-callout-bot {
+        bottom: 96px;
+        right: 12px;
+        left: auto;
+    }
+
+    .home-study-strip {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 18px;
+    }
+
+    .exhibit-grid,
+    [data-design="option-b"] .exhibit-grid {
         grid-template-columns: 1fr;
         gap: var(--space-16);
+    }
+
+    [data-design="option-b"] .exhibit-choice:first-child {
+        display: flex;
+        flex-direction: column;
+    }
+
+    [data-design="option-b"] .exhibit-choice:first-child .exhibit-stage {
+        height: 224px;
+        border-right: 0;
+    }
+
+    [data-design="option-b"] .exhibit-choice:first-child .exhibit-placard {
+        padding: var(--space-24);
+        gap: var(--space-8);
+    }
+
+    [data-design="option-b"] .exhibit-choice:first-child .exhibit-title {
+        font-size: var(--type-22);
     }
 
     .exhibit-stage {
@@ -833,10 +1634,7 @@ body.is-viewer-mode {
 
     .viewer-pc-search,
     .viewer-scale-note,
-    .pc-only {
-        display: none !important;
-    }
-
+    .pc-only,
     .pc-layers-panel,
     .pc-layers-reopen,
     .pc-info-panel,
@@ -848,7 +1646,30 @@ body.is-viewer-mode {
         bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Rule 29: Phone Bottom Bar — 4 items with Icon AND Word */
+    .stage-zoom-control {
+        right: 10px;
+        top: 14px;
+        transform: none;
+        width: 42px;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .zoom-step-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    .zoom-line-wrap {
+        width: 34px;
+        height: 104px;
+    }
+
+    .zoom-percent-readout {
+        display: none;
+    }
+
+    /* Phone Bottom Bar — 4 items with Icon AND Word */
     .phone-bottom-bar {
         position: fixed;
         left: 0;
@@ -883,23 +1704,63 @@ body.is-viewer-mode {
         background-color: var(--accent-soft);
     }
 
-    /* Position bottom sheet cleanly above the 64px phone bottom bar */
+    .ui-sheet-scrim {
+        display: block;
+    }
+
+    /* ONE single rule for phone sheet height, snap points (~40% initial start), and scroll clearance */
     .ui-sheet {
+        --sheet-max-h: calc(100dvh - var(--topbar-h) - 64px - env(safe-area-inset-bottom, 0px));
+        --sheet-half-vis: 40dvh;
+        --sheet-peek-vis: 20dvh;
+        --sheet-pad-bottom: 0px;
+        display: flex;
         bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-        height: calc(84vh - 64px);
-        max-height: calc(84vh - 64px);
+        height: var(--sheet-max-h);
+        max-height: var(--sheet-max-h);
+        transform: translate3d(0, 108%, 0);
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition: transform 340ms var(--ease-spring), opacity 220ms var(--ease-leave), visibility 0s linear 240ms;
     }
 
-    .ui-sheet[data-snap="peek"] {
-        transform: translate3d(0, 50vh, 0);
-    }
-
-    .ui-sheet[data-snap="half"] {
-        transform: translate3d(0, 28vh, 0);
+    .ui-sheet[data-snap] {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        transition: transform 340ms var(--ease-spring), opacity 200ms var(--ease-enter), visibility 0s linear 0s;
     }
 
     .ui-sheet[data-snap="full"] {
+        --sheet-pad-bottom: 0px;
         transform: translate3d(0, 0, 0);
+    }
+
+    .ui-sheet[data-snap="half"] {
+        --sheet-pad-bottom: max(0px, calc(var(--sheet-max-h) - var(--sheet-half-vis)));
+        transform: translate3d(0, var(--sheet-pad-bottom), 0);
+    }
+
+    .ui-sheet[data-snap="peek"] {
+        --sheet-pad-bottom: max(0px, calc(var(--sheet-max-h) - var(--sheet-peek-vis)));
+        transform: translate3d(0, var(--sheet-pad-bottom), 0);
+    }
+
+    /* Real flex-safe bottom spacer guarantees EVERY line (including Nearby parts & footer) scrolls cleanly above #phone-bottom-bar */
+    .ui-sheet .ui-panel-body {
+        padding: var(--space-12) var(--space-16) var(--space-16);
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        overflow-x: hidden;
+    }
+
+    .ui-sheet .ui-panel-body::after {
+        content: '';
+        display: block;
+        flex-shrink: 0;
+        width: 100%;
+        height: calc(var(--space-24) + var(--sheet-pad-bottom));
     }
 
     .viewer-screen,
@@ -921,7 +1782,48 @@ body.is-viewer-mode {
 
     .active-mode-bar {
         left: 50%;
+        transform: translateX(-50%);
         bottom: calc(80px + env(safe-area-inset-bottom, 0px));
         width: calc(100vw - 24px);
+    }
+}
+
+/* Section E Rule 27: Respect prefers-reduced-motion with simple fades */
+@media (prefers-reduced-motion: reduce) {
+    .pc-info-panel,
+    .pc-info-panel.is-closed,
+    .pc-layers-panel,
+    .pc-layers-panel.is-collapsed,
+    .ui-sheet,
+    .ui-sheet[data-snap],
+    .screen-view,
+    .screen-view.is-entering,
+    .info-content-wrap,
+    .info-content-wrap.is-crossfading {
+        transition: opacity 120ms linear !important;
+    }
+
+    .pc-info-panel.is-closed {
+        transform: translate3d(0, 0, 0);
+    }
+
+    .info-stagger-line {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .exhibit-choice,
+    .home-reveal,
+    .exhibit-choice:hover,
+    .exhibit-choice:hover .exhibit-render,
+    .exhibit-choice:hover .exhibit-arrow {
+        animation: none;
+        transform: none;
+    }
+
+    .self-draw-path {
+        animation: none;
+        stroke-dashoffset: 0;
     }
 }

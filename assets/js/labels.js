@@ -1,12 +1,14 @@
 /**
- * AnatomeX Anti-Jump Spatial Label Engine
- * Rules 49 & 50:
- * - Labels never jump when the model turns: persistent side memory with wide center
- *   hysteresis (only switches side once anchor passes 10% beyond free-space center)
- *   and smooth exponential position interpolation.
- * - Hides labels for parts facing away from the camera.
- * - Shows at most 8 labels on PC and 4 labels on Phone.
- * - Strictly respects free-space panel/sheet insets so labels never cover panels.
+ * AnatomeX Precision Surface-Welded Anti-Jump Label Engine
+ * Fixes:
+ * 1. Exact Click-to-Arrow Welding: Every arrow dot anchors directly onto the real 3D mesh surface
+ *    vertex — and when the user clicks a spot on any part, the arrow dot locks 100% onto that exact
+ *    clicked 3D surface point and rotates rigidly with the model!
+ * 2. Zero Swipe Drift & Zero Crossing Lines: Freezes label-set churn during active user drag/swipe,
+ *    uses wide 18% hysteresis, and sorts Left and Right columns monotonically top-to-bottom by
+ *    projected anchor Y so leader lines can NEVER cross or tangle while turning 360 degrees.
+ * 3. Respects Zoom Line clearance, panels, top bar, bottom bar, max caps (3 Phone / 8 PC),
+ *    single selected-only label rule (never disappears), and full readable text without clipping.
  */
 
 import * as THREE from 'three';
@@ -24,16 +26,20 @@ export class SmartLabelManager {
         this.linePool = [];
         this.dotPool = [];
 
-        // Persistent state per meshKey -> { side: 'left'|'right', x: number, y: number, initialized: boolean }
         this.memory = new Map();
+        this._activeKeysDuringDrag = null;
+        this._lastStableKeys = [];
+        this._lastUpdateTime = performance.now();
 
         this._projVec = new THREE.Vector3();
         this._camPos = new THREE.Vector3();
         this._outward = new THREE.Vector3();
         this._toCam = new THREE.Vector3();
         this._bodyCenter = new THREE.Vector3();
+        this._bodySize = new THREE.Vector3();
         this._frustum = new THREE.Frustum();
         this._projScreenMatrix = new THREE.Matrix4();
+        this._cornerVec = new THREE.Vector3();
 
         this._initPool();
     }
@@ -65,7 +71,7 @@ export class SmartLabelManager {
 
             const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             dot.setAttribute('class', 'stage-leader-dot');
-            dot.setAttribute('r', '3');
+            dot.setAttribute('r', '4');
             dot.style.display = 'none';
             this.svg.appendChild(dot);
             this.dotPool.push(dot);
@@ -81,6 +87,8 @@ export class SmartLabelManager {
 
     resetMemory() {
         this.memory.clear();
+        this._activeKeysDuringDrag = null;
+        this._lastStableKeys = [];
     }
 
     hideAll() {
@@ -91,44 +99,266 @@ export class SmartLabelManager {
         }
     }
 
-    update() {
+    _hideFromIndex(startIdx) {
+        for (let i = startIdx; i < this.maxPool; i++) {
+            this.pool[i].style.display = 'none';
+            this.linePool[i].style.display = 'none';
+            this.dotPool[i].style.display = 'none';
+        }
+    }
+
+    _projectWorldBox2D(box3, camera, width, height) {
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        const mn = box3.min;
+        const mx = box3.max;
+
+        for (let ix = 0; ix < 2; ix++) {
+            for (let iy = 0; iy < 2; iy++) {
+                for (let iz = 0; iz < 2; iz++) {
+                    this._cornerVec.set(ix ? mx.x : mn.x, iy ? mx.y : mn.y, iz ? mx.z : mn.z);
+                    this._cornerVec.project(camera);
+                    const sx = (this._cornerVec.x * 0.5 + 0.5) * width;
+                    const sy = (-this._cornerVec.y * 0.5 + 0.5) * height;
+                    if (sx < minX) minX = sx;
+                    if (sx > maxX) maxX = sx;
+                    if (sy < minY) minY = sy;
+                    if (sy > maxY) maxY = sy;
+                }
+            }
+        }
+        return { minX, maxX, minY, maxY };
+    }
+
+    _rectOverlapArea(a, b) {
+        const ox = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1));
+        const oy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+        return ox * oy;
+    }
+
+    _measurePillWidth(label, isPhone, maxFreeW) {
+        const maxW = Math.min(isPhone ? 168 : 244, Math.max(112, maxFreeW - 16));
+        return Math.min(maxW, Math.max(92, Math.ceil(label.length * 8.8 + 30)));
+    }
+
+    /**
+     * Rules 28 & 29: Selected part shows ONLY its label, welded 100% to the exact clicked
+     * surface point (or exact surface anchor), never disappears, and never covers the part.
+     */
+    _updateSelectedOnly(selectedEntry, width, height, minX, maxX, minY, maxY, freeCenterX, dtSec) {
+        const camera = this.viewer.camera;
+        const isPhone = width <= 900;
+        const anchor3D = selectedEntry.getSurfaceAnchor
+            ? selectedEntry.getSurfaceAnchor()
+            : selectedEntry.getWorldCenter();
+
+        this._projVec.copy(anchor3D).project(camera);
+
+        let ax = (this._projVec.x * 0.5 + 0.5) * width;
+        let ay = (-this._projVec.y * 0.5 + 0.5) * height;
+        const validProj = Number.isFinite(ax) && Number.isFinite(ay) && this._projVec.z <= 1.05;
+        if (!validProj) {
+            ax = freeCenterX;
+            ay = (minY + maxY) * 0.5;
+        }
+        // Keep exact projected anchor dot welded to surface; only clamp if truly outside stage bounds
+        const clampedAx = Math.max(minX + 6, Math.min(maxX - 6, ax));
+        const clampedAy = Math.max(minY + 6, Math.min(maxY - 6, ay));
+
+        const partBox3 = selectedEntry.getWorldBox ? selectedEntry.getWorldBox() : this.viewer.bodyBounds;
+        const partRect2D = this._projectWorldBox2D(partBox3, camera, width, height);
+        const pBox = {
+            x1: Math.max(minX, partRect2D.minX - 6),
+            y1: Math.max(minY, partRect2D.minY - 6),
+            x2: Math.min(maxX, partRect2D.maxX + 6),
+            y2: Math.min(maxY, partRect2D.maxY + 6)
+        };
+
+        const label = selectedEntry.displayName;
+        const pillW = this._measurePillWidth(label, isPhone, maxX - minX);
+        const pillH = 34;
+
+        let mem = this.memory.get(selectedEntry.meshKey);
+        const freeW = maxX - minX;
+        const hysteresisPx = Math.max(52, freeW * 0.16);
+        let prefSide = clampedAx >= freeCenterX ? 'left' : 'right';
+        if (mem && mem.side) {
+            if (mem.side === 'left' && clampedAx < freeCenterX - hysteresisPx) prefSide = 'right';
+            else if (mem.side === 'right' && clampedAx > freeCenterX + hysteresisPx) prefSide = 'left';
+            else prefSide = mem.side;
+        }
+
+        const clampX = (x) => Math.max(minX, Math.min(maxX - pillW, x));
+        const clampY = (y) => Math.max(minY, Math.min(maxY - pillH, y));
+
+        // Prefer compact offset directly beside the clicked point so arrow stays short & unmistakable
+        const rightClose = { side: 'right', x: clampX(Math.max(clampedAx + 36, Math.min(pBox.x2 + 14, clampedAx + 120))), y: clampY(clampedAy - pillH * 0.5) };
+        const leftClose = { side: 'left', x: clampX(Math.min(clampedAx - 36 - pillW, Math.max(pBox.x1 - 14 - pillW, clampedAx - 120 - pillW))), y: clampY(clampedAy - pillH * 0.5) };
+        const rightOut = { side: 'right', x: clampX(pBox.x2 + 16), y: clampY(clampedAy - pillH * 0.5) };
+        const leftOut = { side: 'left', x: clampX(pBox.x1 - 16 - pillW), y: clampY(clampedAy - pillH * 0.5) };
+        const aboveCand = { side: prefSide, x: clampX(clampedAx - pillW * 0.5), y: clampY(pBox.y1 - 14 - pillH) };
+        const belowCand = { side: prefSide, x: clampX(clampedAx - pillW * 0.5), y: clampY(pBox.y2 + 14) };
+
+        const isLowerHalf = clampedAy > (pBox.y1 + pBox.y2) * 0.5;
+        const vertFirst = isLowerHalf ? [belowCand, aboveCand] : [aboveCand, belowCand];
+
+        const ordered = prefSide === 'left'
+            ? [leftOut, rightOut, ...vertFirst, leftClose, rightClose]
+            : [rightOut, leftOut, ...vertFirst, rightClose, leftClose];
+
+        let best = ordered[0];
+        let bestScore = Infinity;
+        for (let idx = 0; idx < ordered.length; idx++) {
+            const c = ordered[idx];
+            const cRect = { x1: c.x, y1: c.y, x2: c.x + pillW, y2: c.y + pillH };
+            const overlap = this._rectOverlapArea(cRect, pBox);
+            // Also verify pill doesn't directly cover the clicked anchor point itself
+            const coversAnchor = clampedAx >= cRect.x1 - 6 && clampedAx <= cRect.x2 + 6 && clampedAy >= cRect.y1 - 6 && clampedAy <= cRect.y2 + 6;
+            const score = (coversAnchor ? 1e6 : 0) + overlap * 40 + idx * 14;
+            if (score < bestScore) {
+                bestScore = score;
+                best = c;
+            }
+        }
+
+        if (!mem || this.viewer.isUserInteracting || Math.hypot(best.x - mem.x, best.y - mem.y) > 220) {
+            mem = { side: best.side, x: best.x, y: best.y, activeFrame: this._frameCounter };
+        } else {
+            const alpha = this.viewer.reducedMotion ? 1.0 : (1 - Math.exp(-24 * dtSec));
+            mem.side = best.side;
+            mem.x += (best.x - mem.x) * alpha;
+            mem.y += (best.y - mem.y) * alpha;
+            mem.activeFrame = this._frameCounter;
+        }
+        this.memory.set(selectedEntry.meshKey, mem);
+
+        const lx = Math.max(minX, Math.min(maxX - pillW, mem.x));
+        const ly = Math.max(minY, Math.min(maxY - pillH, mem.y));
+
+        const btn = this.pool[0];
+        btn.dataset.meshKey = selectedEntry.meshKey;
+        btn.textContent = label;
+        btn.classList.add('is-selected');
+        btn.style.display = 'block';
+        btn.style.width = `${Math.round(pillW)}px`;
+        btn.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+
+        const pillCenterX = lx + pillW * 0.5;
+        const pushRight = pillCenterX >= clampedAx;
+        const attachX = pushRight ? lx : lx + pillW;
+        const attachY = ly + pillH * 0.5;
+        const elbowX = pushRight
+            ? Math.max(clampedAx + 8, attachX - 14)
+            : Math.min(clampedAx - 8, attachX + 14);
+
+        const line = this.linePool[0];
+        line.setAttribute(
+            'points',
+            `${clampedAx.toFixed(1)},${clampedAy.toFixed(1)} ${elbowX.toFixed(1)},${attachY.toFixed(1)} ${attachX.toFixed(1)},${attachY.toFixed(1)}`
+        );
+        line.classList.add('is-selected');
+        line.style.display = 'block';
+
+        const dot = this.dotPool[0];
+        dot.setAttribute('cx', clampedAx.toFixed(1));
+        dot.setAttribute('cy', clampedAy.toFixed(1));
+        dot.classList.add('is-selected');
+        dot.style.display = 'block';
+
+        this._hideFromIndex(1);
+    }
+
+    /**
+     * Resolve monotonic non-overlapping vertical Y positions for a single side column
+     * sorted strictly top-to-bottom by anchor sy — guarantees ZERO crossing leader lines!
+     */
+    _layoutColumnMonotonic(items, minY, maxY, pillH, gap = 10) {
+        if (items.length === 0) return;
+        items.sort((a, b) => a.sy - b.sy);
+
+        // Pass 1: place each item at desired sy - pillH/2, pushing downward if overlapping previous
+        for (let i = 0; i < items.length; i++) {
+            let y = items[i].sy - pillH * 0.5;
+            if (y < minY) y = minY;
+            if (i > 0 && y < items[i - 1].targetY + pillH + gap) {
+                y = items[i - 1].targetY + pillH + gap;
+            }
+            items[i].targetY = y;
+        }
+
+        // Pass 2: if bottom overflows maxY, push upward monotonically without overlapping
+        const last = items[items.length - 1];
+        if (last.targetY + pillH > maxY) {
+            last.targetY = Math.max(minY, maxY - pillH);
+            for (let i = items.length - 2; i >= 0; i--) {
+                const maxAllowedY = items[i + 1].targetY - pillH - gap;
+                if (items[i].targetY > maxAllowedY) {
+                    items[i].targetY = Math.max(minY, maxAllowedY);
+                }
+            }
+        }
+    }
+
+    update({ selectedOnlyFast = false } = {}) {
         if (!this.enabled || this.viewer.quizActive) {
             this.hideAll();
             return;
         }
 
-        const rect = this.viewer.canvas.getBoundingClientRect();
-        const width = rect.width;
-        const height = rect.height;
+        const now = performance.now();
+        const dtSec = Math.min(0.05, Math.max(0.004, (now - this._lastUpdateTime) / 1000));
+        this._lastUpdateTime = now;
+
+        // Exact rendered canvas/stage CSS pixel dimensions (pixel-locked with SVG overlay!)
+        const width = this.viewer.canvas.clientWidth || this.viewer._stageW || 0;
+        const height = this.viewer.canvas.clientHeight || this.viewer._stageH || 0;
         if (width < 120 || height < 120) return;
 
-        const isPhone = width <= 900;
-        // Rule 50: At most 8 on PC and 4 on phone
-        const maxAllowed = isPhone ? 4 : 8;
+        const isPhone = window.innerWidth <= 900;
+        const maxAllowed = isPhone ? 3 : (this.viewer.meshRegistry.size <= 16 ? 6 : 8);
 
-        // Free-space bounds so labels NEVER cover open panels, top bar, bottom bar, or open sheets
-        const insets = this.viewer.insets || { top: 64, bottom: 76, left: 0, right: 0 };
-        const minX = insets.left + 16;
-        const maxX = width - insets.right - 16;
-        const minY = insets.top + 16;
-        const maxY = height - Math.max(insets.bottom, 76) - 16;
+        // Free-space bounds inside #viewer-stage, reserving clean margin for #stage-zoom-control on the right!
+        const insets = this.viewer.insets || { top: 16, bottom: 92, left: 16, right: 16 };
+        const zoomReserve = isPhone ? 58 : 74;
+        const minX = Math.max(10, insets.left);
+        const maxX = Math.min(width - 10, width - insets.right - zoomReserve);
+        const minY = Math.max(10, insets.top);
+        const maxY = Math.min(height - 10, height - insets.bottom);
 
         const freeW = maxX - minX;
         const freeH = maxY - minY;
-        if (freeW < 150 || freeH < 120) {
+        if (freeW < 120 || freeH < 90) {
             this.hideAll();
             return;
         }
 
         const freeCenterX = minX + freeW * 0.5;
+        this._frameCounter = (this._frameCounter || 0) + 1;
+
+        // Rule 28: Selected part shows ONLY its welded surface label!
+        const selectedKey = this.viewer.selectedMeshKey;
+        if (selectedKey) {
+            const selectedEntry = this.viewer.meshRegistry.get(selectedKey);
+            if (selectedEntry) {
+                this._activeKeysDuringDrag = null;
+                this._updateSelectedOnly(selectedEntry, width, height, minX, maxX, minY, maxY, freeCenterX, dtSec);
+                return;
+            }
+        }
+
+        if (selectedOnlyFast) {
+            return;
+        }
+
         const camera = this.viewer.camera;
         this._camPos.copy(camera.position);
         const distToTarget = this._camPos.distanceTo(this.viewer.controls.target);
 
         this.viewer.bodyBounds.getCenter(this._bodyCenter);
-        const bodySize = new THREE.Vector3();
-        this.viewer.bodyBounds.getSize(bodySize);
-        const modelScale = Math.max(0.4, Math.max(bodySize.x, bodySize.y, bodySize.z));
+        this.viewer.bodyBounds.getSize(this._bodySize);
+        const modelScale = Math.max(0.4, Math.max(this._bodySize.x, this._bodySize.y, this._bodySize.z));
 
         let minRadius = modelScale * 0.048;
         if (distToTarget < modelScale * 0.85 && distToTarget >= modelScale * 0.35) {
@@ -136,237 +366,219 @@ export class SmartLabelManager {
         } else if (distToTarget < modelScale * 0.35) {
             minRadius = modelScale * 0.003;
         }
-        // Single-GLB cell models have only 8-9 parts, allow all visible parts up to maxAllowed
-        if (this.viewer.meshRegistry.size <= 16) {
+        const isSmallModel = this.viewer.meshRegistry.size <= 16;
+        if (isSmallModel) {
             minRadius = 0.0005;
         }
 
         this._projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
         this._frustum.setFromProjectionMatrix(this._projScreenMatrix);
 
+        // Freeze label candidate churn while the user is actively swiping/orbiting so arrows never flash or scatter!
+        if (this.viewer.isUserInteracting) {
+            if (!this._activeKeysDuringDrag && this._lastStableKeys.length > 0) {
+                this._activeKeysDuringDrag = new Set(this._lastStableKeys);
+            }
+        } else {
+            this._activeKeysDuringDrag = null;
+        }
+
         const candidates = [];
-        const selectedKey = this.viewer.selectedMeshKey;
         const clipPlanes = this.viewer.activeClippingPlanes;
 
         for (const entry of this.viewer.meshRegistry.values()) {
             const mesh = entry.mesh;
             if (!mesh.visible || !entry.systemVisible || entry.isXRay) continue;
+            if (this._activeKeysDuringDrag && !this._activeKeysDuringDrag.has(entry.meshKey)) continue;
 
-            const center = entry.getWorldCenter();
-            const isSelected = entry.meshKey === selectedKey;
+            const anchor = entry.getSurfaceAnchor ? entry.getSurfaceAnchor() : entry.getWorldCenter();
+            if (!this._activeKeysDuringDrag && entry.worldRadius < minRadius) continue;
 
-            if (!isSelected && entry.worldRadius < minRadius) continue;
-
-            if (clipPlanes.length > 0 && clipPlanes[0].distanceToPoint(center) < 0) {
+            if (clipPlanes.length > 0 && clipPlanes[0].distanceToPoint(anchor) < 0) {
                 continue;
             }
+            if (!this._frustum.containsPoint(anchor)) continue;
 
-            if (!this._frustum.containsPoint(center)) continue;
-
-            // Rule 50: Hide labels for parts facing away from the viewer (back hemisphere on Human Body)
-            if (!isSelected && this.viewer.currentModelId === 'human_body') {
-                this._outward.set(center.x - this._bodyCenter.x, (center.y - this._bodyCenter.y) * 0.12, center.z - this._bodyCenter.z);
+            // Rule 29: Hide labels for parts facing away or hidden behind solid cell back shell
+            if (this.viewer.currentModelId === 'human_body') {
+                this._outward.set(anchor.x - this._bodyCenter.x, (anchor.y - this._bodyCenter.y) * 0.12, anchor.z - this._bodyCenter.z);
                 if (this._outward.lengthSq() > 0.0004) {
                     this._outward.normalize();
-                    this._toCam.subVectors(this._camPos, center).normalize();
-                    const facing = this._outward.dot(this._toCam);
-                    if (facing < -0.22) {
+                    this._toCam.subVectors(this._camPos, anchor).normalize();
+                    if (this._outward.dot(this._toCam) < -0.18) {
                         continue;
                     }
                 }
+            } else if (entry.meshKey !== 'Outer_membrane') {
+                // Organelle cutaway opens predominantly upward (+Y) and slightly forward (+Z).
+                // Hide interior labels whenever user orbits underneath or behind the opaque outer shell!
+                this._toCam.subVectors(this._camPos, this._bodyCenter).normalize();
+                const cutawayFacing = this._toCam.y * 0.88 + this._toCam.z * 0.47;
+                if (this._toCam.y < 0.14 || cutawayFacing < 0.22) {
+                    continue;
+                }
             }
 
-            this._projVec.copy(center).project(camera);
+            this._projVec.copy(anchor).project(camera);
             if (this._projVec.z < -1 || this._projVec.z > 0.995) continue;
 
             const sx = (this._projVec.x * 0.5 + 0.5) * width;
             const sy = (-this._projVec.y * 0.5 + 0.5) * height;
 
-            if (sx < minX + 20 || sx > maxX - 20 || sy < minY + 14 || sy > maxY - 14) continue;
+            if (sx < minX + 10 || sx > maxX - 10 || sy < minY + 10 || sy > maxY - 10) continue;
 
-            const camDist = this._camPos.distanceTo(center);
+            const camDist = this._camPos.distanceTo(anchor);
             const normDx = (sx - freeCenterX) / (freeW * 0.5);
             const normDy = (sy - (minY + freeH * 0.5)) / (freeH * 0.5);
             const centerBias = 1 - Math.min(1, Math.hypot(normDx, normDy));
+            const wasActive = this.memory.has(entry.meshKey) && this.memory.get(entry.meshKey).activeFrame >= this._frameCounter - 3;
+            const stabilityBonus = wasActive ? 2.4 : 0;
 
-            // Slight bonus for already-visible labels so label membership doesn't flicker
-            const wasActive = this.memory.has(entry.meshKey) && this.memory.get(entry.meshKey).activeFrame >= this._frameCounter - 2;
-            const stabilityBonus = wasActive ? 1.4 : 0;
-
-            const priority = (isSelected ? 1000 : 0) + (entry.worldRadius / modelScale) * 26 + centerBias * 3.0 + stabilityBonus - (camDist / modelScale) * 0.8;
+            const priority = (entry.worldRadius / modelScale) * 24 + centerBias * 3.0 + stabilityBonus - (camDist / modelScale) * 0.8;
 
             candidates.push({
                 meshKey: entry.meshKey,
                 label: entry.displayName,
-                isSelected,
                 sx,
                 sy,
                 priority
             });
         }
 
-        this._frameCounter = (this._frameCounter || 0) + 1;
         candidates.sort((a, b) => b.priority - a.priority);
 
-        // Deduplicate bilateral base names while balancing left and right sides
         const seenBase = new Set();
-        const filtered = [];
+        const chosen = [];
+        const minAnchorSep = isSmallModel ? 26 : (isPhone ? 54 : 44);
+
         for (const c of candidates) {
+            if (chosen.length >= maxAllowed) break;
             const base = c.label.replace(/\s+\((left|right)\)$/i, '').toLowerCase();
-            if (!c.isSelected && seenBase.has(base)) continue;
+            if (seenBase.has(base)) continue;
+
+            // Keep spatial separation between dots when NOT frozen during drag
+            if (!this._activeKeysDuringDrag) {
+                let tooClose = false;
+                for (const ex of chosen) {
+                    if (Math.hypot(c.sx - ex.sx, c.sy - ex.sy) < minAnchorSep) {
+                        tooClose = true;
+                        break;
+                    }
+                }
+                if (tooClose) continue;
+            }
+
             seenBase.add(base);
-            filtered.push(c);
-            if (filtered.length >= maxAllowed * 2) break;
+            chosen.push(c);
         }
 
-        // Compute outer silhouette columns in screen space when viewing whole model
+        // Compute outer silhouette edges so labels rest cleanly outside the 3D specimen
         let silLeft = freeCenterX - freeW * 0.16;
         let silRight = freeCenterX + freeW * 0.16;
-        if (this.viewer.boundsInitialized && distToTarget >= modelScale * 0.55) {
-            const bb = this.viewer.bodyBounds;
-            const midY = (bb.min.y + bb.max.y) * 0.5;
-            const midZ = (bb.min.z + bb.max.z) * 0.5;
-            this._projVec.set(bb.min.x, midY, midZ).project(camera);
-            const xA = (this._projVec.x * 0.5 + 0.5) * width;
-            this._projVec.set(bb.max.x, midY, midZ).project(camera);
-            const xB = (this._projVec.x * 0.5 + 0.5) * width;
-            silLeft = Math.max(minX + 110, Math.min(xA, xB) - 18);
-            silRight = Math.min(maxX - 110, Math.max(xA, xB) + 18);
+        if (this.viewer.boundsInitialized && distToTarget >= modelScale * 0.52) {
+            const bodyRect = this._projectWorldBox2D(this.viewer.bodyBounds, camera, width, height);
+            const modelCenterX = (bodyRect.minX + bodyRect.maxX) * 0.5;
+            const halfSpan = Math.min(freeW * 0.34, (bodyRect.maxX - bodyRect.minX) * 0.46);
+            silLeft = Math.max(minX + (isPhone ? 104 : 136), modelCenterX - halfSpan - 14);
+            silRight = Math.min(maxX - (isPhone ? 104 : 136), modelCenterX + halfSpan + 14);
         }
 
-        const placed = [];
-        const pad = 10;
-        let used = 0;
+        // Partition into Left and Right columns using wide 18% hysteresis (Rule 30)
+        const pillH = 34;
+        const hysteresisPx = Math.max(54, freeW * 0.18);
+        const leftCol = [];
+        const rightCol = [];
 
-        for (const c of filtered) {
-            if (used >= maxAllowed) break;
-
-            const minAnchorSep = this.viewer.meshRegistry.size <= 16 ? 16 : 38;
-            let tooCloseAnchor = false;
-            for (const p of placed) {
-                if (!c.isSelected && Math.hypot(c.sx - p.ax, c.sy - p.ay) < minAnchorSep) {
-                    tooCloseAnchor = true;
-                    break;
-                }
-            }
-            if (tooCloseAnchor) continue;
-
-            // Rule 49: Wide hysteresis band around freeCenterX so labels don't jump sides
-            let mem = this.memory.get(c.meshKey);
-            const hysteresisPx = Math.max(36, freeW * 0.095);
+        for (const c of chosen) {
+            const mem = this.memory.get(c.meshKey);
             let side;
             if (mem && mem.side) {
-                if (mem.side === 'left' && c.sx > freeCenterX + hysteresisPx) {
-                    side = 'right';
-                } else if (mem.side === 'right' && c.sx < freeCenterX - hysteresisPx) {
-                    side = 'left';
-                } else {
-                    side = mem.side;
-                }
+                if (mem.side === 'left' && c.sx > freeCenterX + hysteresisPx) side = 'right';
+                else if (mem.side === 'right' && c.sx < freeCenterX - hysteresisPx) side = 'left';
+                else side = mem.side;
             } else {
                 side = c.sx >= freeCenterX ? 'right' : 'left';
             }
 
-            const pillW = Math.min(isPhone ? 164 : 244, Math.max(92, c.label.length * 8.1 + 26));
-            const pillH = 32;
+            const pillW = this._measurePillWidth(c.label, isPhone, freeW * 0.48);
             const pushRight = side === 'right';
-
-            let desiredX;
-            if (distToTarget >= modelScale * 0.55 && !isPhone) {
-                desiredX = pushRight
-                    ? Math.max(c.sx + 36, silRight)
-                    : Math.min(c.sx - 36 - pillW, silLeft - pillW);
+            let targetX;
+            if (distToTarget >= modelScale * 0.52) {
+                targetX = pushRight
+                    ? Math.max(c.sx + 28, silRight)
+                    : Math.min(c.sx - 28 - pillW, silLeft - pillW);
             } else {
-                desiredX = pushRight ? c.sx + 32 : c.sx - 32 - pillW;
+                targetX = pushRight ? c.sx + 28 : c.sx - 28 - pillW;
             }
+            targetX = Math.max(minX, Math.min(maxX - pillW, targetX));
 
-            const yTries = [0, -34, 34, -68, 68];
-            let slot = null;
+            const item = { ...c, side, pushRight, pillW, targetX, targetY: c.sy - pillH * 0.5 };
+            if (pushRight) rightCol.push(item);
+            else leftCol.push(item);
+        }
 
-            for (const dy of yTries) {
-                const lx = Math.max(minX, Math.min(maxX - pillW, desiredX));
-                const ly = Math.max(minY, Math.min(maxY - pillH, c.sy - pillH * 0.5 + dy));
+        // Monotonic top-to-bottom layout per column -> ZERO crossing leader lines!
+        this._layoutColumnMonotonic(leftCol, minY, maxY, pillH, 10);
+        this._layoutColumnMonotonic(rightCol, minY, maxY, pillH, 10);
 
-                const box = {
-                    x1: lx - pad,
-                    y1: ly - pad,
-                    x2: lx + pillW + pad,
-                    y2: ly + pillH + pad,
-                    lx,
-                    ly,
-                    w: pillW,
-                    h: pillH,
-                    ax: c.sx,
-                    ay: c.sy,
-                    pushRight
-                };
+        const allPlaced = [...leftCol, ...rightCol];
+        const renderedKeys = [];
+        let used = 0;
 
-                let hit = c.sx >= box.x1 && c.sx <= box.x2 && c.sy >= box.y1 && c.sy <= box.y2;
-                if (!hit) {
-                    for (const ex of placed) {
-                        if (!(box.x2 < ex.x1 || box.x1 > ex.x2 || box.y2 < ex.y1 || box.y1 > ex.y2)) {
-                            hit = true;
-                            break;
-                        }
-                    }
-                }
-                if (!hit) {
-                    slot = box;
-                    break;
-                }
-            }
+        for (const item of allPlaced) {
+            if (used >= this.maxPool) break;
 
-            if (!slot) continue;
-
-            // Smooth exponential glide so labels move fluidly without snapping
-            if (!mem || Math.hypot(slot.lx - mem.x, slot.ly - mem.y) > 220) {
-                mem = { side, x: slot.lx, y: slot.ly, activeFrame: this._frameCounter };
+            let mem = this.memory.get(item.meshKey);
+            // During active user swipe, track tightly (zero rubbery drift away from surface anchor!)
+            if (!mem || this.viewer.isUserInteracting || Math.hypot(item.targetX - mem.x, item.targetY - mem.y) > 200) {
+                mem = { side: item.side, x: item.targetX, y: item.targetY, activeFrame: this._frameCounter };
             } else {
-                const alpha = this.viewer.reducedMotion ? 1.0 : 0.26;
-                mem.side = side;
-                mem.x = mem.x + (slot.lx - mem.x) * alpha;
-                mem.y = mem.y + (slot.ly - mem.y) * alpha;
+                const alpha = this.viewer.reducedMotion ? 1.0 : (1 - Math.exp(-26 * dtSec));
+                mem.side = item.side;
+                mem.x += (item.targetX - mem.x) * alpha;
+                mem.y += (item.targetY - mem.y) * alpha;
                 mem.activeFrame = this._frameCounter;
             }
-            this.memory.set(c.meshKey, mem);
+            this.memory.set(item.meshKey, mem);
 
-            slot.lx = mem.x;
-            slot.ly = mem.y;
-            placed.push(slot);
+            const lx = Math.max(minX, Math.min(maxX - item.pillW, mem.x));
+            const ly = Math.max(minY, Math.min(maxY - pillH, mem.y));
 
             const btn = this.pool[used];
-            btn.dataset.meshKey = c.meshKey;
-            btn.textContent = c.label;
-            btn.classList.toggle('is-selected', c.isSelected);
+            btn.dataset.meshKey = item.meshKey;
+            btn.textContent = item.label;
+            btn.classList.remove('is-selected');
             btn.style.display = 'block';
-            btn.style.width = `${Math.round(slot.w)}px`;
-            btn.style.transform = `translate3d(${slot.lx.toFixed(1)}px, ${slot.ly.toFixed(1)}px, 0)`;
+            btn.style.width = `${Math.round(item.pillW)}px`;
+            btn.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
 
-            const attachX = slot.pushRight ? slot.lx : slot.lx + slot.w;
-            const attachY = slot.ly + slot.h * 0.5;
-            const elbowX = slot.pushRight ? attachX - 14 : attachX + 14;
+            const attachX = item.pushRight ? lx : lx + item.pillW;
+            const attachY = ly + pillH * 0.5;
+            const elbowX = item.pushRight
+                ? Math.max(item.sx + 6, attachX - 14)
+                : Math.min(item.sx - 6, attachX + 14);
 
             const line = this.linePool[used];
             line.setAttribute(
                 'points',
-                `${c.sx.toFixed(1)},${c.sy.toFixed(1)} ${elbowX.toFixed(1)},${attachY.toFixed(1)} ${attachX.toFixed(1)},${attachY.toFixed(1)}`
+                `${item.sx.toFixed(1)},${item.sy.toFixed(1)} ${elbowX.toFixed(1)},${attachY.toFixed(1)} ${attachX.toFixed(1)},${attachY.toFixed(1)}`
             );
-            line.classList.toggle('is-selected', c.isSelected);
+            line.classList.remove('is-selected');
             line.style.display = 'block';
 
             const dot = this.dotPool[used];
-            dot.setAttribute('cx', c.sx.toFixed(1));
-            dot.setAttribute('cy', c.sy.toFixed(1));
-            dot.classList.toggle('is-selected', c.isSelected);
+            dot.setAttribute('cx', item.sx.toFixed(1));
+            dot.setAttribute('cy', item.sy.toFixed(1));
+            dot.classList.remove('is-selected');
             dot.style.display = 'block';
 
+            renderedKeys.push(item.meshKey);
             used++;
         }
 
-        for (let i = used; i < this.maxPool; i++) {
-            this.pool[i].style.display = 'none';
-            this.linePool[i].style.display = 'none';
-            this.dotPool[i].style.display = 'none';
+        if (!this.viewer.isUserInteracting) {
+            this._lastStableKeys = renderedKeys;
         }
+        this._hideFromIndex(used);
     }
 }

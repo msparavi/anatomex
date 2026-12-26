@@ -1,33 +1,24 @@
-/* AnatomeX Design System Tokens
- * Section A (Rules 1-3): Cool crisp museum palette changed strictly in tokens.css.
- * Verified WCAG 2.1 Text Contrast Ratios:
- * - #12212B on #F4F7F8 = 15.10:1 (AAA) | on #FFFFFF = 16.23:1 (AAA) | on #E3F0F5 = 14.03:1 (AAA)
- * - #4F606B on #F4F7F8 =  5.87:1 (AA)  | on #FFFFFF =  6.31:1 (AA)
- * - #FFFFFF on #13678A =  6.28:1 (AA)  | on #0E5270 =  7.92:1 (AAA)
- * - #13678A on #FFFFFF =  6.28:1 (AA)  | on #F4F7F8 =  5.84:1 (AA)  | on #E3F0F5 =  5.43:1 (AA)
- * - #EDF3F7 on #0D1419 = 16.40:1 (AAA)
+/* AnatomeX Design System Tokens — Single Source of Truth for ALL Colors, Type & Motion
+ * Zero hard-coded colors anywhere outside this file.
+ * Local offline SIL OFL 1.1 typography: Plus Jakarta Sans (clean modern clinical UI & headings).
+ *
+ * Medical-Student-Friendly Bright Clinical Palettes (ZERO dark mode, ZERO black stage, ZERO AI neon):
+ * - Default / [data-palette="teal"]          : "Clinical Studio & Medical Teal"     (#F4F8F8 page / #FFFFFF cards / #0D736B teal / #FAFDFD->#E5EFEF 3D studio)
+ * - [data-palette="clinical-blue"]           : "Clinical Studio & Medical Sapphire" (#F5F8FC page / #FFFFFF cards / #1D56C9 blue / #FAFBFD->#E5EDF6 3D studio)
  */
 
 @font-face {
-    font-family: 'Source Serif 4';
-    src: url('../fonts/SourceSerif4-Regular.woff2') format('woff2');
-    font-weight: 400;
+    font-family: 'Plus Jakarta Sans';
+    src: url('../fonts/PlusJakartaSans-Variable.woff2') format('woff2');
+    font-weight: 400 700;
     font-style: normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: 'Source Serif 4';
-    src: url('../fonts/SourceSerif4-SemiBold.woff2') format('woff2');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Source Serif 4';
-    src: url('../fonts/SourceSerif4-Bold.woff2') format('woff2');
-    font-weight: 700;
+    font-family: 'Newsreader';
+    src: url('../fonts/Newsreader-500.woff2') format('woff2');
+    font-weight: 500;
     font-style: normal;
     font-display: swap;
 }
@@ -40,79 +31,81 @@
     font-display: swap;
 }
 
-@font-face {
-    font-family: 'Atkinson Hyperlegible';
-    src: url('../fonts/AtkinsonHyperlegible-Italic.woff2') format('woff2');
-    font-weight: 400;
-    font-style: italic;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Atkinson Hyperlegible';
-    src: url('../fonts/AtkinsonHyperlegible-Bold.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-:root {
-    /* Section A Rule 1 & 2: Light Palette */
-    --bg-page: #F4F7F8;
+/* ==========================================================================
+   DEFAULT — "Clinical Studio & Medical Teal" (AMBOSS / Complete Anatomy Daylight)
+   Spotless clinical white-pearl page (#F7F9FB), pure white cards (#FFFFFF),
+   fresh authoritative medical teal (#0F766E), luminous white-pearl 3D studio.
+   ========================================================================== */
+:root,
+[data-theme="light"],
+[data-palette="teal"] {
+    color-scheme: light;
+    --bg-page: #F4F8F8;
+    --bg-hero-tint: #E9F3F1;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #E8EFF2;
-    --bg-hover: #E0E9ED;
-    --bg-pressed: #D2DFE5;
-    --bg-scrim: rgba(13, 20, 25, 0.48);
+    --bg-surface-tinted: #EEF5F4;
+    --bg-subtle: #EDF4F3;
+    --bg-hover: #E1ECEA;
+    --bg-pressed: #D2E3E0;
+    --bg-scrim: rgba(15, 23, 42, 0.34);
 
-    --text-primary: #12212B;
-    --text-secondary: #4F606B;
+    --text-primary: #0F1C22;
+    --text-secondary: #485B64;
 
-    --border-line: #DCE4E8;
-    --border-strong: #B9C8D0;
+    --border-line: #DCE7E5;
+    --border-strong: #BDD1CE;
 
-    --accent: #13678A;
-    --accent-solid: #13678A;
-    --accent-hover: #105A78;
-    --accent-pressed: #0E5270;
-    --accent-soft: #E3F0F5;
+    --accent: #0D736B;
+    --accent-solid: #0D736B;
+    --accent-hover: #0A5E58;
+    --accent-pressed: #074A45;
+    --accent-soft: #E2F3F0;
     --accent-on-solid: #FFFFFF;
+    --accent-secondary: #156582;
+    --accent-ring: rgba(13, 115, 107, 0.16);
+    --bio-pattern: rgba(13, 115, 107, 0.085);
+    --bio-pattern-soft: rgba(21, 101, 130, 0.055);
 
-    /* Section A Rule 2: 3D Stage */
-    --stage-bg: #0D1419;
-    --stage-text: #EDF3F7;
-    --stage-surface: #162129;
-    --stage-surface-hover: #1E2D37;
-    --stage-line: #2B3D4A;
+    /* Luminous Clean Clinical 3D Studio (Complete Anatomy / BioDigital Daylight Look) */
+    --stage-bg: #E5EFEF;
+    --stage-bg-center: #FAFDFD;
+    --stage-surface: #FFFFFF;
+    --stage-surface-hover: #EEF5F4;
+    --stage-line: #C7D9D7;
+    --stage-text: #0F1C22;
+    --stage-leader: #5C727A;
+    --stage-leader-selected: #0D736B;
+    --stage-shadow: rgba(15, 28, 34, 0.14);
+    --dot-ring: rgba(15, 28, 34, 0.12);
 
-    /* Semantic Status Colors (All >= 4.5:1 contrast) */
-    --status-success: #1F6B45;
-    --status-success-bg: #E4F2EB;
-    --status-warning: #805300;
-    --status-warning-bg: #F6EFE0;
-    --status-error: #A12020;
-    --status-error-bg: #F9E8E8;
+    /* Semantic Status Colors (>= 4.5:1) */
+    --status-success: #15803D;
+    --status-success-bg: #E7F7ED;
+    --status-warning: #92400E;
+    --status-warning-bg: #FEF3C7;
+    --status-error: #B91C1C;
+    --status-error-bg: #FEE2E2;
 
-    /* Muted Color per Body System & Organelle Layer */
-    --sys-skeleton: #8F8573;
-    --sys-muscles: #B05248;
-    --sys-cardiovascular: #9E353F;
-    --sys-nervous: #AD822B;
-    --sys-respiratory: #3E789C;
-    --sys-digestive: #B36A42;
-    --sys-urinary: #875B3D;
-    --sys-lymphatic: #448262;
-    --sys-skin: #A8836C;
-    --sys-membrane: #B56E52;
-    --sys-thylakoid: #3B7D56;
-    --sys-matrix: #7D6352;
-    --sys-genetic: #2F7898;
+    /* Clean Anatomical System Swatches (always paired with words) */
+    --sys-skeleton: #948977;
+    --sys-muscles: #C24D47;
+    --sys-cardiovascular: #BE2E3E;
+    --sys-nervous: #C49123;
+    --sys-respiratory: #2B7EA8;
+    --sys-digestive: #C46F3B;
+    --sys-urinary: #9B643D;
+    --sys-lymphatic: #2F875B;
+    --sys-skin: #BA8B6E;
+    --sys-membrane: #BD6B4E;
+    --sys-thylakoid: #2B8253;
+    --sys-matrix: #886B58;
+    --sys-genetic: #1E7CA0;
 
-    /* Local Fonts */
-    --font-heading: 'Source Serif 4', Georgia, serif;
-    --font-body: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    /* Clean Modern Medical Typography */
+    --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-    /* Exact Type Scale: 14, 16, 18, 22, 28, 40 px */
+    /* Crisp Type Scale (minimum 14px, body 16px) */
     --type-14: 0.875rem;
     --type-16: 1rem;
     --type-18: 1.125rem;
@@ -120,11 +113,11 @@
     --type-28: 1.75rem;
     --type-40: 2.5rem;
 
-    --leading-tight: 1.2;
-    --leading-snug: 1.35;
-    --leading-body: 1.55;
+    --leading-tight: 1.16;
+    --leading-snug: 1.38;
+    --leading-body: 1.58;
 
-    /* Exact Spacing Scale: 4, 8, 12, 16, 24, 32, 48, 64 px */
+    /* Spacing Scale: 4, 8, 12, 16, 24, 32, 48, 64 px */
     --space-4: 4px;
     --space-8: 8px;
     --space-12: 12px;
@@ -134,81 +127,94 @@
     --space-48: 48px;
     --space-64: 64px;
 
-    /* Radius: 8 px for controls, 16 px for panels and sheets */
-    --radius-control: 8px;
+    /* Radius */
+    --radius-control: 10px;
     --radius-panel: 16px;
     --radius-round: 999px;
 
-    /* Two Shadows Only */
-    --shadow-soft: 0 2px 10px rgba(18, 33, 43, 0.07);
-    --shadow-float: 0 14px 36px rgba(18, 33, 43, 0.16);
+    /* Two Clean Airy Elevation Shadows */
+    --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -4px rgba(15, 23, 42, 0.07);
+    --shadow-float: 0 2px 6px rgba(15, 23, 42, 0.05), 0 16px 36px -10px rgba(15, 23, 42, 0.14);
 
     /* Touch Target Minimum */
     --touch-min: 48px;
 
     /* Layout Measures */
-    --topbar-h: 64px;
-    --panel-left-w: 308px;
+    --topbar-h: 62px;
+    --panel-left-w: 300px;
     --panel-right-w: 344px;
 
-    /* Section B & Motion Timings */
-    --dur-press: 100ms;
-    --dur-hover: 150ms;
+    /* Motion Timings */
+    --dur-press: 110ms;
+    --dur-hover: 170ms;
     --dur-panel-close: 220ms;
-    --dur-panel: 250ms;
-    --dur-sheet: 300ms;
+    --dur-panel: 260ms;
+    --dur-sheet: 320ms;
     --dur-panel-open: 320ms;
-    --dur-screen: 350ms;
+    --dur-screen: 320ms;
     --dur-camera: 700ms;
 
     --ease-panel-open: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-leave: cubic-bezier(0.4, 0, 1, 1);
-    --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+    --ease-spring: cubic-bezier(0.22, 1.14, 0.36, 1);
+    --ease-thumb: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Optional Dark Mode — Tested >= 4.5:1 Contrast Pairs */
-[data-theme="dark"] {
-    --bg-page: #0D1419;
-    --bg-surface: #152028;
-    --bg-subtle: #1D2B35;
-    --bg-hover: #243541;
-    --bg-pressed: #2C404E;
-    --bg-scrim: rgba(5, 9, 12, 0.7);
+/* ==========================================================================
+   ALT OPTION — "Clinical Studio & Medical Sapphire" (Apple Health / Visible Body)
+   ========================================================================== */
+[data-palette="clinical-blue"] {
+    --bg-page: #F5F8FC;
+    --bg-hero-tint: #E9F0FA;
+    --bg-surface: #FFFFFF;
+    --bg-surface-tinted: #EEF3FA;
+    --bg-subtle: #EEF3FA;
+    --bg-hover: #E3ECF8;
+    --bg-pressed: #D5E2F4;
+    --bg-scrim: rgba(15, 23, 42, 0.34);
 
-    --text-primary: #EDF3F7;
-    --text-secondary: #A9BBC6;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
 
-    --border-line: #273844;
-    --border-strong: #3F5666;
+    --border-line: #DCE5F2;
+    --border-strong: #BDCDE3;
 
-    --accent: #63C3E8;
-    --accent-solid: #13678A;
-    --accent-hover: #1778A1;
-    --accent-pressed: #0E5270;
-    --accent-soft: #173444;
+    --accent: #1D56C9;
+    --accent-solid: #1D56C9;
+    --accent-hover: #1746A8;
+    --accent-pressed: #123787;
+    --accent-soft: #E8F0FE;
     --accent-on-solid: #FFFFFF;
+    --accent-secondary: #0F766E;
+    --accent-ring: rgba(29, 86, 201, 0.16);
+    --bio-pattern: rgba(29, 86, 201, 0.08);
+    --bio-pattern-soft: rgba(15, 118, 110, 0.055);
 
-    --status-success: #7AD1A1;
-    --status-success-bg: #163324;
-    --status-warning: #E8B85F;
-    --status-warning-bg: #362A13;
-    --status-error: #F28B8B;
-    --status-error-bg: #3B1B1B;
-
-    --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.38);
-    --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.58);
+    --stage-bg: #E5EDF6;
+    --stage-bg-center: #FAFBFD;
+    --stage-surface: #FFFFFF;
+    --stage-surface-hover: #F1F5FA;
+    --stage-line: #CBD5E1;
+    --stage-text: #0F172A;
+    --stage-leader: #64748B;
+    --stage-leader-selected: #1D56C9;
+    --stage-shadow: rgba(15, 23, 42, 0.14);
+    --dot-ring: rgba(15, 23, 42, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :root {
-        --dur-press: 80ms;
-        --dur-hover: 80ms;
-        --dur-panel-close: 100ms;
-        --dur-panel: 100ms;
+    :root,
+    [data-theme="light"],
+    [data-palette="teal"],
+    [data-palette="clinical-blue"] {
+        --dur-press: 60ms;
+        --dur-hover: 60ms;
+        --dur-panel-close: 120ms;
+        --dur-panel: 120ms;
         --dur-sheet: 120ms;
-        --dur-panel-open: 120ms;
+        --dur-panel-open: 140ms;
         --dur-screen: 120ms;
-        --dur-camera: 120ms;
+        --dur-camera: 140ms;
     }
 }

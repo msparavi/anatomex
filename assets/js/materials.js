@@ -257,17 +257,17 @@ export class AnatomyMaterialLibrary {
 
         const presets = {
             bone: {
-                color: 0xe3d8c3,
-                roughness: 0.48,
+                color: 0xd9cbb0,
+                roughness: 0.50,
                 metalness: 0.0,
                 clearcoat: 0.14,
                 clearcoatRoughness: 0.52,
                 sheen: 0.25,
                 sheenRoughness: 0.65,
-                sheenColor: 0xf4ead7,
+                sheenColor: 0xefe3cb,
                 normalMap: this.maps.bone.normalTex,
                 roughnessMap: this.maps.bone.roughTex,
-                normalScale: new THREE.Vector2(0.32, 0.32)
+                normalScale: new THREE.Vector2(0.36, 0.36)
             },
             enamel: {
                 color: 0xf3efe4,
@@ -471,26 +471,27 @@ export class AnatomyMaterialLibrary {
         const key = `xray_${systemKey}`;
         if (this.cache.has(key)) return this.cache.get(key);
 
+        // Crisp radiographic ghost tints engineered for our bright clinical daylight studio
+        // (zero white-out glow, unmistakable anatomical silhouette framing solid organs inside!)
         const tintBySystem = {
-            skeleton: 0xd8d0c0,
-            muscles: 0xc96c64,
-            cardiovascular: 0xd95560,
-            nervous: 0xe3be62,
-            respiratory: 0x6cb0d8,
-            digestive: 0xd6936c,
-            urinary: 0xc4855c,
-            lymphatic: 0x6cbd88,
-            skin: 0xcfa98f
+            skeleton: 0x5c6b78,
+            muscles: 0x8f4946,
+            cardiovascular: 0x993542,
+            nervous: 0x8f742c,
+            respiratory: 0x3b6c88,
+            digestive: 0x8d583c,
+            urinary: 0x7c5439,
+            lymphatic: 0x387054,
+            skin: 0x6f625a
         };
 
         const mat = new THREE.MeshStandardMaterial({
-            color: tintBySystem[systemKey] || 0x9fb3c8,
-            emissive: tintBySystem[systemKey] || 0x9fb3c8,
-            emissiveIntensity: 0.16,
-            roughness: 0.25,
+            color: tintBySystem[systemKey] || 0x5c6b78,
+            roughness: 0.54,
             metalness: 0.0,
+            envMapIntensity: 0.45,
             transparent: true,
-            opacity: 0.16,
+            opacity: systemKey === 'skin' ? 0.24 : 0.34,
             depthWrite: false,
             side: THREE.FrontSide,
             clippingPlanes: this.clippingPlanes
@@ -504,6 +505,34 @@ export class AnatomyMaterialLibrary {
      * Pre-cached O(1) opaque highlight and dimmed materials using the exact same opaque shader
      * signature as baseMaterial — eliminates the 589ms WebGL shader compile & transparent sort stall!
      */
+    _getCssHex(varName, fallbackHex) {
+        try {
+            const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+            if (/^#[0-9a-fA-F]{6}$/.test(val)) return parseInt(val.slice(1), 16);
+        } catch (_) {}
+        return fallbackHex;
+    }
+
+    _getStageHex() {
+        return this._getCssHex('--stage-bg', 0x0E1514);
+    }
+
+    _getAccentHex() {
+        return this._getCssHex('--accent-solid', 0x0F5C5C);
+    }
+
+    invalidateThemeCaches() {
+        for (const mat of this.highlightCache.values()) mat.dispose?.();
+        for (const mat of this.dimCache.values()) mat.dispose?.();
+        this.highlightCache.clear();
+        this.dimCache.clear();
+    }
+
+    _isBrightStage() {
+        const c = new THREE.Color(this._getStageHex());
+        return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) > 0.35;
+    }
+
     getSharedHighlightMaterial(baseMaterial, mode = 'selected') {
         const key = `${baseMaterial.uuid}_${mode}`;
         if (this.highlightCache.has(key)) {
@@ -518,19 +547,27 @@ export class AnatomyMaterialLibrary {
             clone.opacity = Math.min(0.95, (baseMaterial.opacity ?? 0.8) + 0.12);
         }
         clone.clippingPlanes = this.clippingPlanes;
+        const accentColor = new THREE.Color(this._getAccentHex());
+        const brightStage = this._isBrightStage();
         if (mode === 'selected') {
-            clone.color = clone.color.clone().lerp(new THREE.Color(0x52B9E0), 0.38);
-            clone.emissive = new THREE.Color(0x0E5270);
-            clone.emissiveIntensity = 0.32;
+            if (brightStage) {
+                clone.color = clone.color.clone().lerp(accentColor, 0.56);
+                clone.emissive = accentColor;
+                clone.emissiveIntensity = 0.16;
+            } else {
+                clone.color = clone.color.clone().lerp(accentColor.clone().offsetHSL(0, 0, 0.22), 0.36);
+                clone.emissive = accentColor;
+                clone.emissiveIntensity = 0.32;
+            }
         } else if (mode === 'hover') {
-            clone.color = clone.color.clone().lerp(new THREE.Color(0x52B9E0), 0.18);
-            clone.emissive = new THREE.Color(0x0E5270);
-            clone.emissiveIntensity = 0.14;
+            clone.color = clone.color.clone().lerp(accentColor, brightStage ? 0.24 : 0.16);
+            clone.emissive = accentColor;
+            clone.emissiveIntensity = brightStage ? 0.08 : 0.14;
         } else if (mode === 'quiz_correct') {
-            clone.emissive = new THREE.Color(0x1F6B45);
+            clone.emissive = new THREE.Color(this._getCssHex('--status-success', 0x1F6B45));
             clone.emissiveIntensity = 0.45;
         } else if (mode === 'quiz_wrong') {
-            clone.emissive = new THREE.Color(0xA12020);
+            clone.emissive = new THREE.Color(this._getCssHex('--status-error', 0xA12020));
             clone.emissiveIntensity = 0.45;
         }
         this.highlightCache.set(key, clone);
@@ -541,17 +578,21 @@ export class AnatomyMaterialLibrary {
         if (this.dimCache.has(baseMaterial.uuid)) {
             return this.dimCache.get(baseMaterial.uuid);
         }
-        // Keep transparent: false (100% opaque blend toward #0D1419 dark stage) so GPU early-Z works
-        // and Three.js never recompiles shaders or sorts 1,600 transparent meshes!
         const dim = baseMaterial.clone();
         if (!baseMaterial.transparent) {
             dim.transparent = false;
             dim.opacity = 1.0;
             dim.depthWrite = true;
         }
-        dim.color = baseMaterial.color.clone().lerp(new THREE.Color(0x0D1419), 0.56);
+        const brightStage = this._isBrightStage();
+        if (brightStage) {
+            // Keep surrounding anatomy cleanly sculpted and legible on bright daylight clinical studio
+            dim.color = baseMaterial.color.clone().lerp(new THREE.Color(0xc8d2dc), 0.22);
+        } else {
+            dim.color = baseMaterial.color.clone().lerp(new THREE.Color(this._getStageHex()), 0.56);
+        }
         if ('envMapIntensity' in dim) {
-            dim.envMapIntensity = (baseMaterial.envMapIntensity || 0.75) * 0.38;
+            dim.envMapIntensity = (baseMaterial.envMapIntensity || 0.75) * (brightStage ? 0.65 : 0.38);
         }
         dim.clippingPlanes = this.clippingPlanes;
         this.dimCache.set(baseMaterial.uuid, dim);

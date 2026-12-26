@@ -152,17 +152,19 @@ export class QuizController {
             this.viewer.onQuizPick = null;
             this._emit();
 
-            // Persist attempt asynchronously to backend
-            try {
-                await this.api.saveQuizAttempt({
-                    system_filter: this.systemFilter,
-                    total_questions: this.questions.length,
-                    correct_answers: this.correctCount,
-                    duration_seconds: this.elapsedSeconds,
-                    mistakes: this.mistakes
-                });
-            } catch (_) {
-                // Keep quiz results visible even when offline
+            // Section B Rule 8: Save quiz attempt only when signed in
+            if (this.api.user) {
+                try {
+                    await this.api.saveQuizAttempt({
+                        system_filter: this.systemFilter,
+                        total_questions: this.questions.length,
+                        correct_answers: this.correctCount,
+                        duration_seconds: this.elapsedSeconds,
+                        mistakes: this.mistakes
+                    });
+                } catch (_) {
+                    // Keep quiz results visible even when offline
+                }
             }
         }
     }

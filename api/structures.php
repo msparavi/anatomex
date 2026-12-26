@@ -15,7 +15,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 try {
     $pdo = get_pdo();
 } catch (Throwable $e) {
-    json_response(['ok' => false, 'error' => 'Database connection unavailable. Run setup.php to initialize MySQL.'], 503);
+    json_response(['ok' => false, 'error' => 'Some details are not available right now.'], 503);
 }
 
 $meshKey = clean_text($_GET['mesh_key'] ?? '', 190);
@@ -100,5 +100,5 @@ try {
         'structures' => $stmt->fetchAll(),
     ]);
 } catch (Throwable $e) {
-    json_response(['ok' => false, 'error' => 'Failed to query anatomical catalog. Ensure setup.php has been executed.'], 500);
+    json_response(['ok' => false, 'error' => 'Some details are not available right now.'], 500);
 }

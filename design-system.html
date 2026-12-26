@@ -4,9 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AnatomeX Design System — Quiet Science Museum</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2313678A' stroke-width='1.75'%3E%3Ccircle cx='10' cy='5.5' r='2.25'/%3E%3Cpath d='M10 7.75v5.75M6.25 9.75h7.5M10 13.5l-2.5 3.5M10 13.5l2.5 3.5'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./assets/css/tokens.css">
-    <link rel="stylesheet" href="./assets/css/components.css">
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261226r18">
+    <link rel="stylesheet" href="./assets/css/components.css?v=20261226r18">
     <style>
         .ds-header {
             position: sticky;
@@ -90,10 +89,6 @@
             <h1 style="font-size: var(--type-22);">AnatomeX Design System</h1>
         </div>
         <div style="display: flex; align-items: center; gap: var(--space-12);">
-            <button type="button" id="btn-toggle-theme" class="ui-btn">
-                <span data-ds-icon="theme"></span>
-                <span id="theme-btn-text">Dark theme</span>
-            </button>
             <a href="./" class="ui-btn ui-btn-primary">Open Home &amp; Viewer</a>
         </div>
     </header>
@@ -104,19 +99,20 @@
             <div>
                 <h2 style="font-size: var(--type-28);">1. Color Palette &amp; Body System Identifiers</h2>
                 <p style="color: var(--text-secondary); margin-top: var(--space-8);">
-                    Crisp museum surfaces (#F4F7F8 &amp; #FFFFFF) with &gt;= 4.5:1 verified contrast in both Light and Dark themes, deep slate 3D exhibit stage (#0D1419), and muted anatomical system swatches always paired with words.
+                    Palette A ("Ivory and Deep Teal") for light reading and Palette B ("Obsidian and Warm Brass") for dark focus, with &gt;= 4.5:1 verified text contrast, deep studio exhibit stage, and muted anatomical system swatches always paired with words.
                 </p>
             </div>
             <div class="ds-swatches">
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--bg-page);"></span><div><strong>Page</strong><div class="ds-state-label">#F4F7F8</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--bg-surface);"></span><div><strong>Surface</strong><div class="ds-state-label">#FFFFFF</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--text-primary);"></span><div><strong>Primary text</strong><div class="ds-state-label">#12212B (15.1:1)</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--text-secondary);"></span><div><strong>Secondary text</strong><div class="ds-state-label">#4F606B (5.87:1)</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--border-line);"></span><div><strong>Line</strong><div class="ds-state-label">#DCE4E8</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--accent-solid);"></span><div><strong>Accent</strong><div class="ds-state-label">#13678A (6.28:1)</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--accent-pressed);"></span><div><strong>Accent pressed</strong><div class="ds-state-label">#0E5270 (7.92:1)</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--accent-soft);"></span><div><strong>Soft accent</strong><div class="ds-state-label">#E3F0F5</div></div></div>
-                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--stage-bg);"></span><div><strong>3D Stage</strong><div class="ds-state-label">#0D1419</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--bg-page);"></span><div><strong>Page</strong><div class="ds-state-label">--bg-page</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--bg-surface);"></span><div><strong>Surface</strong><div class="ds-state-label">--bg-surface</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--bg-subtle);"></span><div><strong>Subtle</strong><div class="ds-state-label">--bg-subtle</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--text-primary);"></span><div><strong>Primary text</strong><div class="ds-state-label">--text-primary</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--text-secondary);"></span><div><strong>Secondary text</strong><div class="ds-state-label">--text-secondary</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--border-line);"></span><div><strong>Line</strong><div class="ds-state-label">--border-line</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--accent-solid);"></span><div><strong>Accent</strong><div class="ds-state-label">--accent-solid</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--accent-pressed);"></span><div><strong>Accent pressed</strong><div class="ds-state-label">--accent-pressed</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--accent-soft);"></span><div><strong>Soft accent</strong><div class="ds-state-label">--accent-soft</div></div></div>
+                <div class="ds-swatch"><span class="ds-swatch-chip" style="background: var(--stage-bg);"></span><div><strong>3D Stage</strong><div class="ds-state-label">--stage-bg</div></div></div>
             </div>
             <div class="ds-row">
                 <span class="ui-status-tag" style="background: var(--bg-surface); border: 1px solid var(--border-line);"><span class="ui-system-dot" style="background: var(--sys-skeleton);"></span>Bones</span>
@@ -367,13 +363,8 @@
             <div class="ds-icon-item">${icon(k)}<span>${word}</span></div>
         `).join('');
 
-        // Theme switch
-        document.getElementById('btn-toggle-theme').addEventListener('click', () => {
-            const root = document.documentElement;
-            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            root.setAttribute('data-theme', next);
-            document.getElementById('theme-btn-text').textContent = next === 'dark' ? 'Light theme' : 'Dark theme';
-        });
+        try { localStorage.removeItem('anatomex_theme_v2'); } catch (_) {}
+        document.documentElement.setAttribute('data-theme', 'light');
 
         // Depth stops demo
         const stops = ['Skin', 'Muscles', 'Organs', 'Bones'];

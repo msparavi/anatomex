@@ -1,7 +1,9 @@
 <?php
 /**
  * AnatomeX Quiz Attempts Endpoint
- * Stores and retrieves quiz results, completion times, and mistake logs.
+ * Section B Rules 8 & 9:
+ * - Requires authenticated login (require_auth()) to save quiz results.
+ * - Never exposes raw database errors to visitors.
  */
 
 declare(strict_types=1);
@@ -9,10 +11,15 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$pdo = get_pdo();
-$user = current_user();
+
+try {
+    $pdo = get_pdo();
+} catch (Throwable $e) {
+    json_response(['ok' => false, 'error' => 'Some details are not available right now.'], 503);
+}
 
 if ($method === 'GET') {
+    $user = current_user();
     if (!$user) {
         json_response(['ok' => true, 'attempts' => []]);
     }
@@ -29,6 +36,8 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     require_csrf();
+    // Section B Rule 8: Require login to save quiz results
+    $user = require_auth();
     $body = read_json_body();
 
     $systemFilter = clean_text($body['system_filter'] ?? 'all', 60);
@@ -50,19 +59,23 @@ if ($method === 'POST') {
         }
     }
 
-    $stmt = $pdo->prepare(
-        'INSERT INTO quiz_attempts (user_id, system_filter, total_questions, correct_answers, score_percent, duration_seconds, mistakes_json)
-         VALUES (:uid, :sys, :total, :correct, :score, :dur, :mistakes)'
-    );
-    $stmt->execute([
-        ':uid'      => $user ? (int) $user['id'] : null,
-        ':sys'      => $systemFilter,
-        ':total'    => $totalQuestions,
-        ':correct'  => $correctAnswers,
-        ':score'    => $scorePercent,
-        ':dur'      => $durationSeconds,
-        ':mistakes' => json_encode($mistakes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-    ]);
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO quiz_attempts (user_id, system_filter, total_questions, correct_answers, score_percent, duration_seconds, mistakes_json)
+             VALUES (:uid, :sys, :total, :correct, :score, :dur, :mistakes)'
+        );
+        $stmt->execute([
+            ':uid'      => (int) $user['id'],
+            ':sys'      => $systemFilter,
+            ':total'    => $totalQuestions,
+            ':correct'  => $correctAnswers,
+            ':score'    => $scorePercent,
+            ':dur'      => $durationSeconds,
+            ':mistakes' => json_encode($mistakes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+    } catch (Throwable $e) {
+        json_response(['ok' => false, 'error' => 'Some details are not available right now.'], 500);
+    }
 
     json_response([
         'ok'         => true,

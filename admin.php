@@ -20,9 +20,8 @@ $isAdmin = ($user && ($user['role'] ?? '') === 'admin');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin — AnatomeX</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2313678A' stroke-width='1.75'%3E%3Ccircle cx='10' cy='5.5' r='2.25'/%3E%3Cpath d='M10 7.75v5.75M6.25 9.75h7.5M10 13.5l-2.5 3.5M10 13.5l2.5 3.5'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261226r1">
-    <link rel="stylesheet" href="./assets/css/components.css?v=20261226r1">
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261226r18">
+    <link rel="stylesheet" href="./assets/css/components.css?v=20261226r18">
     <style>
         .admin-topbar {
             height: var(--topbar-h);

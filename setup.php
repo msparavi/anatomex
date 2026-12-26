@@ -1,9 +1,10 @@
 <?php
 /**
- * AnatomeX One-Page Database Setup & Health Diagnostic
- * Rule 33: MySQL tables (users, systems, structures, bookmarks, notes, quiz_attempts),
- * imports database.sql, seeds default admin user safely with password_hash(),
- * and supports both XAMPP and cPanel shared hosting (plus CLI execution).
+ * AnatomeX One-Time Database Setup
+ * Section B Rule 5:
+ * - Refuses to run (HTTP 403 / CLI exit 1) if an administrator account already exists.
+ * - Zero default or hard-coded passwords in either web or CLI mode.
+ * - Styled strictly with tokens.css and components.css (no hard-coded colors).
  */
 
 declare(strict_types=1);
@@ -15,6 +16,16 @@ $sqlPath = __DIR__ . '/database.sql';
 $csrfToken = get_csrf_token();
 $message = '';
 $error = '';
+
+function admin_already_exists(): bool {
+    try {
+        $pdo = get_pdo(true);
+        $cnt = (int) $pdo->query("SELECT COUNT(*) FROM `users` WHERE `role` = 'admin'")->fetchColumn();
+        return $cnt > 0;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
 
 function execute_sql_batch(PDO $pdo, string $sqlFile): int {
     $handle = fopen($sqlFile, 'rb');
@@ -44,53 +55,71 @@ function execute_sql_batch(PDO $pdo, string $sqlFile): int {
     return $executed;
 }
 
-function run_anatomex_install(array $cfg, string $sqlPath, string $adminEmail, string $adminPass): array {
+function run_anatomex_install(array $cfg, string $sqlPath, string $adminName, string $adminEmail, string $adminPass): array {
+    if (admin_already_exists()) {
+        throw new RuntimeException('Setup is locked because an administrator account already exists.');
+    }
     if (!is_file($sqlPath)) {
         throw new RuntimeException('database.sql file is missing in project root.');
     }
+    if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('Provide a valid administrator email address.');
+    }
+    if (strlen($adminPass) < 10) {
+        throw new RuntimeException('Administrator password must be at least 10 characters.');
+    }
 
-    // Attempt CREATE DATABASE first (works on local XAMPP; gracefully ignored on restricted cPanel users where DB already exists)
     try {
         $serverPdo = get_pdo(false);
         $safeDb = str_replace('`', '``', (string) $cfg['dbname']);
         $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$safeDb}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     } catch (Throwable $e) {
-        // On cPanel shared hosting, user connects directly to pre-created database
+        // Shared hosting (cPanel) uses a pre-created database
     }
 
     $pdo = get_pdo(true);
+
+    // Re-check lock right after connecting
+    if (admin_already_exists()) {
+        throw new RuntimeException('Setup is locked because an administrator account already exists.');
+    }
+
     $statements = execute_sql_batch($pdo, $sqlPath);
 
-    // Ensure default administrator account exists using PHP password_hash()
     $hash = password_hash($adminPass, PASSWORD_DEFAULT);
-    $upsertAdmin = $pdo->prepare(
-        'INSERT INTO users (name, email, password_hash, role)
-         VALUES (:name, :email, :hash, :role)
-         ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = VALUES(role)'
+    $insertAdmin = $pdo->prepare(
+        'INSERT INTO users (name, email, password_hash, role) VALUES (:name, :email, :hash, :role)'
     );
-    $upsertAdmin->execute([
-        ':name'  => 'AnatomeX Administrator',
+    $insertAdmin->execute([
+        ':name'  => $adminName !== '' ? $adminName : 'Administrator',
         ':email' => strtolower($adminEmail),
         ':hash'  => $hash,
         ':role'  => 'admin',
     ]);
 
-    $counts = [];
-    foreach (['users', 'systems', 'structures', 'bookmarks', 'notes', 'quiz_attempts'] as $tbl) {
-        $counts[$tbl] = (int) $pdo->query("SELECT COUNT(*) FROM `{$tbl}`")->fetchColumn();
-    }
-
-    return ['statements' => $statements, 'counts' => $counts];
+    return ['statements' => $statements];
 }
 
-// CLI execution mode: php setup.php --cli
+// CLI execution mode: requires explicit --email and --password (or environment variables), never defaults
 if (PHP_SAPI === 'cli') {
+    if (admin_already_exists()) {
+        fwrite(STDERR, "SETUP_REFUSED: An administrator account already exists. Setup will not run again.\n");
+        exit(1);
+    }
+    $opts = getopt('', ['email:', 'password:', 'name::']);
+    $cliEmail = trim((string) ($opts['email'] ?? getenv('ANATOMEX_ADMIN_EMAIL') ?: ''));
+    $cliPass = (string) ($opts['password'] ?? getenv('ANATOMEX_ADMIN_PASSWORD') ?: '');
+    $cliName = trim((string) ($opts['name'] ?? getenv('ANATOMEX_ADMIN_NAME') ?: 'Administrator'));
+
+    if ($cliEmail === '' || $cliPass === '') {
+        fwrite(STDERR, "USAGE: php setup.php --email=you@example.com --password=<min-10-chars> [--name=Admin]\n");
+        fwrite(STDERR, "No default credentials exist; supply your own administrator email and strong password.\n");
+        exit(1);
+    }
+
     try {
-        $res = run_anatomex_install($cfg, $sqlPath, 'admin@anatomex.local', 'AnatomeX#2026');
-        echo "SETUP_CLI_OK: Executed {$res['statements']} SQL statements.\n";
-        foreach ($res['counts'] as $tbl => $cnt) {
-            echo "  - {$tbl}: {$cnt} rows\n";
-        }
+        $res = run_anatomex_install($cfg, $sqlPath, $cliName, $cliEmail, $cliPass);
+        echo "SETUP_CLI_OK: Initialized database ({$res['statements']} SQL statements) and created administrator account.\n";
         exit(0);
     } catch (Throwable $e) {
         fwrite(STDERR, "SETUP_CLI_ERROR: " . $e->getMessage() . "\n");
@@ -98,143 +127,154 @@ if (PHP_SAPI === 'cli') {
     }
 }
 
+$isLocked = admin_already_exists();
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    require_csrf();
-    $adminEmail = clean_text($_POST['admin_email'] ?? 'admin@anatomex.local', 190);
-    $adminPass = (string) ($_POST['admin_password'] ?? 'AnatomeX#2026');
-
-    if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL) || strlen($adminPass) < 8) {
-        $error = 'Provide a valid administrator email and a password of at least 8 characters.';
+    if ($isLocked) {
+        http_response_code(403);
+        $error = 'Setup is locked because an administrator account already exists.';
     } else {
-        try {
-            $res = run_anatomex_install($cfg, $sqlPath, $adminEmail, $adminPass);
-            $message = sprintf(
-                'Database initialized cleanly (%d statements executed, %d anatomical structures loaded). Admin account %s is ready.',
-                $res['statements'],
-                $res['counts']['structures'] ?? 0,
-                $adminEmail
-            );
-        } catch (Throwable $e) {
-            $error = 'Database setup error: ' . $e->getMessage();
-        }
-    }
-}
+        require_csrf();
+        $adminName = clean_text($_POST['admin_name'] ?? 'Administrator', 100);
+        $adminEmail = clean_text($_POST['admin_email'] ?? '', 190);
+        $adminPass = (string) ($_POST['admin_password'] ?? '');
+        $adminConfirm = (string) ($_POST['admin_password_confirm'] ?? '');
 
-$tableCounts = [];
-$dbConnected = false;
-try {
-    $pdo = get_pdo(true);
-    $dbConnected = true;
-    foreach (['users', 'systems', 'structures', 'bookmarks', 'notes', 'quiz_attempts'] as $tbl) {
-        try {
-            $tableCounts[$tbl] = (int) $pdo->query("SELECT COUNT(*) FROM `{$tbl}`")->fetchColumn();
-        } catch (Throwable $inner) {
-            $tableCounts[$tbl] = null;
+        if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Enter a valid administrator email address.';
+        } elseif (strlen($adminPass) < 10) {
+            $error = 'Choose a password with at least 10 characters.';
+        } elseif ($adminPass !== $adminConfirm) {
+            $error = 'Passwords do not match.';
+        } else {
+            try {
+                run_anatomex_install($cfg, $sqlPath, $adminName, $adminEmail, $adminPass);
+                $isLocked = true;
+                $message = 'Setup is complete. Your administrator account has been created and setup is now locked.';
+            } catch (Throwable $e) {
+                $error = 'Could not finish setup right now. Check your database configuration and try again.';
+            }
         }
     }
-} catch (Throwable $e) {
-    $dbConnected = false;
+} elseif ($isLocked) {
+    http_response_code(403);
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Database Setup — AnatomeX 3D Human Anatomy Atlas</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2328b5aa' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='12' cy='8' r='2.5'/%3E%3Cpath d='M12 10.5v7M8.5 13h7'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./assets/css/tokens.css">
-    <link rel="stylesheet" href="./assets/css/app.css">
+    <title>Setup — AnatomeX</title>
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261226r3">
+    <link rel="stylesheet" href="./assets/css/components.css?v=20261226r3">
     <style>
-        .setup-wrap {
-            max-width: 44rem;
-            margin: calc(var(--topbar-height) + var(--space-8)) auto var(--space-12);
-            padding: var(--space-0) var(--space-4);
+        .setup-header {
+            height: var(--topbar-h);
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-line);
+            padding: 0 var(--space-24);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-16);
+        }
+        .setup-brand {
+            font-family: var(--font-heading);
+            font-size: var(--type-22);
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        .setup-main {
+            max-width: 520px;
+            margin: var(--space-48) auto;
+            padding: 0 var(--space-16);
+        }
+        .setup-surface {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-line);
+            border-radius: var(--radius-panel);
+            box-shadow: var(--shadow-soft);
+            padding: var(--space-32);
             display: flex;
             flex-direction: column;
-            gap: var(--space-5);
+            gap: var(--space-24);
         }
-        .setup-card {
-            background-color: var(--color-bg-panel);
-            border: var(--border-width) solid var(--color-border-default);
-            border-radius: var(--radius-md);
-            padding: var(--space-5);
+        .setup-field {
             display: flex;
             flex-direction: column;
-            gap: var(--space-4);
+            gap: var(--space-8);
         }
-        .status-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--space-2);
+        .setup-input {
+            width: 100%;
+            min-height: var(--touch-min);
+            padding: 0 var(--space-12);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-control);
+            color: var(--text-primary);
+            font-size: var(--type-16);
         }
     </style>
 </head>
-<body class="page-scrollable">
-    <header class="topbar">
-        <div class="brand-group">
-            <a href="./" class="brand-link">
-                <span class="brand-mark">+</span>
-                <span>AnatomeX Setup</span>
-            </a>
-        </div>
-        <div></div>
-        <div class="topbar-actions">
-            <a href="./" class="btn btn-accent">Open 3D Atlas</a>
-            <a href="./admin.php" class="btn">Admin Panel</a>
-            <a href="./credits.html" class="btn">Credits</a>
-        </div>
+<body>
+    <header class="setup-header">
+        <a href="./" class="setup-brand">AnatomeX</a>
+        <a href="./" class="ui-btn ui-btn-quiet">Back to Atlas</a>
     </header>
 
-    <main class="setup-wrap">
-        <section class="setup-card">
-            <div>
-                <span class="badge <?= $dbConnected ? 'badge-verified' : 'badge-review' ?>">
-                    <?= $dbConnected ? 'MySQL Connected' : 'Awaiting Initialization' ?>
-                </span>
-                <h1 style="margin: var(--space-2) var(--space-0) var(--space-1); font-size: var(--text-xl);">AnatomeX Database Setup</h1>
-                <p class="info-text" style="color: var(--color-text-secondary); font-size: var(--text-xs);">
-                    Configured target: <strong style="font-family: var(--font-mono);"><?= htmlspecialchars($cfg['host'] . ':' . $cfg['port'] . '/' . $cfg['dbname'], ENT_QUOTES, 'UTF-8') ?></strong> (settings loaded from <span style="font-family: var(--font-mono);">config/database.php</span>).
-                </p>
-            </div>
-
+    <main class="setup-main">
+        <section class="setup-surface">
             <?php if ($message !== ''): ?>
-                <div class="state-banner" style="border-color: var(--color-status-ok); background-color: var(--color-status-ok-bg); color: var(--color-text-primary);">
-                    <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
+                <div class="ui-status-tag ui-status-success">Setup complete</div>
+                <h1 style="font-size: var(--type-28);">Installation finished</h1>
+                <p style="color: var(--text-secondary);"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+                <div>
+                    <a href="./" class="ui-btn ui-btn-primary">Open AnatomeX</a>
                 </div>
+            <?php elseif ($isLocked): ?>
+                <div class="ui-status-tag ui-status-warning">Setup locked</div>
+                <h1 style="font-size: var(--type-28);">Setup is already complete</h1>
+                <p style="color: var(--text-secondary);">
+                    An administrator account already exists, so this installer refuses to run again. You can safely delete <code>setup.php</code> from the server.
+                </p>
+                <div>
+                    <a href="./" class="ui-btn ui-btn-primary">Return to AnatomeX</a>
+                </div>
+            <?php else: ?>
+                <div>
+                    <h1 style="font-size: var(--type-28);">First-time setup</h1>
+                    <p style="color: var(--text-secondary); margin-top: var(--space-8);">
+                        Create your administrator account to initialize the database. Once created, setup locks automatically.
+                    </p>
+                </div>
+
+                <?php if ($error !== ''): ?>
+                    <div class="ui-status-tag ui-status-error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+                <?php endif; ?>
+
+                <form method="post" action="./setup.php" style="display: flex; flex-direction: column; gap: var(--space-16);">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                    <div class="setup-field">
+                        <label for="admin_name"><strong>Administrator name</strong></label>
+                        <input id="admin_name" name="admin_name" class="setup-input" type="text" required maxlength="100" autocomplete="name" placeholder="Your name">
+                    </div>
+                    <div class="setup-field">
+                        <label for="admin_email"><strong>Administrator email</strong></label>
+                        <input id="admin_email" name="admin_email" class="setup-input" type="email" required maxlength="190" autocomplete="email" placeholder="you@example.com">
+                    </div>
+                    <div class="setup-field">
+                        <label for="admin_password"><strong>Choose a strong password</strong></label>
+                        <input id="admin_password" name="admin_password" class="setup-input" type="password" required minlength="10" autocomplete="new-password" placeholder="At least 10 characters">
+                    </div>
+                    <div class="setup-field">
+                        <label for="admin_password_confirm"><strong>Confirm password</strong></label>
+                        <input id="admin_password_confirm" name="admin_password_confirm" class="setup-input" type="password" required minlength="10" autocomplete="new-password" placeholder="Re-enter password">
+                    </div>
+                    <button type="submit" class="ui-btn ui-btn-primary">Initialize AnatomeX</button>
+                </form>
             <?php endif; ?>
-
-            <?php if ($error !== ''): ?>
-                <div class="state-banner is-error">
-                    <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
-                </div>
-            <?php endif; ?>
-
-            <div class="status-grid">
-                <?php foreach (['users', 'systems', 'structures', 'bookmarks', 'notes', 'quiz_attempts'] as $tbl): ?>
-                    <div class="control-card">
-                        <span class="info-label"><?= htmlspecialchars($tbl, ENT_QUOTES, 'UTF-8') ?></span>
-                        <strong class="mono-value" style="font-size: var(--text-base);">
-                            <?= isset($tableCounts[$tbl]) && $tableCounts[$tbl] !== null ? $tableCounts[$tbl] . ' rows' : 'Not created' ?>
-                        </strong>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-
-            <form method="post" action="./setup.php" style="display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-3); border-top: var(--border-width) solid var(--color-border-subtle);">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
-                    <div class="form-field">
-                        <label for="admin_email" class="form-label">Administrator Email</label>
-                        <input id="admin_email" name="admin_email" class="form-input" type="email" required value="admin@anatomex.local">
-                    </div>
-                    <div class="form-field">
-                        <label for="admin_password" class="form-label">Administrator Password</label>
-                        <input id="admin_password" name="admin_password" class="form-input" type="text" required minlength="8" value="AnatomeX#2026">
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-accent">Initialize / Update Database Schema &amp; Seed Catalog</button>
-            </form>
         </section>
     </main>
 </body>

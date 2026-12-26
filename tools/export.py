@@ -147,17 +147,23 @@ def clean_structure_names(raw_name):
     return mesh_key, display_name, base_clean
 
 
-def classify_region(center_z_up):
+def classify_region(center_z_up, name=""):
     """
-    Classify anatomical region from Z-Anatomy Blender coordinates (meters, Z-up).
+    Classify anatomical region from Z-Anatomy Blender coordinates (meters, Z-up) + limb keywords
+    so resting fingertips at z ~ 0.77m are never misclassified as Lower Limb.
     """
+    nl = (name or "").lower()
+    if any(k in nl for k in ("hand", "finger", "thumb", "metacarpal", "carpal", "wrist", "forearm", "ulna", "radius", "humerus", "elbow", "brachial", "clavicle", "scapula", "shoulder")):
+        return "Upper Limb"
+    if any(k in nl for k in ("foot", "toe", "metatarsal", "tarsal", "ankle", "femur", "patella", "tibia", "fibula", "knee", "hip bone", "thigh", "calcaneus", "talus")):
+        return "Lower Limb"
     x, y, z = center_z_up
     abs_x = abs(x)
     if z >= 1.44:
         return "Head and Neck"
-    if abs_x >= 0.21 and z >= 0.72:
+    if abs_x >= 0.21 and z >= 0.70:
         return "Upper Limb"
-    if z < 0.80:
+    if z < 0.78:
         return "Lower Limb"
     if z >= 1.12:
         if y > 0.05:
@@ -191,7 +197,8 @@ def load_ta2_lookup(ta2_path):
 def summarize_medical_text(raw_text):
     """
     Extract concise, simple-English 2-sentence summary and source URL from Z-Anatomy / Wikipedia text block.
-    Never invents facts (Rule 36).
+    Strips raw Wikipedia markup, empty/IPA parentheses, and category prefixes like (BONE).
+    Never invents facts (Section A Rule 4 & Section B Rule 6).
     """
     if not raw_text:
         return "", ""
@@ -199,16 +206,21 @@ def summarize_medical_text(raw_text):
     url_match = re.search(r"(https?://[^\s)\]]+)", raw_text)
     source_url = url_match.group(1).strip(".,;") if url_match else ""
 
-    # Remove URLs, headings, pronunciation parentheticals, and citation brackets
     cleaned = re.sub(r"https?://\S+", "", raw_text)
     cleaned = re.sub(r"\[[^\]]*\]", "", cleaned)
     cleaned = re.sub(r"==+[^=]+==+", " ", cleaned)
+    # Remove Z-Anatomy category prefixes such as (BONE), (MUSCLE), (ARTERY), (VEIN), (NERVE)
+    cleaned = re.sub(r"^\s*\([A-Z\s/-]{2,24}\)\s*", "", cleaned)
+    # Remove broken or pronunciation/plural parenthetical fragments like (, pl. femurs or femora ) or (/.../)
+    cleaned = re.sub(r"\(\s*[,;:/][^)]*\)", "", cleaned)
+    cleaned = re.sub(r"\(\s*(?:pl\.|plural|Latin|Greek|from Latin|from Greek|also known)[^)]*\)", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\(\s*\)", "", cleaned)
+    cleaned = re.sub(r"\s+([,.;:!?])", r"\1", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
 
     if len(cleaned) < 25:
         return "", source_url
 
-    # Split into sentences and keep first 2 substantive sentences (up to ~340 chars)
     sentences = re.split(r"(?<=[.!?])\s+", cleaned)
     picked = []
     total_len = 0
@@ -397,7 +409,7 @@ def export_system_quality(blend_path, ta2_path, out_dir, meta_path, system_key, 
                 "display_name": display_name,
                 "base_name": base_clean,
                 "system_slug": system_key,
-                "region": classify_region((cx, cy, cz)),
+                "region": classify_region((cx, cy, cz), display_name),
                 "center": [round(cx, 4), round(cy, 4), round(cz, 4)],
             })
 
@@ -459,21 +471,21 @@ def enrich_and_save_metadata(blend_path, ta2_path, meta_path, system_key, record
     for t in bpy.data.texts:
         loaded_texts[t.name.lower().strip().rstrip("'")] = t.as_string()
 
-    # Compute spatial neighbors within same system/region for accurate related_parts
+    # Compute spatial neighbors prioritizing same anatomical region & side so thigh bones don't match resting fingers
     for i, rec in enumerate(records):
         c1 = rec["center"]
+        reg1 = rec.get("region", "")
         dists = []
         for j, other in enumerate(records):
-            if i == j:
-                continue
-            if other["base_name"] == rec["base_name"]:
+            if i == j or other["base_name"] == rec["base_name"]:
                 continue
             c2 = other["center"]
             d2 = (c1[0] - c2[0]) ** 2 + (c1[1] - c2[1]) ** 2 + (c1[2] - c2[2]) ** 2
-            dists.append((d2, other["display_name"]))
-        dists.sort(key=lambda x: x[0])
+            region_penalty = 0 if other.get("region", "") == reg1 else 1
+            dists.append((region_penalty, d2, other["display_name"]))
+        dists.sort(key=lambda x: (x[0], x[1]))
         seen_rel = []
-        for _, dname in dists:
+        for _, _, dname in dists:
             if dname not in seen_rel:
                 seen_rel.append(dname)
             if len(seen_rel) >= 4:
@@ -488,20 +500,20 @@ def enrich_and_save_metadata(blend_path, ta2_path, meta_path, system_key, record
         raw_txt = loaded_texts.get(bkey) or loaded_texts.get(bkey.rstrip("s")) or ""
         summary, source_url = summarize_medical_text(raw_txt)
 
-        rec["location_text"] = f"Located in the {rec['region'].lower()} region within the {SYSTEM_SPECS[system_key]['name'].lower()}."
+        rec["location_text"] = f"Found in the {rec['region'].lower()} area as part of the {SYSTEM_SPECS[system_key]['name'].lower()}."
+        # Section B Rule 6: NEVER auto-mark entries as verified; every generated entry stays needs_review until checked by an editor.
+        rec["review_status"] = "needs_review"
         if summary:
             rec["function_text"] = summary
             rec["source_name"] = "Z-Anatomy / Wikipedia (CC BY-SA) & Terminologia Anatomica (TA2)"
             rec["source_url"] = source_url
-            rec["review_status"] = "verified"
         else:
             rec["function_text"] = (
-                f"Anatomical component of the {SYSTEM_SPECS[system_key]['name'].lower()} "
-                f"({rec['region']}). Detailed clinical summary pending editorial check."
+                f"Part of the {SYSTEM_SPECS[system_key]['name'].lower()} in the {rec['region'].lower()} area. "
+                "More details are waiting for review."
             )
             rec["source_name"] = "Terminologia Anatomica (TA2) / BodyParts3D-Z-Anatomy"
             rec["source_url"] = ""
-            rec["review_status"] = "needs_review"
 
     existing = {}
     if os.path.isfile(meta_path):

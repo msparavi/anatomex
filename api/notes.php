@@ -10,7 +10,11 @@ require_once __DIR__ . '/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $user = require_auth();
-$pdo = get_pdo();
+try {
+    $pdo = get_pdo();
+} catch (Throwable $e) {
+    json_response(['ok' => false, 'error' => 'Some details are not available right now.'], 503);
+}
 
 if ($method === 'GET') {
     $meshKey = clean_text($_GET['mesh_key'] ?? '', 190);

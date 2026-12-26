@@ -1,14 +1,13 @@
 /**
  * AnatomeX Museum 3D WebGL Exhibit Viewer
- * Section B (Rules 4-12) & Section C (Rule 14):
- * - Overlay panel friendly: never resizes canvas on panel open/close.
- * - Pre-cached & pre-compiled opaque highlight/dimmed materials: O(1) pointer swaps (< 0.3 ms),
- *   zero WebGL shader compiles on click, zero 1,600-mesh transparent depth-sort stall.
- * - Unified 700 ms frame-rate-independent cubic-bezier(0.22, 1, 0.36, 1) camera + view-offset motion
- *   so clicked parts center cleanly away from the overlay panel.
- * - Pauses label layout during camera flight (Rule 12) and handles rapid clicks, mid-slide closes,
- *   and mid-flight user drag without jumping or freezing (Rule 10).
- * - Soft 340 ms cross-fade from light (low) preview GLB to detailed (medium) GLB (Rule 14).
+ * Section E (Rules 20-27) & Section F (Rules 28-30) & Section G (Rule 32):
+ * - Exact 3D bounding-box FOV framing fitting the WHOLE tapped part inside the free area
+ *   not covered by any side panel, toolbar, top bar, or phone sheet (Rule 20).
+ * - Saves pre-tap camera view and smoothly flies back on Close (Rule 21).
+ * - Never resizes canvas; zero heavy work during 700 ms cubic-bezier camera flight (Rule 22).
+ * - Pre-cached opaque highlight & dark-stage-blended dimmed materials (O(1) pointer swaps, zero shader stalls).
+ * - Respects prefers-reduced-motion and syncs 3D stage/gizmo colors live from tokens.css (Rule 11 & 27).
+ * - Soft 360 ms cross-fade from light (low) preview GLB to detailed (medium) GLB (Rule 32).
  */
 
 import * as THREE from 'three';
@@ -16,14 +15,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { AnatomyMaterialLibrary } from './materials.js?v=20261226r1';
-import { IS_LOCAL_HOST, isSlowMode, isFailMode, maybeSlowDelay } from './api.js?v=20261226r1';
+import { AnatomyMaterialLibrary } from './materials.js?v=20261226r19';
+import { IS_LOCAL_HOST, isSlowMode, isFailMode, maybeSlowDelay } from './api.js?v=20261226r11';
 
-const ASSET_BUILD = '20261226r1';
+const ASSET_BUILD = '20261226r11';
 
-/**
- * Exact frame-rate-independent cubic-bezier(x1, y1, x2, y2) evaluator (Newton-Raphson).
- */
 function evalCubicBezier(x1, y1, x2, y2, t) {
     if (t <= 0) return 0;
     if (t >= 1) return 1;
@@ -128,11 +124,18 @@ export class AnatomyViewer {
         this.systemStates = new Map();
         this.meshRegistry = new Map();
         this.pickableMeshes = [];
+        this.pickableSolidEntries = [];
+        this.pickableXRayEntries = [];
+        this._hoverLastAt = 0;
+        this._hoverPendingEvent = null;
+        this._hoverRafId = 0;
 
         this.selectedMeshKey = null;
         this.hoveredMeshKey = null;
         this.isolatedLayer = null;
         this._preIsolateVisibility = null;
+        this._preTapView = null;
+        this.isUserInteracting = false;
 
         this.quizActive = false;
         this.explodeAmount = 0;
@@ -149,8 +152,8 @@ export class AnatomyViewer {
         );
         this.boundsInitialized = false;
 
-        // Free-space viewport insets (interpolated frame-rate-independently, never resizing canvas)
-        this.insets = { top: 64, bottom: 76, left: 0, right: 0 };
+        // Free-space stage insets (strictly inside #viewer-stage coordinates!)
+        this.insets = { top: 16, bottom: 92, left: 16, right: 16 };
         this._currentOffset = { x: 0, y: 0 };
         this._targetOffset = { x: 0, y: 0 };
         this._offsetTween = null;
@@ -171,7 +174,7 @@ export class AnatomyViewer {
     }
 
     _initEngine() {
-        const stageHex = readCssHexColor('--stage-bg', 0x0D1419);
+        const stageHex = readCssHexColor('--stage-bg', 0x0E1514);
         this.renderer = new THREE.WebGLRenderer({
             canvas: this.canvas,
             antialias: true,
@@ -213,8 +216,8 @@ export class AnatomyViewer {
         this.controls.zoomSpeed = 1.12;
         this.controls.panSpeed = 0.85;
 
-        const hemi = new THREE.HemisphereLight(0xe6eff5, 0x111920, 0.62);
-        this.scene.add(hemi);
+        this.hemiLight = new THREE.HemisphereLight(0xe6eff5, 0x111920, 0.62);
+        this.scene.add(this.hemiLight);
 
         this.keyLight = new THREE.DirectionalLight(0xfff8f0, 2.15);
         this.keyLight.position.set(2.2, 3.1, 2.7);
@@ -233,7 +236,64 @@ export class AnatomyViewer {
 
         this._createContactShadow();
         this._createScalpelGizmo();
+        this.syncStageColorsFromTheme();
         this.resize();
+    }
+
+    _buildStudioBackdropTexture(centerHex, edgeHex) {
+        const size = 512;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const cCenter = new THREE.Color(centerHex);
+        const cEdge = new THREE.Color(edgeHex);
+        const grad = ctx.createRadialGradient(size * 0.5, size * 0.44, size * 0.06, size * 0.5, size * 0.5, size * 0.72);
+        grad.addColorStop(0, `#${cCenter.getHexString()}`);
+        grad.addColorStop(1, `#${cEdge.getHexString()}`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+    }
+
+    /**
+     * Sync 3D stage background (real daylight studio cyclorama texture from tokens.css),
+     * lighting balance, contact shadow, and accent gizmo live.
+     */
+    syncStageColorsFromTheme() {
+        const stageHex = readCssHexColor('--stage-bg', 0xE6EEF5);
+        const stageCenterHex = readCssHexColor('--stage-bg-center', 0xFAFBFD);
+        const accentHex = readCssHexColor('--accent-solid', 0x0F766E);
+        const stageColor = new THREE.Color(stageHex);
+        const lum = 0.2126 * stageColor.r + 0.7152 * stageColor.g + 0.0722 * stageColor.b;
+        const isBrightStage = lum > 0.35;
+        const isUltraBrightStage = lum > 0.72;
+
+        this.renderer.setClearColor(stageHex, 1);
+        if (this._stageBackdropTex) {
+            this._stageBackdropTex.dispose();
+            this._stageBackdropTex = null;
+        }
+        this._stageBackdropTex = this._buildStudioBackdropTexture(stageCenterHex, stageHex);
+        this.scene.background = this._stageBackdropTex;
+        this.renderer.toneMappingExposure = isUltraBrightStage ? 0.86 : (isBrightStage ? 0.94 : 1.08);
+        if (this.hemiLight) {
+            this.hemiLight.groundColor.setHex(isUltraBrightStage ? 0x6d7785 : (isBrightStage ? 0x8e8c84 : 0x111920));
+            this.hemiLight.intensity = isUltraBrightStage ? 0.46 : (isBrightStage ? 0.56 : 0.62);
+        }
+        if (this.contactShadowMesh?.material) {
+            this.contactShadowMesh.material.opacity = isUltraBrightStage ? 0.20 : (isBrightStage ? 0.24 : 0.90);
+        }
+        this.materialLib?.invalidateThemeCaches?.();
+        if (this.scalpelGizmo) {
+            this.scalpelGizmo.children.forEach((child) => {
+                if (child.material && child.material.color) {
+                    child.material.color.setHex(accentHex);
+                }
+            });
+        }
     }
 
     _createContactShadow() {
@@ -264,7 +324,7 @@ export class AnatomyViewer {
     }
 
     _createScalpelGizmo() {
-        const accentHex = readCssHexColor('--accent-solid', 0x13678A);
+        const accentHex = readCssHexColor('--accent-solid', 0x0F5C5C);
         const ringGeo = new THREE.RingGeometry(0.52, 0.534, 64);
         const ringMat = new THREE.MeshBasicMaterial({
             color: accentHex,
@@ -297,22 +357,21 @@ export class AnatomyViewer {
         this.gltfLoader.setDRACOLoader(this.dracoLoader);
     }
 
-    _setFlyingClass(isFlying) {
-        if (this.stageEl) {
-            this.stageEl.classList.toggle('is-camera-flying', Boolean(isFlying));
-        }
-    }
-
     _initEvents() {
         window.addEventListener('resize', () => this.resize());
 
-        // Rule 10: User drag, pinch, or wheel interrupts camera position/target flight cleanly with zero jump
+        this.controls.addEventListener('start', () => {
+            this.isUserInteracting = true;
+        });
+        this.controls.addEventListener('end', () => {
+            this.isUserInteracting = false;
+        });
+
+        // Rule 23: Dragging, pinching, or scrolling interrupts camera flight immediately without any jump
         const cancelFlight = () => {
             if (this._cameraFlight) {
                 const f = this._cameraFlight;
                 this._cameraFlight = null;
-                this._setFlyingClass(false);
-                // Keep any unfinished view-offset shift completing smoothly so the image never jumps!
                 if (
                     Math.abs(this._targetOffset.x - this._currentOffset.x) > 0.5 ||
                     Math.abs(this._targetOffset.y - this._currentOffset.y) > 0.5
@@ -333,8 +392,19 @@ export class AnatomyViewer {
         });
 
         this.canvas.addEventListener('pointermove', (e) => {
-            if (e.buttons !== 0 || this._cameraFlight) return;
-            this._handleHover(e);
+            if (e.buttons !== 0 || this._cameraFlight || this.isUserInteracting) return;
+            this._hoverPendingEvent = e;
+            if (!this._hoverRafId) {
+                this._hoverRafId = requestAnimationFrame(() => {
+                    this._hoverRafId = 0;
+                    const ev = this._hoverPendingEvent;
+                    if (!ev || this._cameraFlight || this.isUserInteracting) return;
+                    const now = performance.now();
+                    if (now - this._hoverLastAt < 52) return;
+                    this._hoverLastAt = now;
+                    this._handleHover(ev);
+                });
+            }
         });
 
         this.canvas.addEventListener('pointerleave', () => {
@@ -374,22 +444,25 @@ export class AnatomyViewer {
     }
 
     /**
-     * Section B Rules 5 & 7: Shift view projection via camera.setViewOffset
-     * without EVER resizing #atlas-canvas or altering DOM layout.
+     * Rules 20, 22 & 25: Store exact stage-coordinate free-area insets and shift projection
+     * via camera.setViewOffset without EVER resizing #atlas-canvas.
      */
-    setFreeSpaceInsets({ top = 64, bottom = 76, left = 0, right = 0 } = {}, { durationMs = 260, syncWithCameraFlight = false } = {}) {
+    setFreeSpaceInsets({ top = 16, bottom = 92, left = 16, right = 16 } = {}, { durationMs = 260, syncWithCameraFlight = false, deferTween = false } = {}) {
         const prevBottom = this.insets.bottom;
         this.insets = { top, bottom, left, right };
-        const parent = this.canvas.parentElement;
-        const h = parent ? Math.max(1, parent.clientHeight) : window.innerHeight;
 
+        // Exact pixel center of free rect [left .. stageW-right] x [top .. stageH-bottom]
         const nextX = (right - left) * 0.5;
-        const nextY = Math.max(0, bottom - top) * 0.48;
+        const nextY = (bottom - top) * 0.5;
         this._targetOffset.x = nextX;
         this._targetOffset.y = nextY;
 
+        if (deferTween) {
+            // Caller is about to start flyToEntry / flyToPosition on this exact frame!
+            return;
+        }
+
         if (syncWithCameraFlight && this._cameraFlight) {
-            // Unify offset shift directly into the active 700 ms camera flight (Rule 7)
             this._cameraFlight.startOffsetX = this._currentOffset.x;
             this._cameraFlight.startOffsetY = this._currentOffset.y;
             this._cameraFlight.endOffsetX = nextX;
@@ -406,11 +479,12 @@ export class AnatomyViewer {
 
         this._startOffsetTween(nextX, nextY, durationMs);
 
-        // When a phone bottom sheet opens/closes with no selected part, pull camera back gently so model stays above sheet
-        if (this._defaultView && !this.selectedMeshKey && Math.abs(bottom - prevBottom) > 40) {
-            const fullFreeH = Math.max(200, h - top - 72);
-            const currFreeH = Math.max(150, h - top - bottom);
-            const scaleDist = Math.min(2.35, Math.max(1.0, (fullFreeH / currFreeH) * 1.04));
+        // When a phone bottom sheet resizes with no selected part, pull camera cleanly so model fits above sheet
+        if (this._defaultView && !this.selectedMeshKey && Math.abs(bottom - prevBottom) > 36) {
+            const stageH = this._stageH || Math.max(200, window.innerHeight - 128);
+            const fullFreeH = Math.max(160, stageH - 32);
+            const currFreeH = Math.max(140, stageH - top - bottom);
+            const scaleDist = Math.min(2.35, Math.max(1.0, (fullFreeH / currFreeH) * 1.03));
             const baseVec = new THREE.Vector3().subVectors(this._defaultView.position, this._defaultView.target);
             const scaledPos = this._defaultView.target.clone().addScaledVector(baseVec, scaleDist);
             this.flyToPosition(scaledPos, this._defaultView.target, 320);
@@ -449,14 +523,11 @@ export class AnatomyViewer {
         this._crossFades = [];
     }
 
-    /**
-     * Unload existing model and mount a model configuration from models.json (Rule 21).
-     */
     async openModel(modelConfig) {
         const epoch = ++this._loadEpoch;
         this._clearCrossFades();
         this._cameraFlight = null;
-        this._setFlyingClass(false);
+        this._preTapView = null;
 
         this.currentModelConfig = modelConfig;
         this.currentModelId = modelConfig.id;
@@ -544,7 +615,6 @@ export class AnatomyViewer {
 
         if (state.loadedQuality === requestedQuality) return;
 
-        // Section C Rule 14: Load light (low) model first, then stream detailed (medium) and cross-fade softly
         if (progressive && !state.loadedQuality && requestedQuality !== 'low') {
             await this._fetchAndMountGLB(systemSlug, 'low', {
                 isPreview: true,
@@ -675,8 +745,6 @@ export class AnatomyViewer {
             if (preserveGlbMaterials && mesh.material) {
                 baseMat = mesh.material.clone();
                 baseMat.clippingPlanes = this.activeClippingPlanes;
-                // Keep outer envelopes & fluid beds softly semi-transparent with depthWrite=false (zero WebGL self-sorting artifacts),
-                // while complex multi-fold internal structures (>= 0.83 alpha, e.g. Cristae / Inner_membrane / Lamellae) use clean hardware Z-buffering!
                 if (baseMat.transparent && (baseMat.opacity ?? 1.0) < 0.83) {
                     baseMat.transparent = true;
                     baseMat.depthWrite = false;
@@ -692,7 +760,6 @@ export class AnatomyViewer {
                 baseMat = this.materials.getBaseMaterial(tissueType);
             }
 
-            // Pre-create shared highlight and dimmed materials once at load time so zero materials ever clone on click!
             const selectedMat = this.materials.getSharedHighlightMaterial(baseMat, 'selected');
             const hoverMat = this.materials.getSharedHighlightMaterial(baseMat, 'hover');
             const dimmedMat = this.materials.getSharedDimmedMaterial(baseMat);
@@ -711,6 +778,8 @@ export class AnatomyViewer {
             worldBox.getBoundingSphere(worldSphere);
             const restCenter = worldSphere.center.clone();
             const restPosition = mesh.position.clone();
+            const restWorldBox = worldBox.clone();
+            const defaultLocalAnchor = this._computeRepresentativeLocalAnchor(mesh, meshKey, worldBox);
 
             const entry = {
                 meshKey,
@@ -723,12 +792,33 @@ export class AnatomyViewer {
                 displayName: this._lookupDisplayName ? this._lookupDisplayName(meshKey, rawName) : formatReadableMeshName(rawName),
                 restPosition,
                 restCenter,
+                restWorldBox,
+                defaultLocalAnchor,
+                clickedLocalAnchor: null,
                 worldRadius: Math.max(0.003, worldSphere.radius),
+                restWorldSphere: worldSphere.clone(),
+                _tmpSphere: worldSphere.clone(),
                 systemVisible: isVis,
                 isXRay,
                 getWorldCenter: () => {
                     if (this.explodeAmount === 0) return restCenter;
                     return restCenter.clone().add(mesh.position).sub(restPosition);
+                },
+                getWorldSphere: () => {
+                    if (this.explodeAmount === 0) return entry.restWorldSphere;
+                    entry._tmpSphere.center.copy(restCenter).add(mesh.position).sub(restPosition);
+                    entry._tmpSphere.radius = entry.restWorldSphere.radius;
+                    return entry._tmpSphere;
+                },
+                getSurfaceAnchor: () => {
+                    mesh.updateMatrixWorld(true);
+                    const localPt = entry.clickedLocalAnchor || entry.defaultLocalAnchor;
+                    return localPt.clone().applyMatrix4(mesh.matrixWorld);
+                },
+                getWorldBox: () => {
+                    if (this.explodeAmount === 0) return restWorldBox;
+                    const delta = mesh.position.clone().sub(restPosition);
+                    return restWorldBox.clone().translate(delta);
                 }
             };
 
@@ -787,7 +877,6 @@ export class AnatomyViewer {
             this.setExplode(this.explodeAmount, this.explodeRegion);
         }
 
-        // Pre-compile WebGL shaders once on mount so clicks never stall on shader compilation
         try {
             this.renderer.compile(this.scene, this.camera);
         } catch (_) {}
@@ -808,7 +897,16 @@ export class AnatomyViewer {
 
         const maxDim = Math.max(size.x, size.y, size.z, 0.5);
         const fovRad = THREE.MathUtils.degToRad(this.camera.fov);
-        const dist = (maxDim * 0.65) / Math.tan(fovRad * 0.5);
+        const stageW = this._stageW || Math.max(1, window.innerWidth);
+        const stageH = this._stageH || Math.max(1, window.innerHeight - 64);
+        const freeW = Math.max(180, stageW - this.insets.left - this.insets.right);
+        const freeH = Math.max(180, stageH - this.insets.top - this.insets.bottom);
+        const fracW = freeW / stageW;
+        const fracH = freeH / stageH;
+
+        const distV = (size.y * 0.5) / (Math.tan(fovRad * 0.5) * fracH * 0.80) + size.z * 0.5;
+        const distH = (size.x * 0.5) / (Math.tan(fovRad * 0.5) * this.camera.aspect * fracW * 0.78) + size.z * 0.5;
+        const dist = Math.max(distV, distH, maxDim * 1.15);
 
         this.controls.minDistance = Math.max(0.01, maxDim * 0.01);
         this.controls.maxDistance = Math.max(8.0, dist * 3.0);
@@ -817,19 +915,76 @@ export class AnatomyViewer {
             const [ax, ay, az] = this.currentModelConfig.cameraAngle;
             const dir = new THREE.Vector3(ax, ay, az).normalize();
             this.controls.target.copy(center);
-            this.camera.position.copy(center).addScaledVector(dir, dist * 1.05);
+            this.camera.position.copy(center).addScaledVector(dir, dist * 1.02);
         } else {
-            this.controls.target.set(center.x, center.y - size.y * 0.03, center.z);
-            this.camera.position.set(center.x, center.y + size.y * 0.02, center.z + dist * 1.06);
+            this.controls.target.set(center.x, center.y, center.z);
+            this.camera.position.set(center.x, center.y + size.y * 0.02, center.z + dist * 1.02);
         }
         this.controls.update();
         this._defaultView = {
             position: this.camera.position.clone(),
             target: this.controls.target.clone()
         };
+        this._defaultZoomDist = this.camera.position.distanceTo(this.controls.target);
+        this._lastZoomNotified = -1;
+        this._lastZoomPct = -1;
+        this._emitZoomState(true);
+    }
+
+    _getZoomDistanceBounds() {
+        const def = Math.max(0.25, this._defaultZoomDist || 2.5);
+        const maxDist = Math.min(this.controls.maxDistance || def * 3.0, def * 2.2);
+        const minDist = Math.max(this.controls.minDistance * 1.5, def * 0.14);
+        return { def, minDist, maxDist: Math.max(maxDist, minDist * 2) };
+    }
+
+    getZoomState() {
+        const { def, minDist, maxDist } = this._getZoomDistanceBounds();
+        const curDist = Math.max(minDist * 0.5, this.camera.position.distanceTo(this.controls.target));
+        const norm = THREE.MathUtils.clamp(
+            Math.log(maxDist / curDist) / Math.log(maxDist / minDist),
+            0,
+            1
+        );
+        const percent = Math.max(30, Math.min(800, Math.round((def / curDist) * 100)));
+        return { norm, percent };
+    }
+
+    setZoomNormalized(norm, { animate = false } = {}) {
+        const { minDist, maxDist } = this._getZoomDistanceBounds();
+        const t = THREE.MathUtils.clamp(norm, 0, 1);
+        const targetDist = maxDist * Math.pow(minDist / maxDist, t);
+        const dir = new THREE.Vector3().subVectors(this.camera.position, this.controls.target);
+        if (dir.lengthSq() < 1e-6) dir.set(0, 0.15, 1);
+        dir.normalize();
+        const destPos = this.controls.target.clone().addScaledVector(dir, targetDist);
+        if (animate && !this.reducedMotion) {
+            this.flyToPosition(destPos, this.controls.target.clone(), 220);
+        } else {
+            this._cameraFlight = null;
+            this.camera.position.copy(destPos);
+            this.controls.update();
+            this._emitZoomState(true);
+        }
+    }
+
+    zoomStep(deltaNorm) {
+        const { norm } = this.getZoomState();
+        this.setZoomNormalized(norm + deltaNorm, { animate: true });
+    }
+
+    _emitZoomState(force = false) {
+        if (!this.onZoomChange) return;
+        const { norm, percent } = this.getZoomState();
+        if (force || Math.abs(norm - (this._lastZoomNotified ?? -1)) > 0.003 || percent !== this._lastZoomPct) {
+            this._lastZoomNotified = norm;
+            this._lastZoomPct = percent;
+            this.onZoomChange(norm, percent);
+        }
     }
 
     resetView() {
+        this._preTapView = null;
         if (!this._defaultView) return;
         this.flyToPosition(this._defaultView.position, this._defaultView.target, 700);
     }
@@ -838,11 +993,12 @@ export class AnatomyViewer {
         if (entry.meshKey === this.selectedMeshKey) {
             return entry.selectedMaterial;
         }
-        if (entry.meshKey === this.hoveredMeshKey) {
-            return entry.hoverMaterial;
-        }
+        // Keep see-through / X-ray layers translucent on hover (never pop opaque skeleton bones on pointer move!)
         if (entry.isXRay) {
             return this.materials.getXRayMaterial(entry.systemSlug);
+        }
+        if (entry.meshKey === this.hoveredMeshKey) {
+            return entry.hoverMaterial;
         }
         if (this.selectedMeshKey) {
             return entry.dimmedMaterial;
@@ -855,9 +1011,6 @@ export class AnatomyViewer {
         entry.mesh.material = this._resolveEntryMaterial(entry);
     }
 
-    /**
-     * Pre-cached pointer swap across meshes (< 0.25 ms, zero material.clone(), zero transparent sort).
-     */
     _refreshAllMeshMaterials() {
         for (const entry of this.meshRegistry.values()) {
             let isVis = true;
@@ -882,9 +1035,16 @@ export class AnatomyViewer {
 
     _rebuildPickableList() {
         this.pickableMeshes = [];
+        this.pickableSolidEntries = [];
+        this.pickableXRayEntries = [];
         for (const entry of this.meshRegistry.values()) {
             if (entry.systemVisible && entry.mesh.visible) {
                 this.pickableMeshes.push(entry.mesh);
+                if (entry.isXRay) {
+                    this.pickableXRayEntries.push(entry);
+                } else {
+                    this.pickableSolidEntries.push(entry);
+                }
             }
         }
     }
@@ -995,9 +1155,6 @@ export class AnatomyViewer {
         return st.xray;
     }
 
-    /**
-     * Rule 27: Body depth slider with four clear stops: 0=Skin, 1=Muscles, 2=Organs, 3=Bones
-     */
     async setDepthStop(stopIndex) {
         if (this.meshLayerStates) return;
         this.depthStopIndex = Math.max(0, Math.min(3, Number(stopIndex)));
@@ -1131,32 +1288,130 @@ export class AnatomyViewer {
         }
     }
 
-    _raycastVisible(clientX, clientY) {
-        const w = this._stageW || this.canvas.clientWidth || 1;
-        const h = this._stageH || this.canvas.clientHeight || 1;
-        const topOffset = 64;
-        this._pointer.x = (clientX / w) * 2 - 1;
-        this._pointer.y = -((clientY - topOffset) / h) * 2 + 1;
+    /**
+     * Compute a genuine 3D vertex directly ON the mesh surface (in mesh-local coordinates)
+     * so arrows/dots NEVER float in empty air at a hollow bowl's or multi-cluster's bbox center!
+     */
+    _computeRepresentativeLocalAnchor(mesh, meshKey, worldBox) {
+        const posAttr = mesh.geometry?.attributes?.position;
+        const center = new THREE.Vector3();
+        const size = new THREE.Vector3();
+        worldBox.getCenter(center);
+        worldBox.getSize(size);
+        if (!posAttr || posAttr.count === 0) {
+            return mesh.worldToLocal(center.clone());
+        }
 
-        this._raycaster.setFromCamera(this._pointer, this.camera);
-        const hits = this._raycaster.intersectObjects(this.pickableMeshes, false);
-        if (hits.length === 0) return null;
+        const key = String(meshKey || '');
+        const step = Math.max(1, Math.floor(posAttr.count / 700));
+        const tmp = new THREE.Vector3();
+        const bestLocal = new THREE.Vector3();
+        let bestScore = -Infinity;
 
-        let fallbackXRay = null;
-        for (const hit of hits) {
+        // Target distinct spatial zones for hollow shells and multi-instance organelle parts
+        // (Remember glTF export uses Y-up: Blender X->X, Blender Z->Y (up), Blender -Y->+Z (front))
+        const targetOffset = {
+            Outer_membrane:      new THREE.Vector3( 0.48,  0.12,  0.34), // Front-right outer cutaway lip
+            Inner_membrane:      new THREE.Vector3(-0.46,  0.10,  0.30), // Front-left inner cutaway lip
+            Intermembrane_space: new THREE.Vector3( 0.34,  0.02,  0.42), // Front-right rim gap
+            Cristae:             new THREE.Vector3(-0.08,  0.34,  0.04), // Upper ridge of central crista fold
+            Matrix:              new THREE.Vector3( 0.16,  0.04,  0.10), // Exposed open matrix floor chamber
+            Mitochondrial_DNA:   new THREE.Vector3(-0.44,  0.12,  0.05), // Leftmost blue circular mtDNA ring
+            ATP_synthase:        new THREE.Vector3( 0.14,  0.36, -0.05), // Upper-right crista turbine
+            Stroma:              new THREE.Vector3( 0.32, -0.06,  0.36), // Exposed front-right stroma floor
+            Grana:               new THREE.Vector3( 0.04,  0.36, -0.34), // Tall intact rear-center granum tower
+            Thylakoids:          new THREE.Vector3(-0.34,  0.22,  0.24), // Front-left hollow cut-open thylakoid stack
+            Stromal_lamellae:    new THREE.Vector3( 0.28,  0.20, -0.18), // Prominent right-upper connecting bridge
+            Starch_grain:        new THREE.Vector3(-0.42,  0.18,  0.00), // Front-left white ovoid starch grain
+            Plastid_DNA:         new THREE.Vector3(-0.24,  0.14,  0.38), // Front-left blue circular ctDNA loop
+            Ribosomes:           new THREE.Vector3( 0.36,  0.10,  0.26)  // Visible front-right ribosome granule
+        }[key];
+
+        if (targetOffset) {
+            const targetWorld = new THREE.Vector3(
+                center.x + targetOffset.x * size.x,
+                center.y + targetOffset.y * size.y,
+                center.z + targetOffset.z * size.z
+            );
+            let minD2 = Infinity;
+            for (let i = 0; i < posAttr.count; i += step) {
+                tmp.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+                const d2 = tmp.distanceToSquared(targetWorld);
+                if (d2 < minD2) {
+                    minD2 = d2;
+                    bestLocal.fromBufferAttribute(posAttr, i);
+                }
+            }
+            return bestLocal;
+        }
+
+        // For human anatomy bones, organs, muscles, vessels: snap to the real mesh vertex closest
+        // to the bounding-box center (with slight front +Z preference for curved hollow ribs/skull)
+        const desired = center.clone();
+        desired.z += size.z * 0.08;
+        let minD2 = Infinity;
+        for (let i = 0; i < posAttr.count; i += step) {
+            tmp.fromBufferAttribute(posAttr, i).applyMatrix4(mesh.matrixWorld);
+            const d2 = tmp.distanceToSquared(desired);
+            if (d2 < minD2) {
+                minD2 = d2;
+                bestLocal.fromBufferAttribute(posAttr, i);
+            }
+        }
+        return bestLocal;
+    }
+
+    _raycastEntryList(entries) {
+        if (!entries || entries.length === 0) return null;
+        const ray = this._raycaster.ray;
+        const narrowMeshes = [];
+        for (let i = 0; i < entries.length; i++) {
+            const ent = entries[i];
+            const sph = ent.getWorldSphere ? ent.getWorldSphere() : ent.restWorldSphere;
+            if (!sph || ray.intersectsSphere(sph)) {
+                narrowMeshes.push(ent.mesh);
+            }
+        }
+        if (narrowMeshes.length === 0) return null;
+        const hits = this._raycaster.intersectObjects(narrowMeshes, false);
+        for (let i = 0; i < hits.length; i++) {
+            const hit = hits[i];
             if (this.activeClippingPlanes.length > 0 && this.activeClippingPlanes[0].distanceToPoint(hit.point) < 0) {
                 continue;
             }
             const entry = this.meshRegistry.get(hit.object.userData.meshKey);
-            if (!entry) continue;
-            if (!entry.isXRay) return entry;
-            if (!fallbackXRay) fallbackXRay = entry;
+            if (entry) return { entry, point: hit.point.clone() };
         }
-        return fallbackXRay;
+        return null;
+    }
+
+    _raycastVisible(clientX, clientY, { allowXRayFallback = true } = {}) {
+        const rect = this.canvas.getBoundingClientRect();
+        const w = Math.max(1, rect.width);
+        const h = Math.max(1, rect.height);
+        this._pointer.x = ((clientX - rect.left) / w) * 2 - 1;
+        this._pointer.y = -((clientY - rect.top) / h) * 2 + 1;
+
+        this._raycaster.setFromCamera(this._pointer, this.camera);
+
+        // Phase 1: Ultra-fast sphere-culled raycast against solid (non-see-through) structures first
+        const solidHit = this._raycastEntryList(this.pickableSolidEntries);
+        if (solidHit) return solidHit;
+
+        // Phase 2: Only check see-through X-ray layers when allowed (e.g. direct click or no solid layers visible)
+        if (allowXRayFallback) {
+            return this._raycastEntryList(this.pickableXRayEntries);
+        }
+        return null;
     }
 
     _handleHover(e) {
-        const entry = this._raycastVisible(e.clientX, e.clientY);
+        // In Organs mode (see-through skeleton + solid organs), pointer hovers smoothly over solid organs
+        // without triggering lag or flashing see-through skeleton bones!
+        const hit = this._raycastVisible(e.clientX, e.clientY, {
+            allowXRayFallback: this.pickableSolidEntries.length === 0
+        });
+        const entry = hit ? hit.entry : null;
         const nextKey = entry ? entry.meshKey : null;
         if (nextKey === this.hoveredMeshKey) return;
 
@@ -1164,7 +1419,6 @@ export class AnatomyViewer {
         this.hoveredMeshKey = nextKey;
         this.canvas.style.cursor = nextKey ? 'pointer' : 'grab';
 
-        // O(1) hover material swap: touch ONLY the previous hovered mesh and newly hovered mesh!
         if (prevKey && prevKey !== this.selectedMeshKey) {
             this._applySingleEntryMaterial(this.meshRegistry.get(prevKey));
         }
@@ -1176,16 +1430,17 @@ export class AnatomyViewer {
     }
 
     _handleClick(e) {
-        const entry = this._raycastVisible(e.clientX, e.clientY);
+        const hit = this._raycastVisible(e.clientX, e.clientY);
+        const entry = hit ? hit.entry : null;
         if (this.quizActive && this.onQuizPick) {
             if (entry) this.onQuizPick(entry);
             return;
         }
         if (!entry) {
-            this.clearSelection(true);
+            this.clearSelection(true, { restoreView: true });
             return;
         }
-        this.selectStructure(entry.meshKey, { fly: true, notify: true });
+        this.selectStructure(entry.meshKey, { fly: true, notify: true, clickPoint: hit.point });
     }
 
     flashQuizFeedback(meshKey, isCorrect) {
@@ -1198,12 +1453,27 @@ export class AnatomyViewer {
         setTimeout(() => this._applySingleEntryMaterial(entry), 750);
     }
 
-    clearSelection(notify = true) {
-        if (this.selectedMeshKey) {
+    /**
+     * Section E Rule 21: On Close, fly smoothly back to the exact view used before the tap!
+     */
+    clearSelection(notify = true, { restoreView = true } = {}) {
+        const hadSelection = Boolean(this.selectedMeshKey);
+        const prevView = this._preTapView;
+        this._preTapView = null;
+
+        if (hadSelection) {
+            const oldEntry = this.meshRegistry.get(this.selectedMeshKey);
+            if (oldEntry) oldEntry.clickedLocalAnchor = null;
             this.selectedMeshKey = null;
             this._refreshAllMeshMaterials();
         }
-        if (notify) this.onSelect(null);
+        if (notify) {
+            // Closes panel/sheet and updates target insets BEFORE flying back
+            this.onSelect(null, { restoringView: Boolean(restoreView && prevView) });
+        }
+        if (restoreView && prevView) {
+            this.flyToPosition(prevView.position, prevView.target, 700);
+        }
     }
 
     async setSystemVisibility(slug, visible) {
@@ -1214,7 +1484,7 @@ export class AnatomyViewer {
         return this.toggleLayerSeeThrough(slug);
     }
 
-    async selectStructure(meshKey, { fly = true, notify = true, systemHint = null } = {}) {
+    async selectStructure(meshKey, { fly = true, notify = true, systemHint = null, clickPoint = null } = {}) {
         if (!this.meshRegistry.has(meshKey) && systemHint && !this.meshLayerStates) {
             await this.setLayerVisibility(systemHint, true);
         }
@@ -1241,11 +1511,29 @@ export class AnatomyViewer {
 
         const t0 = performance.now();
         const prevSelectedKey = this.selectedMeshKey;
+        if (prevSelectedKey && prevSelectedKey !== entry.meshKey) {
+            const prevEntry = this.meshRegistry.get(prevSelectedKey);
+            if (prevEntry) prevEntry.clickedLocalAnchor = null;
+        }
+        if (clickPoint) {
+            entry.mesh.updateMatrixWorld(true);
+            entry.clickedLocalAnchor = entry.mesh.worldToLocal(clickPoint.clone());
+        } else {
+            entry.clickedLocalAnchor = null;
+        }
+
+        // Section E Rule 21: Save the exact pre-tap view when entering selection from unselected state
+        if (!prevSelectedKey) {
+            this._preTapView = {
+                position: this.camera.position.clone(),
+                target: this.controls.target.clone()
+            };
+        }
+
         this.selectedMeshKey = entry.meshKey;
 
         const tMat0 = performance.now();
         if (prevSelectedKey && prevSelectedKey !== entry.meshKey) {
-            // Already dimmed: O(1) swap of just 2 meshes!
             this._applySingleEntryMaterial(this.meshRegistry.get(prevSelectedKey));
             this._applySingleEntryMaterial(entry);
         } else if (!prevSelectedKey) {
@@ -1255,12 +1543,14 @@ export class AnatomyViewer {
         }
         const tMatMs = performance.now() - tMat0;
 
-        // Rule 7: Start 700 ms camera flight first, then let onSelect merge target view-offset into the same 700 ms flight!
+        // IMPORTANT ORDER (Rule 20): Notify UI FIRST so panel/sheet opens with skeleton and sets
+        // exact post-open free-area insets BEFORE flyToEntry computes the FOV bounding-box distance!
+        const tNotify0 = performance.now();
+        if (notify) this.onSelect(entry, { willFly: fly });
+        const tNotifyMs = performance.now() - tNotify0;
+
         if (fly) this.flyToEntry(entry);
 
-        const tNotify0 = performance.now();
-        if (notify) this.onSelect(entry);
-        const tNotifyMs = performance.now() - tNotify0;
         const syncTotalMs = performance.now() - t0;
 
         if (this._traceEnabled) {
@@ -1283,23 +1573,69 @@ export class AnatomyViewer {
         return true;
     }
 
+    /**
+     * Section E Rule 20: Fit the WHOLE tapped part inside the visible area not covered by
+     * any side panel, toolbar, top bar, or phone sheet — computing camera distance from exact
+     * 3D part bounding-box extents, camera FOV, and free pixel width & height!
+     */
     flyToEntry(entry) {
-        const target = entry.getWorldCenter().clone();
-        const size = new THREE.Vector3();
-        this.bodyBounds.getSize(size);
-        const maxDim = Math.max(0.5, size.x, size.y, size.z);
-        const radius = Math.max(maxDim * 0.025, entry.worldRadius);
-        const viewDist = Math.max(maxDim * 0.14, Math.min(maxDim * 1.6, radius * 3.4));
+        const box = entry.getWorldBox ? entry.getWorldBox() : this.bodyBounds;
+        const center = new THREE.Vector3();
+        box.getCenter(center);
 
-        const currentDir = new THREE.Vector3().subVectors(this.camera.position, this.controls.target);
-        if (currentDir.lengthSq() < 0.0001) currentDir.set(0, 0.18, 1);
-        currentDir.normalize();
-        currentDir.y = THREE.MathUtils.clamp(currentDir.y, -0.22, 0.48);
-        currentDir.normalize();
+        const bodySize = new THREE.Vector3();
+        this.bodyBounds.getSize(bodySize);
+        const maxBodyDim = Math.max(0.5, bodySize.x, bodySize.y, bodySize.z);
 
-        const destPos = target.clone().addScaledVector(currentDir, viewDist);
-        // Section B Rule 7: 700 ms eased frame-rate-independent camera motion
-        this.flyToPosition(destPos, target, 700);
+        // Compute stable viewing direction from current camera orbit angle
+        const viewDir = new THREE.Vector3().subVectors(this.camera.position, this.controls.target);
+        if (viewDir.lengthSq() < 0.0001) viewDir.set(0, 0.16, 1);
+        viewDir.normalize();
+        viewDir.y = THREE.MathUtils.clamp(viewDir.y, -0.22, 0.45);
+        viewDir.normalize();
+
+        // Build exact orthonormal camera basis (camRight, camUp, viewDir)
+        const worldUp = new THREE.Vector3(0, 1, 0);
+        const camRight = new THREE.Vector3().crossVectors(worldUp, viewDir);
+        if (camRight.lengthSq() < 0.0001) camRight.set(1, 0, 0);
+        camRight.normalize();
+        const camUp = new THREE.Vector3().crossVectors(viewDir, camRight).normalize();
+
+        // Project all 8 corners of the part's 3D world bounding box onto the camera axes
+        let halfW = 0.005;
+        let halfH = 0.005;
+        let halfD = 0.005;
+        const mn = box.min;
+        const mx = box.max;
+        const pt = new THREE.Vector3();
+        for (let ix = 0; ix < 2; ix++) {
+            for (let iy = 0; iy < 2; iy++) {
+                for (let iz = 0; iz < 2; iz++) {
+                    pt.set(ix ? mx.x : mn.x, iy ? mx.y : mn.y, iz ? mx.z : mn.z).sub(center);
+                    halfW = Math.max(halfW, Math.abs(pt.dot(camRight)));
+                    halfH = Math.max(halfH, Math.abs(pt.dot(camUp)));
+                    halfD = Math.max(halfD, Math.abs(pt.dot(viewDir)));
+                }
+            }
+        }
+
+        // Exact free-area pixel fractions inside #viewer-stage
+        const stageW = this._stageW || Math.max(1, window.innerWidth);
+        const stageH = this._stageH || Math.max(1, window.innerHeight - 64);
+        const freeW = Math.max(140, stageW - this.insets.left - this.insets.right);
+        const freeH = Math.max(140, stageH - this.insets.top - this.insets.bottom);
+        const fracW = Math.min(1.0, freeW / stageW);
+        const fracH = Math.min(1.0, freeH / stageH);
+
+        const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) * 0.5);
+        // Fit whole part comfortably within 68% of free height and 66% of free width so top, bottom, and label have breathing room!
+        const distV = halfH / (tanHalfFov * fracH * 0.68) + halfD;
+        const distH = halfW / (tanHalfFov * this.camera.aspect * fracW * 0.66) + halfD;
+        const viewDist = Math.max(distV, distH, maxBodyDim * 0.11);
+        const clampedDist = Math.min(maxBodyDim * 2.4, viewDist);
+
+        const destPos = center.clone().addScaledVector(viewDir, clampedDist);
+        this.flyToPosition(destPos, center, 700);
     }
 
     flyToPosition(destPosition, destTarget, durationMs = 700) {
@@ -1310,12 +1646,10 @@ export class AnatomyViewer {
             this._currentOffset.y = this._targetOffset.y;
             this._applyCameraViewOffset();
             this.controls.update();
-            this._setFlyingClass(false);
             return Promise.resolve();
         }
 
         this._offsetTween = null;
-        this._setFlyingClass(true);
 
         return new Promise((resolve) => {
             this._cameraFlight = {
@@ -1413,7 +1747,6 @@ export class AnatomyViewer {
                     this._applyCameraViewOffset();
                     const done = f.onDone;
                     this._cameraFlight = null;
-                    this._setFlyingClass(false);
                     if (done) done();
                 }
             } else if (this._offsetTween) {
@@ -1431,17 +1764,20 @@ export class AnatomyViewer {
             this._updateCrossFades(now);
             this.controls.update();
             this._updateAdaptiveFrustum();
-
-            // Section B Rule 12: Skip DOM/SVG label layout completely while camera flight / panel slide is active
-            const tLbl0 = performance.now();
-            if (this.labelManager && !this._cameraFlight) {
-                this.labelManager.update();
-            }
-            const lblMs = performance.now() - tLbl0;
+            this.camera.updateMatrixWorld(true);
+            this._emitZoomState(false);
 
             const tRen0 = performance.now();
             this.renderer.render(this.scene, this.camera);
             const renMs = performance.now() - tRen0;
+
+            // Rules 22 & 28: Project labels AFTER render() using the exact camera matrices of the
+            // frame just drawn -> 0.0 px lag or detachment during fast 360-degree swiping!
+            const tLbl0 = performance.now();
+            if (this.labelManager) {
+                this.labelManager.update({ selectedOnlyFast: Boolean(this._cameraFlight) });
+            }
+            const lblMs = performance.now() - tLbl0;
 
             if (this._activeTrace) {
                 const tr = this._activeTrace;
@@ -1461,7 +1797,7 @@ export class AnatomyViewer {
                     if (!outEl) {
                         outEl = document.createElement('pre');
                         outEl.id = 'perf-trace-readout';
-                        outEl.style.cssText = 'position:fixed;bottom:4px;left:4px;z-index:999;background:#000;color:#0f0;font-size:11px;padding:6px;max-width:440px;white-space:pre-wrap;pointer-events:none;';
+                        outEl.style.cssText = 'position:fixed;bottom:4px;left:4px;z-index:999;background:var(--stage-surface);color:var(--stage-text);font-size:11px;padding:6px;max-width:440px;white-space:pre-wrap;pointer-events:none;border:1px solid var(--stage-line);';
                         document.body.appendChild(outEl);
                     }
                     outEl.textContent = JSON.stringify(tr);

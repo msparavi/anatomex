@@ -38,7 +38,7 @@
       "scaleNote": "Illustrative model, not to scale",
       "hasDepthSlider": false,
       "singleGlb": "mitochondrion",
-      "cameraAngle": [1.35, 1.35, 2.25],
+      "cameraAngle": [0.62, 1.18, 2.38],
       "tours": [],
       "layers": [
         { "slug": "Outer_membrane", "name": "Outer membrane", "colorToken": "--sys-membrane", "defaultOn": true, "mode": "mesh" },
@@ -135,7 +135,7 @@
       "scaleNote": "Illustrative model, not to scale",
       "hasDepthSlider": false,
       "singleGlb": "plastid",
-      "cameraAngle": [1.15, 1.55, 2.20],
+      "cameraAngle": [0.55, 1.22, 2.36],
       "tours": [],
       "layers": [
         { "slug": "Outer_membrane", "name": "Outer membrane", "colorToken": "--sys-thylakoid", "defaultOn": true, "mode": "mesh" },

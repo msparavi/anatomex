@@ -11,16 +11,15 @@
  *   thin top page-change bar, failure message + Retry, and localhost-only ?slow=1 verification mode.
  */
 
-import { AnatomyViewer, formatReadableMeshName } from './viewer.js?v=20261226r2';
-import { SmartLabelManager } from './labels.js?v=20261226r2';
-import { AnatomyApiClient, isSlowMode, isFailMode, maybeSlowDelay } from './api.js?v=20261226r2';
-import { JourneyController } from './journeys.js?v=20261226r2';
-import { QuizController } from './quiz.js?v=20261226r2';
-import { icon } from './icons.js?v=20261226r2';
+import { AnatomyViewer, formatReadableMeshName } from './viewer.js?v=20261226r19';
+import { SmartLabelManager } from './labels.js?v=20261226r14';
+import { AnatomyApiClient, isSlowMode, isFailMode, maybeSlowDelay } from './api.js?v=20261226r11';
+import { JourneyController } from './journeys.js?v=20261226r11';
+import { QuizController } from './quiz.js?v=20261226r11';
+import { icon } from './icons.js?v=20261226r15';
 
-const LAST_VISIT_KEY = 'anatomex_last_visit_v2';
 const HINTS_SEEN_KEY = 'anatomex_hints_seen_v2';
-const THEME_KEY = 'anatomex_theme_v2';
+const SEARCH_HISTORY_KEY = 'anatomex_search_history_v1';
 
 function esc(str) {
     return String(str ?? '')
@@ -128,17 +127,21 @@ class AnatomeXRedesignApp {
     }
 
     _restoreTheme() {
-        const saved = localStorage.getItem(THEME_KEY);
-        if (saved === 'dark' || saved === 'light') {
-            document.documentElement.setAttribute('data-theme', saved);
-        }
-        this._syncThemeLabel();
-    }
+        const params = new URLSearchParams(window.location.search);
+        const designParam = (params.get('design') || '').toLowerCase();
+        const paletteParam = (params.get('palette') || '').toLowerCase();
 
-    _syncThemeLabel() {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const lbl = document.getElementById('theme-switch-label');
-        if (lbl) lbl.textContent = isDark ? 'Light mode' : 'Dark mode';
+        // Dark mode is permanently removed — force crisp daylight clinical light mode and wipe any old saved dark preference
+        try { localStorage.removeItem('anatomex_theme_v2'); } catch (_) {}
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute(
+            'data-palette',
+            ['teal', 'clinical-blue'].includes(paletteParam) ? paletteParam : 'teal'
+        );
+        document.documentElement.setAttribute(
+            'data-design',
+            (designParam === 'b' || designParam === 'option-b') ? 'option-b' : 'option-a'
+        );
     }
 
     _mountIcons() {
@@ -184,7 +187,7 @@ class AnatomeXRedesignApp {
         if (isFailMode() && !new URLSearchParams(window.location.search).get('model')) {
             throw new Error('Could not load the exhibit catalog right now.');
         }
-        const res = await fetch('./models.json?v=20261226r1');
+        const res = await fetch('./models.json?v=20261226r11');
         if (!res.ok) throw new Error('Could not load the exhibit catalog right now.');
         const data = await res.json();
         this.models = Array.isArray(data.models) ? data.models : [];
@@ -211,10 +214,7 @@ class AnatomeXRedesignApp {
             }
         }
 
-        // 2. Restore "Continue where you stopped" if present (Rule 19)
-        this._refreshContinueButton();
-
-        // 3. Load session & anatomical database catalog quietly in background
+        // 2. Load session & anatomical database catalog quietly in background
         this.sessionLoading = true;
         this.sessionPromise = this.api.initSession().then(() => {
             this._syncAuthButtons();
@@ -260,7 +260,6 @@ class AnatomeXRedesignApp {
             try {
                 await this._loadModelsCatalog();
                 this._renderHomeExhibits();
-                this._refreshContinueButton();
             } catch (_) {
                 this._renderHomeFailure();
             } finally {
@@ -271,21 +270,61 @@ class AnatomeXRedesignApp {
 
     _renderHomeExhibits() {
         const grid = document.getElementById('exhibit-grid');
-        grid.innerHTML = this.models.map((m) => `
-            <button type="button" class="exhibit-choice" data-open-model="${esc(m.id)}">
+        grid.innerHTML = this.models.map((m, idx) => {
+            const plateNum = String(idx + 1).padStart(2, '0');
+            const layerCount = Array.isArray(m.layers) ? m.layers.length : 0;
+            const unitLabel = m.id === 'human_body' ? 'body systems' : 'cell structures';
+            return `
+            <button type="button" class="exhibit-choice" style="--card-idx: ${idx};" data-open-model="${esc(m.id)}">
                 <div class="exhibit-stage is-img-loading">
                     <span class="exhibit-floor-shadow" aria-hidden="true"></span>
-                    <img class="exhibit-render" src="${esc(m.render)}?v=20261226r1" alt="3D render of ${esc(m.name)}" loading="eager">
+                    <img class="exhibit-render" src="${esc(m.render)}?v=20261226r11" alt="3D render of ${esc(m.name)}" loading="eager">
                 </div>
                 <div class="exhibit-placard">
+                    <div class="exhibit-meta-row">
+                        <span class="exhibit-index">${plateNum}</span>
+                        <span>&middot;</span>
+                        <span>${layerCount} ${unitLabel}</span>
+                    </div>
                     <div class="exhibit-title-row">
                         <h2 class="exhibit-title">${esc(m.name)}</h2>
-                        <span class="exhibit-arrow">${icon('chevronRight')}</span>
                     </div>
                     <p class="exhibit-subtitle">${esc(m.subtitle || m.description || '')}</p>
+                    <div class="exhibit-card-footer">
+                        <span>Open in 3D</span>
+                        <span class="exhibit-arrow">${icon('chevronRight')}</span>
+                    </div>
+                    <span class="exhibit-cta"><span>Explore ${esc(m.name)}</span>${icon('chevronRight')}</span>
                 </div>
-            </button>
-        `).join('');
+            </button>`;
+        }).join('');
+
+        // Bind quick-jump medical study chips on Home
+        document.querySelectorAll('[data-quick-model]').forEach((chip) => {
+            if (chip.dataset.boundQuick) return;
+            chip.dataset.boundQuick = '1';
+            chip.addEventListener('click', async () => {
+                const modelId = chip.dataset.quickModel;
+                const partKey = chip.dataset.quickPart;
+                const sysHint = chip.dataset.quickSys || null;
+                this._addSearchHistory({
+                    modelId,
+                    meshKey: partKey,
+                    displayName: chip.textContent.trim(),
+                    contextLabel: modelId === 'human_body' ? 'Bones' : (modelId === 'mitochondrion' ? 'Mitochondrion' : 'Plastid'),
+                    systemSlug: sysHint || partKey
+                });
+                await this.openExhibit(modelId);
+                if (partKey && this.viewer) {
+                    await this.viewer.selectStructure(partKey, {
+                        fly: true,
+                        notify: true,
+                        systemHint: sysHint
+                    });
+                    this._renderLayersControls(document.getElementById('pc-layers-body'));
+                }
+            });
+        });
 
         // Section C Rule 15: Home card image shimmer until render loads (delayed only under localhost ?slow=1)
         grid.querySelectorAll('.exhibit-stage').forEach((stageEl) => {
@@ -311,53 +350,8 @@ class AnatomeXRedesignApp {
         });
     }
 
-    _refreshContinueButton() {
-        const btn = document.getElementById('btn-continue-session');
-        const txt = document.getElementById('continue-session-text');
-        try {
-            const raw = localStorage.getItem(LAST_VISIT_KEY);
-            if (!raw) {
-                btn.hidden = true;
-                return;
-            }
-            const saved = JSON.parse(raw);
-            if (!saved || !saved.modelId || !this.modelsById.has(saved.modelId)) {
-                btn.hidden = true;
-                return;
-            }
-            const model = this.modelsById.get(saved.modelId);
-            const label = saved.partName
-                ? `Continue where you stopped: ${model.name} — ${saved.partName}`
-                : `Continue where you stopped: ${model.name}`;
-            txt.textContent = label;
-            btn.hidden = false;
-            btn.onclick = async () => {
-                await this.openExhibit(saved.modelId);
-                if (saved.meshKey && this.viewer) {
-                    await this.viewer.selectStructure(saved.meshKey, {
-                        fly: true,
-                        notify: true,
-                        systemHint: saved.systemSlug || null
-                    });
-                }
-            };
-        } catch (_) {
-            btn.hidden = true;
-        }
-    }
-
-    _saveLastVisit(partEntry = null) {
-        if (!this.currentModel) return;
-        try {
-            const payload = {
-                modelId: this.currentModel.id,
-                meshKey: partEntry ? partEntry.meshKey : null,
-                partName: partEntry ? partEntry.displayName : null,
-                systemSlug: partEntry ? partEntry.systemSlug : null,
-                ts: Date.now()
-            };
-            localStorage.setItem(LAST_VISIT_KEY, JSON.stringify(payload));
-        } catch (_) {}
+    _saveLastVisit() {
+        // Removed per user preference ("Continue where you stopped" disabled)
     }
 
     _ensureViewerInitialized() {
@@ -369,7 +363,7 @@ class AnatomeXRedesignApp {
         this.viewer = new AnatomyViewer({
             canvas,
             onProgress: (p) => this._handleLoaderProgress(p),
-            onSelect: (entry) => this._handlePartSelected(entry),
+            onSelect: (entry, opts) => this._handlePartSelected(entry, opts),
             onHover: (info) => {
                 if (info && window.innerWidth > 900) {
                     hoverTip.textContent = info.displayName;
@@ -392,6 +386,68 @@ class AnatomeXRedesignApp {
 
         this.journeys = new JourneyController(this.viewer, (st) => this._renderActiveModeBar(st));
         this.quiz = new QuizController(this.viewer, this.api, (st) => this._renderQuizUI(st));
+        this._bindZoomLineControls();
+    }
+
+    _bindZoomLineControls() {
+        const rangeEl = document.getElementById('viewer-zoom-range');
+        const trackEl = document.getElementById('zoom-line-track');
+        const fillEl = document.getElementById('zoom-line-fill');
+        const thumbEl = document.getElementById('zoom-line-thumb');
+        const readoutEl = document.getElementById('zoom-percent-readout');
+        const btnIn = document.getElementById('btn-zoom-in');
+        const btnOut = document.getElementById('btn-zoom-out');
+        if (!trackEl || !this.viewer) return;
+
+        const paintZoomUI = (norm, pct) => {
+            const pctPos = `${(Math.max(0, Math.min(1, norm)) * 100).toFixed(1)}%`;
+            if (fillEl) fillEl.style.height = pctPos;
+            if (thumbEl) thumbEl.style.bottom = pctPos;
+            if (rangeEl) rangeEl.value = String(Math.round(norm * 100));
+            if (readoutEl) readoutEl.textContent = `${pct}%`;
+        };
+
+        this.viewer.onZoomChange = (norm, pct) => paintZoomUI(norm, pct);
+
+        const applyFromClientY = (clientY) => {
+            const rect = trackEl.getBoundingClientRect();
+            const norm = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
+            this.viewer.setZoomNormalized(norm, { animate: false });
+        };
+
+        let draggingZoom = false;
+        trackEl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            draggingZoom = true;
+            trackEl.classList.add('is-dragging');
+            trackEl.setPointerCapture(e.pointerId);
+            applyFromClientY(e.clientY);
+        });
+        trackEl.addEventListener('pointermove', (e) => {
+            if (!draggingZoom) return;
+            e.preventDefault();
+            applyFromClientY(e.clientY);
+        });
+        const stopDrag = () => {
+            if (!draggingZoom) return;
+            draggingZoom = false;
+            trackEl.classList.remove('is-dragging');
+        };
+        trackEl.addEventListener('pointerup', stopDrag);
+        trackEl.addEventListener('pointercancel', stopDrag);
+
+        btnIn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.viewer.zoomStep(0.14);
+        });
+        btnOut?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.viewer.zoomStep(-0.14);
+        });
+        rangeEl?.addEventListener('input', () => {
+            this.viewer.setZoomNormalized(Number(rangeEl.value) / 100, { animate: false });
+        });
     }
 
     _resolvePartName(meshKey) {
@@ -522,7 +578,6 @@ class AnatomeXRedesignApp {
         document.body.classList.remove('is-viewer-mode');
         document.getElementById('viewer-screen').hidden = true;
         document.getElementById('home-screen').hidden = false;
-        this._refreshContinueButton();
         this._finishTopPageBar();
     }
 
@@ -596,47 +651,73 @@ class AnatomeXRedesignApp {
     }
 
     /**
-     * Section B Rule 5: Keep floating stage toolbar stably anchored ONLY to left drawer state + window width.
-     * NEVER mutate CSS variables or reposition DOM bars when #pc-info-panel opens/closes!
+     * Section E Rule 25: Single source of truth for phone sheet max height, visible height,
+     * translateY snap offset, and camera bottom inset (matches app.css 40dvh / 20dvh / full).
+     */
+    _getSheetMetrics() {
+        const h = window.innerHeight;
+        const sheetMaxH = Math.max(160, h - 64 - 64);
+        const halfVisH = Math.min(sheetMaxH, Math.round(h * 0.40));
+        const peekVisH = Math.min(sheetMaxH, Math.round(h * 0.20));
+        return {
+            sheetMaxH,
+            halfVisH,
+            peekVisH,
+            fullOffset: 0,
+            halfOffset: Math.max(0, sheetMaxH - halfVisH),
+            peekOffset: Math.max(0, sheetMaxH - peekVisH)
+        };
+    }
+
+    /**
+     * Keep floating stage toolbar anchored ONLY to left drawer state + window width
+     * (horizontal slide on info panel open happens purely via transform translate3d!).
      */
     _syncStageToolbarCenter() {
         const w = window.innerWidth;
         const isPhone = w <= 900;
-        const leftInset = (!isPhone && !this.pcLayersCollapsed) ? 324 : 0;
+        const isDocked = document.documentElement.getAttribute('data-design') === 'option-b';
+        const leftInset = (!isPhone && !this.pcLayersCollapsed) ? (isDocked ? 304 : 320) : 0;
         const freeCenterX = leftInset + (w - leftInset) * 0.5;
         document.documentElement.style.setProperty('--free-center-x', `${Math.round(freeCenterX)}px`);
     }
 
     /**
-     * Section B Rule 5 & 7: Shift camera projection via WebGL viewOffset without ever resizing canvas or changing layout.
+     * Section E Rules 20, 22 & 25: Exact stage-coordinate free-area insets passed to WebGL viewer
+     * so whole tapped parts fit cleanly outside panels, toolbar, topbar, and phone sheet.
      */
-    _syncViewerCameraInsets({ durationMs = 260, syncWithCameraFlight = false } = {}) {
+    _syncViewerCameraInsets({ durationMs = 260, syncWithCameraFlight = false, deferTween = false } = {}) {
         if (!this.viewer) return;
         const w = window.innerWidth;
-        const h = window.innerHeight;
         const isPhone = w <= 900;
+        const isDocked = document.documentElement.getAttribute('data-design') === 'option-b';
 
-        let leftInset = 0;
-        let rightInset = 0;
-        const topInset = 64;
-        let bottomInset = isPhone ? 64 : 88;
+        let leftInset = 16;
+        let rightInset = 16;
+        const topInset = 18;
+        let bottomInset = isPhone ? 16 : 94;
 
         if (!isPhone) {
-            if (!this.pcLayersCollapsed) leftInset = 324;
-            if (this.pcInfoOpen) rightInset = 360;
+            if (!this.pcLayersCollapsed) leftInset = isDocked ? 316 : 332;
+            if (this.pcInfoOpen) rightInset = isDocked ? 356 : 372;
+            const shiftPx = this.pcInfoOpen ? (isDocked ? '172px' : '180px') : '0px';
             const toolbarEl = document.getElementById('pc-toolbar');
-            if (toolbarEl) {
-                toolbarEl.style.setProperty('--toolbar-shift-x', this.pcInfoOpen ? '180px' : '0px');
-            }
+            if (toolbarEl) toolbarEl.style.setProperty('--toolbar-shift-x', shiftPx);
+            const modeBarEl = document.getElementById('active-mode-bar');
+            if (modeBarEl) modeBarEl.style.setProperty('--toolbar-shift-x', shiftPx);
+            const zoomEl = document.getElementById('stage-zoom-control');
+            if (zoomEl) zoomEl.style.setProperty('--zoom-shift-x', this.pcInfoOpen ? (isDocked ? '356px' : '364px') : '0px');
         } else if (this.phoneSheetSnap) {
-            if (this.phoneSheetSnap === 'peek') bottomInset = Math.round(h * 0.34);
-            else if (this.phoneSheetSnap === 'half') bottomInset = Math.round(h * 0.54);
-            else if (this.phoneSheetSnap === 'full') bottomInset = Math.round(h * 0.72);
+            const m = this._getSheetMetrics();
+            const visH = this.phoneSheetSnap === 'full'
+                ? m.sheetMaxH
+                : (this.phoneSheetSnap === 'half' ? m.halfVisH : m.peekVisH);
+            bottomInset = visH + 16;
         }
 
         this.viewer.setFreeSpaceInsets(
             { top: topInset, bottom: bottomInset, left: leftInset, right: rightInset },
-            { durationMs, syncWithCameraFlight }
+            { durationMs, syncWithCameraFlight, deferTween }
         );
     }
 
@@ -791,7 +872,7 @@ class AnatomeXRedesignApp {
      * - Clicking another part while open keeps panel open and cross-fades content.
      * - Rapid clicks or closing halfway cleanly cancel pending token without jump or freeze.
      */
-    async _handlePartSelected(entry) {
+    async _handlePartSelected(entry, opts = {}) {
         const seq = ++this._partSelectSeq;
         const pcPanel = document.getElementById('pc-info-panel');
 
@@ -801,8 +882,16 @@ class AnatomeXRedesignApp {
             if (this.phoneSheetKind === 'info') {
                 this._closePhoneSheet(false);
             }
-            // Close motion = 220 ms
-            this._syncViewerCameraInsets({ durationMs: 220, syncWithCameraFlight: false });
+            const searchInp = document.getElementById('viewer-search-input');
+            if (searchInp) searchInp.value = '';
+            const clearViewerBtn = document.getElementById('btn-clear-viewer-search');
+            if (clearViewerBtn) clearViewerBtn.hidden = true;
+            // Close motion = 220 ms (or unified with 700 ms pre-tap return flight!)
+            this._syncViewerCameraInsets({
+                durationMs: opts.restoringView ? 700 : 220,
+                syncWithCameraFlight: false,
+                deferTween: Boolean(opts.restoringView)
+            });
             return;
         }
 
@@ -822,14 +911,21 @@ class AnatomeXRedesignApp {
         if (!isPhone) {
             this.pcInfoOpen = true;
             pcPanel.classList.remove('is-closed');
-            // Unify view-offset shift into the active 700 ms camera flight (Rule 7)
-            this._syncViewerCameraInsets({ durationMs: 700, syncWithCameraFlight: true });
+            this._syncViewerCameraInsets({
+                durationMs: 700,
+                syncWithCameraFlight: false,
+                deferTween: Boolean(opts.willFly)
+            });
         } else {
             if (!wasAlreadyOpen) {
-                this._openPhoneSheet('info', 'half', entry.displayName, true);
+                this._openPhoneSheet('info', 'half', entry.displayName, { deferTween: Boolean(opts.willFly) });
             } else {
                 document.getElementById('phone-sheet-title').textContent = entry.displayName;
-                this._syncViewerCameraInsets({ durationMs: 700, syncWithCameraFlight: true });
+                this._syncViewerCameraInsets({
+                    durationMs: 700,
+                    syncWithCameraFlight: false,
+                    deferTween: Boolean(opts.willFly)
+                });
             }
         }
 
@@ -941,12 +1037,6 @@ class AnatomeXRedesignApp {
                         ${icon('note')}
                         <span>Note</span>
                     </button>
-                    ${isPhone ? `
-                        <button type="button" class="ui-btn ui-btn-quiet js-btn-close-part">
-                            ${icon('close')}
-                            <span>Close</span>
-                        </button>
-                    ` : ''}
                 </div>
             </div>
 
@@ -1305,7 +1395,7 @@ class AnatomeXRedesignApp {
                         <span>Exit</span>
                     </button>
                 </div>
-                <p style="color: var(--text-secondary);">Time: ${fmtClock(st.elapsedSeconds)}</p>
+                <p style="color: var(--text-secondary);">Time: ${fmtClock(st.elapsedSeconds)}${this.api.user ? ' · Saved to quiz history.' : ' · Sign in to save your score.'}</p>
                 ${st.mistakes.length > 0 ? `
                     <div style="display: flex; flex-direction: column; gap: var(--space-8); max-height: 160px; overflow-y: auto;">
                         <strong style="font-size: var(--type-14);">Tap a missed part to see where it is:</strong>
@@ -1413,14 +1503,153 @@ class AnatomeXRedesignApp {
         return results.slice(0, 20);
     }
 
+    /* =========================================================================
+       PREMIUM MEDICAL SEARCH + PERSISTENT SEARCH HISTORY (Home, PC & Phone)
+       ========================================================================= */
+    _getSearchHistory(modelFilterId = null) {
+        try {
+            const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) return [];
+            const valid = arr.filter((x) => x && x.meshKey && x.displayName && x.modelId);
+            return modelFilterId ? valid.filter((x) => x.modelId === modelFilterId) : valid;
+        } catch (_) {
+            return [];
+        }
+    }
+
+    _addSearchHistory(item) {
+        if (!item || !item.meshKey || !item.displayName) return;
+        try {
+            const list = this._getSearchHistory(null).filter(
+                (x) => !(x.modelId === item.modelId && x.meshKey === item.meshKey)
+            );
+            list.unshift({
+                modelId: item.modelId || 'human_body',
+                meshKey: item.meshKey,
+                displayName: item.displayName,
+                contextLabel: item.contextLabel || 'Structure',
+                systemSlug: item.systemSlug || 'skeleton',
+                ts: Date.now()
+            });
+            localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list.slice(0, 8)));
+        } catch (_) {}
+    }
+
+    _removeSearchHistory(modelId, meshKey) {
+        try {
+            const next = this._getSearchHistory(null).filter(
+                (x) => !(x.modelId === modelId && x.meshKey === meshKey)
+            );
+            localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next));
+        } catch (_) {}
+    }
+
+    _clearSearchHistory() {
+        try {
+            localStorage.removeItem(SEARCH_HISTORY_KEY);
+        } catch (_) {}
+    }
+
+    _getSuggestedSearchItems(modelFilterId = null) {
+        const all = [
+            { modelId: 'human_body', meshKey: 'Femur__R', displayName: 'Femur (Right)', contextLabel: 'Bones', systemSlug: 'skeleton' },
+            { modelId: 'human_body', meshKey: 'Frontal_bone', displayName: 'Frontal bone', contextLabel: 'Bones', systemSlug: 'skeleton' },
+            { modelId: 'human_body', meshKey: 'Humerus__R', displayName: 'Humerus (Right)', contextLabel: 'Bones', systemSlug: 'skeleton' },
+            { modelId: 'mitochondrion', meshKey: 'Cristae', displayName: 'Cristae', contextLabel: 'Mitochondrion', systemSlug: 'Cristae' },
+            { modelId: 'mitochondrion', meshKey: 'ATP_synthase', displayName: 'ATP synthase', contextLabel: 'Mitochondrion', systemSlug: 'ATP_synthase' },
+            { modelId: 'plastid', meshKey: 'Grana', displayName: 'Grana', contextLabel: 'Plastid', systemSlug: 'Grana' },
+            { modelId: 'plastid', meshKey: 'Starch_grain', displayName: 'Starch grain', contextLabel: 'Plastid', systemSlug: 'Starch_grain' }
+        ];
+        return modelFilterId ? all.filter((x) => x.modelId === modelFilterId) : all;
+    }
+
+    _highlightSearchMatch(text, query) {
+        const raw = String(text || '');
+        const q = String(query || '').trim();
+        if (!q) return esc(raw);
+        const idx = raw.toLowerCase().indexOf(q.toLowerCase());
+        if (idx === -1) return esc(raw);
+        return `${esc(raw.slice(0, idx))}<mark class="ui-search-mark">${esc(raw.slice(idx, idx + q.length))}</mark>${esc(raw.slice(idx + q.length))}`;
+    }
+
+    _searchItemDotToken(item) {
+        if (item.modelId === 'mitochondrion') return '--sys-membrane';
+        if (item.modelId === 'plastid') return '--sys-thylakoid';
+        const slug = String(item.systemSlug || 'skeleton');
+        const map = {
+            skeleton: '--sys-skeleton',
+            muscles: '--sys-muscles',
+            cardiovascular: '--sys-cardiovascular',
+            nervous: '--sys-nervous',
+            respiratory: '--sys-respiratory',
+            digestive: '--sys-digestive',
+            urinary: '--sys-urinary',
+            lymphatic: '--sys-lymphatic',
+            skin: '--sys-skin'
+        };
+        return map[slug] || '--sys-skeleton';
+    }
+
+    _searchModelFriendlyName(modelId) {
+        if (modelId === 'mitochondrion') return 'Mitochondrion';
+        if (modelId === 'plastid') return 'Plastid';
+        return 'Human Body';
+    }
+
+    _buildSearchOptionRowHtml(item, idx, { isHistory = false, query = '', selected = false } = {}) {
+        const dotVar = this._searchItemDotToken(item);
+        const modelLabel = this._searchModelFriendlyName(item.modelId);
+        const subText = item.contextLabel && item.contextLabel !== modelLabel
+            ? `${modelLabel} · ${item.contextLabel}`
+            : modelLabel;
+        const badgeHtml = isHistory
+            ? `<span class="ui-search-opt-badge">${icon('history')}</span>`
+            : `<span class="ui-search-opt-badge"><span class="ui-system-dot" style="background-color: var(${dotVar});"></span></span>`;
+        const titleHtml = isHistory ? esc(item.displayName) : this._highlightSearchMatch(item.displayName, query);
+
+        return `
+            <div class="ui-search-row-wrap ${selected ? 'is-selected' : ''}" data-row-idx="${idx}">
+                <button type="button" class="ui-search-option ${selected ? 'is-selected' : ''}" data-idx="${idx}" role="option" aria-selected="${selected ? 'true' : 'false'}">
+                    <span class="ui-search-opt-left">
+                        ${badgeHtml}
+                        <span class="ui-search-opt-text">
+                            <span class="ui-search-opt-title">${titleHtml}</span>
+                            <span class="ui-search-opt-sub">${esc(subText)}</span>
+                        </span>
+                    </span>
+                    <span class="ui-search-opt-right">
+                        <span class="ui-search-tag">${esc(item.contextLabel)}</span>
+                        <span class="ui-search-opt-arrow">${icon('chevronRight')}</span>
+                    </span>
+                </button>
+                ${isHistory ? `
+                    <button type="button" class="ui-search-remove-btn" data-remove-hist="${idx}" title="Remove from history" aria-label="Remove ${esc(item.displayName)} from history">
+                        ${icon('close')}
+                    </button>
+                ` : ''}
+            </div>
+        `;
+    }
+
     _bindSearchDropdown(inputEl, resultsEl, getModelFilter) {
         let currentItems = [];
         let activeIdx = 0;
         let queryToken = 0;
 
+        const clearBtn = inputEl.id === 'home-search-input'
+            ? document.getElementById('btn-clear-home-search')
+            : document.getElementById('btn-clear-viewer-search');
+
+        const syncClearBtn = () => {
+            if (clearBtn) clearBtn.hidden = inputEl.value.trim().length === 0;
+        };
+
         const choose = async (item) => {
             resultsEl.classList.remove('is-open');
             inputEl.value = item.displayName;
+            syncClearBtn();
+            this._addSearchHistory(item);
             if (!this.currentModel || this.currentModel.id !== item.modelId || document.getElementById('viewer-screen').hidden) {
                 await this.openExhibit(item.modelId);
             }
@@ -1432,17 +1661,80 @@ class AnatomeXRedesignApp {
             this._renderLayersControls(document.getElementById('pc-layers-body'));
         };
 
-        inputEl.addEventListener('input', async () => {
+        const renderEmptyOrHistory = () => {
+            const filterId = getModelFilter();
+            const history = this._getSearchHistory(filterId);
+            const suggestions = this._getSuggestedSearchItems(filterId);
+            currentItems = history.length > 0 ? history : suggestions;
+            activeIdx = 0;
+
+            const historyHtml = history.length > 0 ? `
+                <div class="ui-search-section-head">
+                    <span>Recent searches</span>
+                    <button type="button" class="ui-search-clear-history js-clear-history">Clear all</button>
+                </div>
+                ${history.map((it, i) => this._buildSearchOptionRowHtml(it, i, { isHistory: true, selected: i === 0 })).join('')}
+            ` : '';
+
+            const suggestHtml = `
+                <div class="ui-search-section-head">
+                    <span>${history.length > 0 ? 'Quick study jumps' : 'Suggested structures'}</span>
+                </div>
+                <div class="ui-search-suggest-wrap">
+                    ${suggestions.map((s, si) => `
+                        <button type="button" class="ui-search-suggest-pill" data-sugg-idx="${si}">
+                            <span class="ui-system-dot" style="width: 8px; height: 8px; background-color: var(${this._searchItemDotToken(s)});"></span>
+                            <span>${esc(s.displayName)}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            resultsEl.innerHTML = `
+                <div class="ui-search-scroll">${historyHtml}${suggestHtml}</div>
+                <div class="ui-search-footer">
+                    <span class="ui-search-footer-keys"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Move</span><span><kbd>Enter</kbd> Open in 3D</span></span>
+                    <span><kbd>Esc</kbd> Close</span>
+                </div>
+            `;
+
+            resultsEl.querySelectorAll('.ui-search-option').forEach((btn) => {
+                btn.addEventListener('click', () => choose(currentItems[Number(btn.dataset.idx)]));
+            });
+            resultsEl.querySelectorAll('[data-remove-hist]').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const it = history[Number(btn.dataset.removeHist)];
+                    if (it) this._removeSearchHistory(it.modelId, it.meshKey);
+                    renderEmptyOrHistory();
+                    inputEl.focus();
+                });
+            });
+            resultsEl.querySelector('.js-clear-history')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this._clearSearchHistory();
+                renderEmptyOrHistory();
+                inputEl.focus();
+            });
+            resultsEl.querySelectorAll('[data-sugg-idx]').forEach((btn) => {
+                btn.addEventListener('click', () => choose(suggestions[Number(btn.dataset.suggIdx)]));
+            });
+
+            resultsEl.classList.add('is-open');
+        };
+
+        const runQuery = async () => {
             const token = ++queryToken;
+            syncClearBtn();
             const q = inputEl.value.trim();
             if (!q) {
-                resultsEl.classList.remove('is-open');
+                renderEmptyOrHistory();
                 return;
             }
 
             // Section C Rule 15: Search row skeletons while catalog is loading or under ?slow=1
             if (this.catalogLoading || isSlowMode()) {
-                resultsEl.innerHTML = buildRowSkeletonsHtml(4, false);
+                resultsEl.innerHTML = `<div class="ui-search-scroll">${buildRowSkeletonsHtml(4, false)}</div>`;
                 resultsEl.classList.add('is-open');
                 if (this.catalogLoading && this.catalogPromise) {
                     await this.catalogPromise;
@@ -1457,23 +1749,68 @@ class AnatomeXRedesignApp {
             activeIdx = 0;
 
             if (currentItems.length === 0) {
-                resultsEl.innerHTML = `<div style="padding: var(--space-16); color: var(--text-secondary);">No matching part found. Try a simpler word like Heart, Skull, or DNA.</div>`;
+                const suggestions = this._getSuggestedSearchItems(getModelFilter()).slice(0, 4);
+                resultsEl.innerHTML = `
+                    <div class="ui-search-scroll">
+                        <div class="ui-search-empty">
+                            <strong>No structure matched "${esc(q)}"</strong>
+                            <span>Try a simpler name like Femur, Rib, Frontal bone, Cristae, or Grana.</span>
+                        </div>
+                        <div class="ui-search-suggest-wrap" style="justify-content: center;">
+                            ${suggestions.map((s, si) => `
+                                <button type="button" class="ui-search-suggest-pill" data-empty-sugg="${si}">${esc(s.displayName)}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                resultsEl.querySelectorAll('[data-empty-sugg]').forEach((btn) => {
+                    btn.addEventListener('click', () => choose(suggestions[Number(btn.dataset.emptySugg)]));
+                });
             } else {
-                resultsEl.innerHTML = currentItems.map((it, i) => `
-                    <button type="button" class="ui-search-option ${i === 0 ? 'is-selected' : ''}" data-idx="${i}">
-                        <span><strong>${esc(it.displayName)}</strong></span>
-                        <span style="font-size: var(--type-14); color: var(--text-secondary);">${esc(it.contextLabel)}</span>
-                    </button>
-                `).join('');
+                const countLabel = currentItems.length === 1 ? '1 matching structure' : `${currentItems.length} matching structures`;
+                resultsEl.innerHTML = `
+                    <div class="ui-search-scroll">
+                        <div class="ui-search-section-head"><span>${countLabel}</span></div>
+                        ${currentItems.map((it, i) => this._buildSearchOptionRowHtml(it, i, { query: q, selected: i === 0 })).join('')}
+                    </div>
+                    <div class="ui-search-footer">
+                        <span class="ui-search-footer-keys"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Move</span><span><kbd>Enter</kbd> Open in 3D</span></span>
+                        <span><kbd>Esc</kbd> Close</span>
+                    </div>
+                `;
                 resultsEl.querySelectorAll('.ui-search-option').forEach((btn) => {
                     btn.addEventListener('click', () => choose(currentItems[Number(btn.dataset.idx)]));
                 });
             }
             resultsEl.classList.add('is-open');
+        };
+
+        inputEl.addEventListener('focus', () => {
+            syncClearBtn();
+            if (!inputEl.value.trim()) {
+                renderEmptyOrHistory();
+            } else {
+                runQuery();
+            }
+        });
+        inputEl.addEventListener('input', runQuery);
+
+        clearBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            inputEl.value = '';
+            syncClearBtn();
+            inputEl.focus();
+            renderEmptyOrHistory();
         });
 
         inputEl.addEventListener('keydown', (e) => {
-            if (!resultsEl.classList.contains('is-open') || currentItems.length === 0) return;
+            if (!resultsEl.classList.contains('is-open')) return;
+            if (e.key === 'Escape') {
+                resultsEl.classList.remove('is-open');
+                inputEl.blur();
+                return;
+            }
+            if (currentItems.length === 0) return;
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 activeIdx = Math.min(currentItems.length - 1, activeIdx + 1);
@@ -1484,18 +1821,22 @@ class AnatomeXRedesignApp {
                 e.preventDefault();
                 choose(currentItems[activeIdx] || currentItems[0]);
                 return;
-            } else if (e.key === 'Escape') {
-                resultsEl.classList.remove('is-open');
+            } else {
                 return;
             }
-            resultsEl.querySelectorAll('.ui-search-option').forEach((el, i) => {
-                el.classList.toggle('is-selected', i === activeIdx);
-                if (i === activeIdx) el.scrollIntoView({ block: 'nearest' });
+            resultsEl.querySelectorAll('.ui-search-row-wrap').forEach((row, i) => {
+                row.classList.toggle('is-selected', i === activeIdx);
+                const opt = row.querySelector('.ui-search-option');
+                if (opt) {
+                    opt.classList.toggle('is-selected', i === activeIdx);
+                    opt.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false');
+                }
+                if (i === activeIdx) row.scrollIntoView({ block: 'nearest' });
             });
         });
 
         document.addEventListener('click', (e) => {
-            if (!inputEl.parentElement.parentElement.contains(e.target)) {
+            if (!inputEl.closest('.ui-search')?.contains(e.target)) {
                 resultsEl.classList.remove('is-open');
             }
         });
@@ -1504,7 +1845,7 @@ class AnatomeXRedesignApp {
     /* =========================================================================
        PHONE 1:1 FINGER-TRACKING SPRING BOTTOM SHEET (Section B Rule 11)
        ========================================================================= */
-    _openPhoneSheet(kind, snap = 'half', customTitle = null, syncWithCameraFlight = false) {
+    _openPhoneSheet(kind, snap = 'half', customTitle = null, opts = {}) {
         this.phoneSheetKind = kind;
         this.phoneSheetSnap = snap;
 
@@ -1526,6 +1867,8 @@ class AnatomeXRedesignApp {
         };
         titleEl.textContent = titles[kind] || 'Details';
 
+        sheet.removeAttribute('aria-hidden');
+        sheet.inert = false;
         sheet.classList.remove('is-closing', 'is-dragging');
         sheet.style.transform = '';
         sheet.setAttribute('data-snap', snap);
@@ -1546,9 +1889,11 @@ class AnatomeXRedesignApp {
             }
         }
 
+        const deferTween = Boolean(opts && opts.deferTween);
         this._syncViewerCameraInsets({
-            durationMs: syncWithCameraFlight ? 700 : 320,
-            syncWithCameraFlight
+            durationMs: deferTween ? 700 : 320,
+            syncWithCameraFlight: false,
+            deferTween
         });
     }
 
@@ -1561,6 +1906,8 @@ class AnatomeXRedesignApp {
         sheet.classList.remove('is-dragging');
         sheet.style.transform = '';
         sheet.removeAttribute('data-snap');
+        sheet.setAttribute('aria-hidden', 'true');
+        sheet.inert = true;
         scrim.classList.remove('is-open');
         document.querySelectorAll('[data-phone-sheet]').forEach((btn) => btn.classList.remove('is-selected'));
 
@@ -1615,26 +1962,94 @@ class AnatomeXRedesignApp {
     }
 
     _renderPhoneSearchSheet(container) {
+        const modelId = this.currentModel?.id || null;
         container.innerHTML = `
-            <div style="display: flex; flex-direction: column; gap: var(--space-16);">
-                <div class="ui-search-field" style="box-shadow: none;">
-                    ${icon('search')}
-                    <input id="phone-search-input" class="ui-search-input" type="search" placeholder="Type a part name..." autocomplete="off">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="ui-search-field" style="min-height: 48px; box-shadow: none;">
+                    <span class="ui-search-lead-icon">${icon('search')}</span>
+                    <input id="phone-search-input" class="ui-search-input" type="text" placeholder="Search any structure..." autocomplete="off">
+                    <button type="button" id="btn-clear-phone-search" class="ui-search-clear-btn" aria-label="Clear search" hidden>${icon('close')}</button>
                 </div>
-                <div id="phone-search-list" class="ui-list">
-                    ${this.catalogLoading ? buildRowSkeletonsHtml(4, false) : `<p style="color: var(--text-secondary);">Type above to search parts in ${esc(this.currentModel?.name || 'this model')}.</p>`}
-                </div>
+                <div id="phone-search-list" style="display: flex; flex-direction: column; gap: 4px;"></div>
             </div>
         `;
         const inp = container.querySelector('#phone-search-input');
         const list = container.querySelector('#phone-search-list');
+        const clearBtn = container.querySelector('#btn-clear-phone-search');
         let queryToken = 0;
+
+        const pickItem = async (picked) => {
+            this._addSearchHistory(picked);
+            this._closePhoneSheet();
+            await this.viewer.selectStructure(picked.meshKey, {
+                fly: true,
+                notify: true,
+                systemHint: picked.systemSlug
+            });
+        };
+
+        const renderPhoneHistory = () => {
+            if (this.catalogLoading) {
+                list.innerHTML = buildRowSkeletonsHtml(4, false);
+                return;
+            }
+            const history = this._getSearchHistory(modelId);
+            const suggestions = this._getSuggestedSearchItems(modelId);
+            const histHtml = history.length > 0 ? `
+                <div class="ui-search-section-head">
+                    <span>Recent searches</span>
+                    <button type="button" class="ui-search-clear-history js-phone-clear-hist">Clear all</button>
+                </div>
+                ${history.map((it, i) => this._buildSearchOptionRowHtml(it, i, { isHistory: true })).join('')}
+            ` : '';
+            const suggHtml = `
+                <div class="ui-search-section-head"><span>${history.length > 0 ? 'Quick study jumps' : 'Suggested structures'}</span></div>
+                <div class="ui-search-suggest-wrap">
+                    ${suggestions.map((s, si) => `
+                        <button type="button" class="ui-search-suggest-pill" data-psugg="${si}">
+                            <span class="ui-system-dot" style="width: 8px; height: 8px; background-color: var(${this._searchItemDotToken(s)});"></span>
+                            <span>${esc(s.displayName)}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            list.innerHTML = histHtml + suggHtml;
+            list.querySelectorAll('.ui-search-option').forEach((btn) => {
+                btn.addEventListener('click', () => pickItem(history[Number(btn.dataset.idx)]));
+            });
+            list.querySelectorAll('[data-remove-hist]').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const it = history[Number(btn.dataset.removeHist)];
+                    if (it) this._removeSearchHistory(it.modelId, it.meshKey);
+                    renderPhoneHistory();
+                });
+            });
+            list.querySelector('.js-phone-clear-hist')?.addEventListener('click', () => {
+                this._clearSearchHistory();
+                renderPhoneHistory();
+            });
+            list.querySelectorAll('[data-psugg]').forEach((btn) => {
+                btn.addEventListener('click', () => pickItem(suggestions[Number(btn.dataset.psugg)]));
+            });
+        };
+
+        renderPhoneHistory();
         setTimeout(() => inp.focus(), 60);
+
+        clearBtn.addEventListener('click', () => {
+            inp.value = '';
+            clearBtn.hidden = true;
+            renderPhoneHistory();
+            inp.focus();
+        });
 
         inp.addEventListener('input', async () => {
             const token = ++queryToken;
-            if (!inp.value.trim()) {
-                list.innerHTML = `<p style="color: var(--text-secondary);">Type above to search parts.</p>`;
+            const q = inp.value.trim();
+            clearBtn.hidden = q.length === 0;
+            if (!q) {
+                renderPhoneHistory();
                 return;
             }
             if (this.catalogLoading || isSlowMode()) {
@@ -1643,37 +2058,27 @@ class AnatomeXRedesignApp {
                 if (isSlowMode()) await maybeSlowDelay(1300);
                 if (token !== queryToken) return;
             }
-            const items = this._queryParts(inp.value, this.currentModel?.id || null);
+            const items = this._queryParts(q, modelId);
             if (items.length === 0) {
-                list.innerHTML = `<p style="color: var(--text-secondary);">No matching part found. Try another word.</p>`;
+                list.innerHTML = `<div class="ui-search-empty"><strong>No matching structure</strong><span>Try another word like Femur, Rib, or DNA.</span></div>`;
                 return;
             }
-            list.innerHTML = items.map((it, idx) => `
-                <button type="button" class="ui-search-option" data-pidx="${idx}">
-                    <span><strong>${esc(it.displayName)}</strong></span>
-                    <span style="font-size: var(--type-14); color: var(--text-secondary);">${esc(it.contextLabel)}</span>
-                </button>
-            `).join('');
-            list.querySelectorAll('[data-pidx]').forEach((btn) => {
-                btn.addEventListener('click', async () => {
-                    const picked = items[Number(btn.dataset.pidx)];
-                    this._closePhoneSheet();
-                    await this.viewer.selectStructure(picked.meshKey, {
-                        fly: true,
-                        notify: true,
-                        systemHint: picked.systemSlug
-                    });
-                });
+            list.innerHTML = `
+                <div class="ui-search-section-head"><span>${items.length} matches</span></div>
+                ${items.map((it, idx) => this._buildSearchOptionRowHtml(it, idx, { query: q })).join('')}
+            `;
+            list.querySelectorAll('.ui-search-option').forEach((btn) => {
+                btn.addEventListener('click', () => pickItem(items[Number(btn.dataset.idx)]));
             });
         });
     }
 
     _getSnapOffsetPx(snap) {
-        const vh = window.innerHeight;
-        if (snap === 'full') return 0;
-        if (snap === 'half') return Math.round(vh * 0.28);
-        if (snap === 'peek') return Math.round(vh * 0.50);
-        return Math.round(vh * 0.86);
+        const m = this._getSheetMetrics();
+        if (snap === 'full') return m.fullOffset;
+        if (snap === 'half') return m.halfOffset;
+        if (snap === 'peek') return m.peekOffset;
+        return m.sheetMaxH + 40;
     }
 
     _bindSheetDragAndDismiss() {
@@ -1685,7 +2090,7 @@ class AnatomeXRedesignApp {
         document.getElementById('btn-close-phone-sheet').addEventListener('click', (e) => {
             e.stopPropagation();
             if (this.phoneSheetKind === 'info' && this.viewer) {
-                this.viewer.clearSelection(true);
+                this.viewer.clearSelection(true, { restoreView: true });
             } else {
                 this._closePhoneSheet();
             }
@@ -1776,7 +2181,7 @@ class AnatomeXRedesignApp {
 
             if (projectedY > closeThreshold || (velocityY > 0.85 && currentTranslatePx > halfY)) {
                 if (this.phoneSheetKind === 'info' && this.viewer) {
-                    this.viewer.clearSelection(true);
+                    this.viewer.clearSelection(true, { restoreView: true });
                 } else {
                     this._closePhoneSheet();
                 }
@@ -2014,16 +2419,22 @@ class AnatomeXRedesignApp {
             link.addEventListener('click', () => this._startTopPageBar());
         });
 
-        document.getElementById('btn-theme-switch').addEventListener('click', () => {
-            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', next);
-            try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
-            this._syncThemeLabel();
-        });
-
         document.getElementById('btn-home-quiz').addEventListener('click', () => {
             this.openExhibit('human_body', { startQuiz: true });
         });
+        document.getElementById('btn-nav-quiz')?.addEventListener('click', () => {
+            this.openExhibit('human_body', { startQuiz: true });
+        });
+        const heroLaunch = document.getElementById('hero-specimen-launch');
+        if (heroLaunch) {
+            heroLaunch.addEventListener('click', () => this.openExhibit('human_body'));
+            heroLaunch.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.openExhibit('human_body');
+                }
+            });
+        }
 
         this._bindSearchDropdown(
             document.getElementById('home-search-input'),
@@ -2060,9 +2471,9 @@ class AnatomeXRedesignApp {
             this._syncViewerCameraInsets({ durationMs: 260, syncWithCameraFlight: false });
         });
 
-        // PC Info Panel Close (220 ms)
+        // PC Info Panel Close -> fly smoothly back to pre-tap view (Section E Rule 21)
         document.getElementById('btn-close-pc-info').addEventListener('click', () => {
-            if (this.viewer) this.viewer.clearSelection(true);
+            if (this.viewer) this.viewer.clearSelection(true, { restoreView: true });
         });
 
         // PC Bottom Tool Bar
@@ -2084,6 +2495,21 @@ class AnatomeXRedesignApp {
         document.getElementById('tool-pull').addEventListener('click', () => this._activateToolMode('pull'));
         document.getElementById('tool-tour').addEventListener('click', () => this._activateToolMode('tour'));
         document.getElementById('tool-quiz').addEventListener('click', () => this._activateToolMode('quiz'));
+
+        // Global '/' shortcut focuses the active search bar cleanly
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+            const tag = (document.activeElement?.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            const viewerHidden = document.getElementById('viewer-screen').hidden;
+            const targetInput = viewerHidden
+                ? document.getElementById('home-search-input')
+                : document.getElementById('viewer-search-input');
+            if (targetInput && targetInput.offsetParent !== null) {
+                e.preventDefault();
+                targetInput.focus();
+            }
+        });
 
         // Phone Bottom Bar
         document.querySelectorAll('[data-phone-sheet]').forEach((btn) => {
